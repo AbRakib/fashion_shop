@@ -10,13 +10,11 @@
                         <div class="subcategory-card position-relative mx-auto">
                             <div class="subcategory-card-media">
                                 @if ($subcategory->image)
-                                    <img src="{{ $subcategory->image }}"
+                                    <img src="{{ $subcategory->show_image }}"
                                         alt="{{ $subcategory->name }}"
                                         class="img-fluid">
                                 @else
-                                    <img src="{{ asset('/images/demo.png') }}"
-                                        alt="{{ $subcategory->name }}"
-                                        class="img-fluid">
+                                    <span class="subcategory-card-placeholder" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
                                 @endif
                             </div>
 

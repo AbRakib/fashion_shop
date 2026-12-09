@@ -1,6 +1,14 @@
 @extends('admin.layout')
 @section('content')
     <div class="product-create-page">
+        <div class="product-page-header">
+            <div>
+                <a class="product-back-link" href="{{ route('backend.product.index') }}"><i class="fa-solid fa-arrow-left"></i> All products</a>
+                <h1>Add a product</h1>
+                <p>Fill in the details below to add a new product to your catalog.</p>
+            </div>
+            <span class="product-header-badge"><i class="fa-solid fa-plus"></i> New product</span>
+        </div>
         <div class="col-lg-12">
             <form id="productForm" action="{{ route('backend.product.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
@@ -8,6 +16,7 @@
                 <div class="row">
                     <div class="col-md-8">
                         <div class="product-section">
+                            <div class="section-heading"><div><span class="section-kicker">01 / DETAILS</span><h4>Product information</h4><p>The essentials your customers will see.</p></div></div>
                             <div class="mb-3">
                                 <label for="productName" class="form-label required-label">Product Name</label>
                                 <input type="text" class="form-control" name="name" id="productName"
@@ -68,6 +77,7 @@
                         </div>
 
                         <div class="product-section">
+                            <div class="section-heading"><div><span class="section-kicker">02 / PRICING</span><h4>Pricing</h4><p>Set your prices and any applicable discount.</p></div></div>
                             <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label for="costPrice" class="form-label required-label">
@@ -114,6 +124,7 @@
 
                     <div class="col-md-4">
                         <div class="product-section">
+                            <div class="section-heading"><div><span class="section-kicker">03 / MEDIA</span><h4>Product images</h4><p>Add images to show off your product.</p></div></div>
                             <div class="product-gallery-body">
                                 <div class="mb-4">
 
@@ -137,6 +148,7 @@
                         </div>
 
                         <div class="product-section">
+                            <div class="section-heading"><div><span class="section-kicker">04 / ORGANIZATION</span><h4>Category</h4><p>Keep your catalog easy to navigate.</p></div></div>
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="productCategory" class="form-label required-label">Category</label>
@@ -161,7 +173,7 @@
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <div class="product-section" id="variationSection" style="display: none;">
-                            <h4>Product Variations</h4>
+                            <div class="section-heading"><div><span class="section-kicker">OPTIONS</span><h4>Product variations</h4><p>Add options such as size or color, then generate variations.</p></div></div>
                             <div class="mb-3">
                                 <div class="row mb-3 d-flex align-items-center">
                                     <div class="col-md-5">
@@ -212,6 +224,7 @@
                     </div>
                     <div class="col-12">
                         <div class="product-form-actions">
+                            <div class="action-copy"><strong>Ready to add this product?</strong><span>Review the details before saving.</span></div>
                             <div class="d-flex justify-content-end gap-2">
                                 <a href="{{ route('backend.product.index') }}" class="btn btn-secondary">Cancel</a>
                                 <button type="submit" id="addSubmit" class="btn btn-primary"><i class="fa-regular fa-floppy-disk me-2"></i>Save Product</button>
@@ -237,41 +250,53 @@
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.css" rel="stylesheet">
     <style>
-        .product-create-page { color: #171637; }
-        .product-create-page .card { border: 1px solid #eeebf5; border-radius: 14px; box-shadow: 0 5px 16px rgba(39, 29, 80, .06); margin-bottom: 14px; }
-        .product-create-page .product-form-card { background:#fff; padding:24px; }
-        .product-section { padding:8px; margin-bottom:26px; }
-        .product-form-actions { border-top:1px solid #eeebf5; padding:20px 8px 0; }
-        .section-heading { display:flex; align-items:center; gap:12px; padding:0 0 14px; margin:0 0 18px; border-bottom:1px solid #eee8f6; }
-        .section-icon { flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#f1e8fd; color:#8739e8; font-size:17px; }
-        .section-heading h4 { color:#171637; font-size:16px; font-weight:700; margin:0 0 3px; }
-        .section-heading p { color:#77749a; font-size:13px; margin:0; }
-        .product-create-page .form-label { color:#191735; font-weight:600; margin-bottom:6px; }
-        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { border-color:#dedced; border-radius:7px; color:#292747; min-height:38px; }
-        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#a778ed; box-shadow:0 0 0 3px rgba(125,74,223,.12); }
-        .product-create-page .input-group-text { background:#f8f6fc; }
+        .product-create-page { color:#202b27; max-width:1440px; margin:0 auto; padding:12px 4px 40px; }
+        .product-page-header { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:28px; }
+        .product-back-link { display:inline-flex; align-items:center; gap:8px; color:#718078; font-size:13px; font-weight:600; text-decoration:none; margin-bottom:16px; }
+        .product-back-link:hover { color:#315d49; }
+        .product-page-header h1 { font-size:30px; font-weight:700; letter-spacing:-.04em; margin:0 0 6px; color:#1d2923; }
+        .product-page-header p { color:#829087; margin:0; font-size:14px; }
+        .product-header-badge { color:#496b59; background:#eaf2ec; border:1px solid #dcebe0; border-radius:99px; padding:8px 13px; font-size:12px; font-weight:700; white-space:nowrap; }
+        .product-header-badge i { font-size:10px; margin-right:5px; }
+        .product-create-page .product-form-card { background:transparent; border:0; box-shadow:none; padding:0; }
+        .product-section { background:#fff; border:1px solid #e8ede9; border-radius:14px; padding:24px; margin-bottom:20px; box-shadow:0 4px 20px rgba(30,55,40,.035); }
+        .section-heading { display:flex; align-items:center; justify-content:space-between; padding:0 0 19px; margin:0 0 22px; border-bottom:1px solid #eef1ee; }
+        .section-kicker { display:block; color:#8b9d90; font-size:10px; font-weight:700; letter-spacing:.12em; margin-bottom:8px; }
+        .section-heading h4 { color:#202d25; font-size:17px; font-weight:700; letter-spacing:-.02em; margin:0 0 4px; }
+        .section-heading p { color:#8a978e; font-size:13px; margin:0; }
+        .product-create-page .form-label { color:#405047; font-size:12px; font-weight:700; margin-bottom:8px; }
+        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { border-color:#e1e8e2; border-radius:8px; color:#34443a; min-height:44px; font-size:13px; }
+        .product-create-page .form-control::placeholder { color:#aab5ad; }
+        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#80a78c; box-shadow:0 0 0 3px rgba(84,135,100,.12); }
+        .product-create-page .input-group-text { background:#f7f9f7; color:#84948a; }
         .product-create-page .input-group > :not(:first-child) { border-top-left-radius:0; border-bottom-left-radius:0; }
         .product-create-page .input-group > :not(:last-child) { border-top-right-radius:0; border-bottom-right-radius:0; }
-        .product-create-page .btn-primary { background:#8654df; border-color:#8654df; }
-        .product-create-page .btn-secondary { background:#eeebf7; border-color:#eeebf7; color:#201d42; }
-        .image-preview { border:1.5px dashed #bba4e6; border-radius:12px; cursor:pointer; min-height:200px; display:flex; align-items:center; justify-content:center; background:#faf8fe; padding:20px; }
-        .image-preview:hover, .image-preview.drag-over { border-color:#8654df; background:#f3edfc; }
-        .upload-icon { display:block; color:#8943ed; font-size:32px; line-height:1; margin-bottom:12px; }
-        .upload-title { font-weight:600; color:#242044; }
-        .upload-subtitle { color:#77749a; margin:2px 0 12px; }
-        .upload-button { display:inline-block; background:#eee2ff; color:#6f28df; border-radius:8px; padding:8px 15px; font-weight:600; }
-        .upload-hint { color:#8581a1; font-size:12px; margin:10px 0 0; }
+        .product-create-page .btn { border-radius:8px; font-weight:600; font-size:13px; padding:11px 18px; }
+        .product-create-page .btn-primary, .product-create-page .btn-success { background:#315e46; border-color:#315e46; }
+        .product-create-page .btn-primary:hover, .product-create-page .btn-success:hover { background:#244b36; border-color:#244b36; }
+        .product-create-page .btn-secondary { background:#fff; border-color:#dfe7e1; color:#53645a; }
+        .product-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; background:#fff; border:1px solid #e8ede9; border-radius:14px; padding:18px 24px; }
+        .action-copy strong, .action-copy span { display:block; }
+        .action-copy strong { color:#34443a; font-size:13px; }
+        .action-copy span { color:#94a198; font-size:12px; margin-top:3px; }
+        .image-preview { border:1.5px dashed #cbdcd0; border-radius:10px; cursor:pointer; min-height:210px; display:flex; align-items:center; justify-content:center; background:#f8fbf8; padding:20px; }
+        .image-preview:hover, .image-preview.drag-over { border-color:#79a487; background:#f0f7f1; }
+        .upload-icon { display:block; color:#709a7b; font-size:28px; line-height:1; margin-bottom:14px; }
+        .upload-title { font-weight:700; color:#40564a; font-size:13px; }
+        .upload-subtitle { color:#9aa99e; font-size:12px; margin:4px 0 12px; }
+        .upload-button { display:inline-block; background:#e7f1e9; color:#436d50; border-radius:7px; padding:8px 14px; font-size:12px; font-weight:700; }
+        .upload-hint { color:#9aa99e; font-size:11px; margin:12px 0 0; }
         .preview-container { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
-        .preview-item { position:relative; width:76px; height:76px; border:1px solid #e6e1ee; border-radius:8px; padding:3px; }
+        .preview-item { position:relative; width:76px; height:76px; border:1px solid #e1e8e2; border-radius:8px; padding:3px; }
         .preview-item img { width:100%; height:100%; object-fit:cover; border-radius:6px; }
-        .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; background:#fff; border:1px solid #e4e0ec; border-radius:50%; width:23px; height:23px; display:grid; place-items:center; cursor:pointer; font-size:10px; }
+        .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; background:#fff; border:1px solid #e1e8e2; border-radius:50%; width:23px; height:23px; display:grid; place-items:center; cursor:pointer; font-size:10px; }
         .image-counter { display:none; }
         .status-text { font-size:12px; margin-top:5px; }
-        .attribute-pill { display:inline-block; background:#f0eafb; padding:8px 15px; border-radius:20px; margin:5px; }
+        .attribute-pill { display:inline-block; background:#eaf3ec; padding:8px 15px; border-radius:20px; margin:5px; }
         .attribute-pill i { margin-left:8px; cursor:pointer; color:#dc3545; }
-        .product-create-page .note-editor.note-frame { border:1px solid #dedced; border-radius:8px; overflow:hidden; }
-        .product-create-page .note-toolbar { background:#f8f7fc; border-bottom:1px solid #e4e1ee; }
-        @media (max-width: 767px) { .product-create-page .product-form-card { padding:16px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } }
+        .product-create-page .note-editor.note-frame { border:1px solid #e1e8e2; border-radius:8px; overflow:hidden; }
+        .product-create-page .note-toolbar { background:#f8faf8; border-bottom:1px solid #e8ede9; }
+        @media (max-width:767px) { .product-create-page { padding:4px 0 24px; } .product-page-header { align-items:flex-start; } .product-page-header h1 { font-size:25px; } .product-header-badge { display:none; } .product-section { padding:20px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } .product-form-actions { align-items:flex-start; flex-direction:column; } .product-form-actions > div:last-child { width:100%; } }
     </style>
 @endsection
 

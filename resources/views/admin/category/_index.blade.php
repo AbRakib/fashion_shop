@@ -5,7 +5,7 @@
             @forelse ($categories as $category)
                 <tr>
                     <td>{{ $categories->firstItem() + $loop->index }}</td>
-                    <td><div class="variation-name"><img src="{{ $category->show_image }}" alt="" class="variation-name-icon" style="object-fit:cover">{{ $category->name }}</div></td>
+                    <td><div class="variation-name">@if ($category->image)<img src="{{ $category->show_image }}" alt="" class="variation-name-icon" style="object-fit:cover">@else<span class="variation-name-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>@endif{{ $category->name }}</div></td>
                     <td>{{ $category->products->count() }}</td>
                     <td>{{ $category->created_at ? \Carbon\Carbon::parse($category->created_at)->format('d M, Y') : '—' }}</td>
                     <td><span class="variation-status {{ $category->status == $category::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $category->status == $category::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></td>

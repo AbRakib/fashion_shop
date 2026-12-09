@@ -1152,6 +1152,18 @@ body.navbar-sticky .storefront-header-spacer {
     border-radius: 14px;
 }
 
+.subcategory-card-placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #eee2ff;
+    color: #8739e8;
+    font-size: 2rem;
+}
+
 .subcategory-card-title {
     line-height: 1.25;
     color: #222;

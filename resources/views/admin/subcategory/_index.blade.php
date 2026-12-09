@@ -5,7 +5,7 @@
             @forelse ($subcategories as $subcategory)
                 <tr>
                     <td>{{ $subcategories->firstItem() + $loop->index }}</td>
-                    <td><div class="variation-name"><img src="{{ $subcategory->showImage }}" alt="" class="variation-name-icon" style="object-fit:cover">{{ $subcategory->name }}</div></td>
+                    <td><div class="variation-name">@if ($subcategory->image)<img src="{{ $subcategory->show_image }}" alt="" class="variation-name-icon" style="object-fit:cover">@else<span class="variation-name-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>@endif{{ $subcategory->name }}</div></td>
                     <td>{{ $subcategory->category->name ?? '—' }}</td>
                     <td>{{ $subcategory->created_at ? \Carbon\Carbon::parse($subcategory->created_at)->format('d M, Y') : '—' }}</td>
                     <td>{{ $subcategory->cratedBy->name ?? '—' }}</td>
