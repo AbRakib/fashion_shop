@@ -1,0 +1,188 @@
+<div class="admin-order-table-wrap">
+    <table class="table table-centered align-middle dt-responsive nowrap table-card-list admin-order-table mb-0">
+        <thead>
+            <tr>
+                <th class="admin-col-id">ID</th>
+                <th class="admin-col-order">Order</th>
+                <th class="admin-col-customer">Customer</th>
+                <th class="text-center admin-col-amount">Total Amount</th>
+                <th class="text-center admin-col-amount">Due Amount</th>
+                <th class="text-center admin-col-items">Items</th>
+                <th class="text-center admin-col-status">Status</th>
+                <th class="text-end admin-col-action">Action</th>
+            </tr>
+        </thead>
+        <tbody class="mb-4 order-tbody">
+            @foreach ($orders as $key=>$order)
+                @php
+                    $itemCount = (int) $order->orderItems->sum('qty');
+                    $dueAmount = (float) $order->due_amount;
+                    $statusText = 'Refunded';
+                    $statusClass = 'status-refunded';
+
+                    if ($order->invoice_status == $order::INVOICE_STATUS_PENDING) {
+                        $statusText = 'Pending';
+                        $statusClass = 'status-pending';
+                    } elseif ($order->invoice_status == $order::ORDER_STATUS_CONFIRMED) {
+                        $statusText = 'Confirmed';
+                        $statusClass = 'status-confirmed';
+                    } elseif ($order->invoice_status == $order::ORDER_SENT_TO_COURIER) {
+                        $statusText = 'Shipped';
+                        $statusClass = 'status-shipped';
+                    } elseif ($order->invoice_status == $order::ORDER_STATUS_DELIVERED) {
+                        $statusText = 'Delivered';
+                        $statusClass = 'status-delivered';
+                    } elseif ($order->invoice_status == $order::ORDER_STATUS_COMPLETED) {
+                        $statusText = 'Completed';
+                        $statusClass = 'status-completed';
+                    } elseif ($order->invoice_status == $order::INVOICE_STATUS_CANCEL) {
+                        $statusText = 'Cancelled';
+                        $statusClass = 'status-cancelled';
+                    }
+                @endphp
+                <tr>
+                    <td class="admin-row-id">{{ $key + 1 }}</td>
+                    <td>
+                        <div class="admin-order-main admin-order-main-inline">
+                            <button type="button"
+                                class="admin-order-number admin-order-number-btn"
+                                data-order='@json($order->modal_order_payload)'
+                                onclick="showOrderDetails(this)">
+                                #ORD-{{ $order->order_no }}
+                            </button>
+                            @if ($order->consignment_id)
+                                <span class="admin-order-chip">
+                                   CID: {{ $order->consignment_id }}
+                                </span>
+                            @endif
+                        </div>
+                    </td>
+                    <td>
+                        <div class="admin-order-customer admin-order-customer-inline">
+                            <span class="admin-customer-name">{{ $order->customer->name }}</span>
+                            <small class="admin-customer-phone">{{ $order->customer->phone }}</small>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <span class="admin-amount">{{ number_format((float) $order->total, 2) }}</span>
+                    </td>
+                    <td class="text-center">
+                        @if ($dueAmount > 0)
+                            <div class="admin-due-wrap">
+                                <span class="admin-amount admin-amount-due">{{ number_format($dueAmount, 2) }}</span>
+                                <button type="button"
+                                    class="admin-receive-payment-btn"
+                                    onclick="receiveDuePayment({{ $order->id }})">
+                                    Receive Payment
+                                </button>
+                            </div>
+                        @else
+                            <span class="admin-paid-indicator">Paid</span>
+                        @endif
+                    </td>
+                    <td class="text-center">
+                        <button type="button"
+                            class="admin-items-pill admin-items-pill-btn"
+                            data-order='@json($order->modal_order_payload)'
+                            onclick="showOrderProducts(this)">
+                            {{ $itemCount }}
+                        </button>
+                    </td>
+                    <td class="text-center">
+                        <span class="admin-status-btn {{ $statusClass }}">{{ $statusText }}</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="dropdown">
+                            <button class="admin-order-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end p-0">
+                                @if ($order->invoice_status == $order::INVOICE_STATUS_PENDING)
+                                    <li>
+                                        <a href="javascript:void(0);"
+                                            class="dropdown-item d-flex align-items-center gap-2"
+                                            onclick="statusChange({{ $order->id }}, {{ $order::ORDER_STATUS_CONFIRMED }})">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            Confirm Order
+                                        </a>
+                                    </li>
+                                @elseif($order->invoice_status == $order::ORDER_STATUS_CONFIRMED)
+                                    <li>
+                                        <a href="javascript:void(0);"
+                                            class="dropdown-item d-flex align-items-center gap-2"
+                                            onclick='openSendCurrierModal({{ $order->id }}, @json($order->order_no), {{ (float) $order->due_amount }})'>
+                                            <i class="fa-solid fa-paper-plane"></i>
+                                            Send Courier
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0);"
+                                            class="dropdown-item d-flex align-items-center gap-2"
+                                            onclick="statusChange({{ $order->id }}, {{ $order::ORDER_STATUS_DELIVERED }})">
+                                            <i class="fa-solid fa-forward-step"></i>
+                                            Skip Courier
+                                        </a>
+                                    </li>
+                                @elseif($order->invoice_status == $order::ORDER_SENT_TO_COURIER)
+                                    <li>
+                                        <a href="javascript:void(0);"
+                                            class="dropdown-item d-flex align-items-center gap-2"
+                                            onclick="statusChange({{ $order->id }}, {{ $order::ORDER_STATUS_DELIVERED }})">
+                                            <i class="fa-solid fa-truck-ramp-box"></i>
+                                            Mark as Delivered
+                                        </a>
+                                    </li>
+                                @endif
+                                @if(in_array((int) $order->invoice_status, [$order::ORDER_STATUS_CONFIRMED, $order::ORDER_SENT_TO_COURIER, $order::ORDER_STATUS_DELIVERED], true) && (float) $order->due_amount > 0)
+                                    <li>
+                                        <a href="javascript:void(0);"
+                                            class="dropdown-item d-flex align-items-center gap-2"
+                                            onclick="receivePayment({{ $order->id }})">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            Receive Payment
+                                        </a>
+                                    </li>
+                                @endif
+                                <li>
+                                    <a href="javascript:void(0);"
+                                        class="text-secondary dropdown-item"
+                                        onclick="generateInvoice({{ $order->id }})">
+                                        <i class="fa-solid fa-file-invoice"></i>
+                                        Invoice
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="javascript:void(0);"
+                                        class="text-info dropdown-item"
+                                        data-order='@json($order->modal_order_payload)'
+                                        onclick="showOrderDetails(this)">
+                                        <i class="fa-regular fa-eye"></i>
+                                        Details
+                                    </a>
+                                </li>
+                                @if ($order->invoice_status == $order::ORDER_STATUS_PENDING)
+                                    <li>
+                                        <a href="javascript:void(0);" 
+                                            class="text-primary dropdown-item"
+                                            onclick="editItem({{ $order->id }})">
+                                            <i class="fa-regular fa-pen-to-square"></i>
+                                            Edit
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0);" 
+                                            class="text-danger dropdown-item"
+                                            onclick="deleteItem({{ $order->id }})">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                            Delete
+                                        </a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>

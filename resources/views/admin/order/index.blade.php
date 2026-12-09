@@ -1,0 +1,830 @@
+@extends('admin.layout')
+
+@section('css')
+    <style>
+        .admin-order-table-wrap {
+            border: 1px solid #e7e2d9;
+            border-radius: 2px;
+            overflow-x: auto;
+            overflow-y: visible;
+            background: transparent;
+            min-height: 320px;
+        }
+
+        .admin-order-table {
+            margin-bottom: 0;
+            background: transparent;
+        }
+
+        .admin-order-table thead th {
+            padding: 0.85rem 1rem;
+            font-size: 12px;
+            font-weight: 700;
+            color: #7a7062;
+            background: #f3ede4;
+            border-bottom: 1px solid #e2dbcf;
+            vertical-align: middle;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .admin-order-table tbody td {
+            vertical-align: middle;
+            border-color: #e6ddd0;
+            background: #fcfaf6;
+        }
+
+        .admin-order-table tbody tr:hover {
+            background: #f8f1e7;
+        }
+
+        .admin-col-id {
+            width: 58px;
+        }
+
+        .admin-col-order {
+            min-width: 150px;
+        }
+
+        .admin-col-customer {
+            min-width: 165px;
+        }
+
+        .admin-col-amount {
+            width: 125px;
+        }
+
+        .admin-col-items {
+            width: 90px;
+        }
+
+        .admin-col-status {
+            width: 120px;
+        }
+
+        .admin-col-action {
+            width: 90px;
+        }
+
+        .admin-order-main,
+        .admin-order-customer {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-order-main-inline,
+        .admin-order-customer-inline {
+            min-height: 32px;
+            justify-content: center;
+        }
+
+        .admin-row-id {
+            font-size: 13px;
+            color: #30291f;
+            font-weight: 500;
+        }
+
+        .admin-order-number,
+        .admin-customer-name,
+        .admin-amount {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f1c16;
+        }
+
+        .admin-customer-phone {
+            margin-top: 0.12rem;
+            font-size: 12px;
+            color: #7a7062;
+            line-height: 1.35;
+        }
+
+        .admin-order-number-btn {
+            width: fit-content;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            color: #5d554a;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .admin-order-number-btn:hover {
+            color: #111827;
+        }
+
+        .admin-order-meta {
+            font-size: 13px;
+            color: #667085;
+        }
+
+        .admin-order-chip {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            margin-top: 0.2rem;
+            padding: 0.18rem 0.48rem;
+            border-radius: 999px;
+            background: #ece7df;
+            color: #6d9f15;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .order-item-name {
+            font-weight: 600;
+            color: #24324b;
+        }
+
+        .order-item-variation {
+            display: block;
+            margin-top: 0.15rem;
+            font-size: 12px;
+            color: #667085;
+        }
+
+        .admin-items-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f2eee8;
+            color: #312a20;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .admin-items-pill-btn {
+            border: 0;
+            cursor: pointer;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+
+        .admin-items-pill-btn:hover {
+            background: #e8e2d9;
+            transform: translateY(-1px);
+        }
+
+        .admin-empty-value {
+            color: #8b8378;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .admin-amount-due {
+            color: #d38315;
+        }
+
+        .admin-due-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.28rem;
+        }
+
+        .admin-receive-payment-btn {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #2f7ce0;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 0.18rem;
+        }
+
+        .admin-receive-payment-btn:hover {
+            color: #1d5fb6;
+        }
+
+        .admin-paid-indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.32rem 0.72rem;
+            border-radius: 999px;
+            background: #edf6d8;
+            color: #6d9f15;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .admin-status-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.38rem;
+            min-width: 84px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px !important;
+            line-height: 1.1;
+            padding: 0.45rem 0.8rem;
+            border: 0;
+        }
+
+        .admin-status-btn::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+
+        .status-delivered {
+            background: #edf6d8;
+            color: #6d9f15;
+        }
+
+        .status-completed {
+            background: #e9f5e2;
+            color: #4f8a10;
+        }
+
+        .status-pending {
+            background: #fbedd9;
+            color: #c47b12;
+        }
+
+        .status-confirmed {
+            background: #e3f0ff;
+            color: #2f7ce0;
+        }
+
+        .status-shipped {
+            background: #e2eefc;
+            color: #2f80ed;
+        }
+
+        .status-cancelled,
+        .status-refunded {
+            background: #fde7e7;
+            color: #d14b4b;
+        }
+
+        .admin-order-action-btn {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #e6ddd0;
+            border-radius: 50%;
+            background: #f7f2eb;
+            color: #5c5448;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .admin-order-action-btn:hover {
+            background: #efe7db;
+            border-color: #d6cbbb;
+        }
+
+        .admin-order-action-btn::after {
+            display: none;
+        }
+
+        .admin-order-table .dropdown {
+            position: relative;
+        }
+
+        .admin-order-table .dropdown-menu {
+            min-width: 170px;
+            border: 1px solid #e7ebf3;
+            border-radius: 14px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+        }
+
+        @media (max-width: 991.98px) {
+            .admin-order-table thead th,
+            .admin-order-table tbody td {
+                padding: 0.85rem 0.9rem;
+            }
+        }
+    </style>
+@endsection
+
+@section('content')
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-4">
+                    <div class=" mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Search..." id="keyword_filtered"
+                                name="search" />
+                            <button type="button" class="btn btn-primary">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="float-end">
+                        <a href="{{ route('backend.order.create') }}" class="btn btn-primary waves-effect waves-light mb-3">
+                            <i class="fa-solid fa-plus"></i> Add Order
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-lg-12" id="ajax-data-load">
+
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('modals')
+    <div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="editOrderModalLabel">Edit Order</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3" id="edit_order_data"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="orderPaymentModal" tabindex="-1" aria-labelledby="orderPaymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="orderPaymentModalLabel">Receive Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3" id="order_payment_modal_body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="orderDuePaymentModal" tabindex="-1" aria-labelledby="orderDuePaymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="orderDuePaymentModalLabel">Receive Due Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3" id="order_due_payment_modal_body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-labelledby="orderDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title" id="orderDetailsModalLabel">Order Details</h5>
+                        <small class="text-muted" id="order-details-date"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <small class="text-muted d-block mb-1">Order No</small>
+                                <strong id="order-details-order-no">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <small class="text-muted d-block mb-1">Customer</small>
+                                <strong id="order-details-customer">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <small class="text-muted d-block mb-1">Phone</small>
+                                <strong id="order-details-phone">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <small class="text-muted d-block mb-1">Status</small>
+                                <strong id="order-details-status">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <small class="text-muted d-block mb-1">Address</small>
+                                <strong id="order-details-address">-</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-centered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-details-items"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="row justify-content-end">
+                        <div class="col-md-5">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Subtotal</span>
+                                    <strong id="order-details-subtotal">0.00</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Discount</span>
+                                    <strong id="order-details-discount">0.00</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Shipping</span>
+                                    <strong id="order-details-shipping">0.00</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Due Amount</span>
+                                    <strong id="order-details-due">0.00</strong>
+                                </div>
+                                <div class="d-flex justify-content-between pt-2 border-top">
+                                    <span class="fw-semibold">Grand Total</span>
+                                    <strong id="order-details-total">0.00</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3" id="order-details-tracking-wrap" style="display:none;">
+                        <div class="alert alert-info mb-0">
+                            <strong>Courier:</strong>
+                            <span id="order-details-consignment">-</span>
+                            <span class="mx-2">|</span>
+                            <strong>Tracking:</strong>
+                            <span id="order-details-tracking">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="orderProductsModal" tabindex="-1" aria-labelledby="orderProductsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title" id="orderProductsModalLabel">Product List</h5>
+                        <small class="text-muted" id="order-products-order-no"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <div class="table-responsive">
+                        <table class="table table-centered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-products-items"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sendCurrierModal" tabindex="-1" aria-labelledby="sendCurrierModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title" id="sendCurrierModalLabel">Send Courier</h5>
+                        <small class="text-muted" id="send-currier-order-no"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <input type="hidden" id="send-currier-order-id">
+                    <div class="mb-3">
+                        <label for="send-currier-cod-amount" class="form-label">COD Amount</label>
+                        <input type="number" step="0.01" min="0" class="form-control" id="send-currier-cod-amount" placeholder="Enter COD amount">
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        The courier request will be sent to Steadfast using the active courier configuration.
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="send-currier-submit-btn" onclick="submitSendCurrier()">
+                        Send Courier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('js')
+    <script>
+        var filterData = {
+            keyword_filtered: ''
+        };
+        $(document).ready(function() {
+            getData();
+
+            filterData.keyword_filtered = $("#keyword_filtered").val()
+            $("#keyword_filtered").on('input', function() {
+                filterData.keyword_filtered = $(this).val();
+            });
+
+        });
+
+        function getData() {
+            getPaginatedListData("{{ route('backend.order.filtered') }}", "#ajax-data-load", filterData);
+        }
+
+        function getPaginatedData(button) {
+            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData);
+        }
+
+        function editItem(id) {
+            let url = "{{ route('backend.order.edit', ':id') }}";
+            url = url.replace(':id', id);
+
+            ajaxGet(url, {}, function(response) {
+                if (response.status == 200) {
+                    $("#edit_order_data").html(response.view);
+                    $("#editOrderModal").modal('show');
+                    updateOrderEditSummary();
+                } else {
+                    toastr.error(response.message);
+                }
+            }, 'default');
+        }
+
+        function statusChange(id, status) {
+            let url = "{{ route('backend.order.status') }}";
+            ajaxGet(url, {
+                id: id,
+                status: status
+            }, function(response) {
+                if (response.status == 200) {
+                    toastr.success(response.message);
+                    getData();
+                } else {
+                    toastr.error(response.message);
+                }
+            }, 'default');
+        }
+
+        function receivePayment(id) {
+            let url = "{{ route('backend.order.payment.get-payment-data', ':id') }}";
+            url = url.replace(':id', id);
+
+            ajaxGet(url, {}, function(response) {
+                if (response.status == 200) {
+                    $("#order_payment_modal_body").html(response.view);
+                    $("#orderPaymentModal").modal('show');
+                } else {
+                    toastr.error(response.message);
+                }
+            }, 'default');
+        }
+
+        function receiveDuePayment(id) {
+            let url = "{{ route('backend.order.payment.get-due-payment-data', ':id') }}";
+            url = url.replace(':id', id);
+
+            ajaxGet(url, {}, function(response) {
+                if (response.status == 200) {
+                    $("#order_due_payment_modal_body").html(response.view);
+                    $("#orderDuePaymentModal").modal('show');
+                } else {
+                    toastr.error(response.message);
+                }
+            }, 'default');
+        }
+
+        function generateInvoice(id) {
+            let url = "{{ route('backend.order.invoice', ':id') }}";
+            url = url.replace(':id', id);
+            window.location.href = url;
+        }
+
+        $(document).on("submit", "#orderPaymentStoreForm", function(e) {
+            e.preventDefault();
+            var self = this;
+            var formData = new FormData($(self)[0]);
+            var url = $(self).attr('action');
+
+            formPost(url, formData, function(res) {
+                if (res.status == 200) {
+                    $("#orderPaymentModal").modal('hide');
+                    $("#orderDuePaymentModal").modal('hide');
+                    $(self)[0].reset();
+                    toastr.success(res.message);
+                    getData();
+                } else {
+                    toastr.error(res.message);
+                }
+            }, 'show_input_error');
+        });
+
+        function openSendCurrierModal(id, orderNo, codAmount) {
+            document.getElementById('send-currier-order-id').value = id;
+            document.getElementById('send-currier-order-no').textContent = 'Order #' + (orderNo || id);
+            document.getElementById('send-currier-cod-amount').value = parseFloat(codAmount || 0).toFixed(2);
+
+            const modal = new bootstrap.Modal(document.getElementById('sendCurrierModal'));
+            modal.show();
+        }
+
+        function submitSendCurrier() {
+            const orderId = document.getElementById('send-currier-order-id').value;
+            const codAmount = document.getElementById('send-currier-cod-amount').value;
+            const submitButton = document.getElementById('send-currier-submit-btn');
+
+            if (!orderId) {
+                toastr.error('Order not found');
+                return;
+            }
+
+            if (!codAmount || parseFloat(codAmount) <= 0) {
+                toastr.error('Please enter a valid COD amount');
+                return;
+            }
+
+            submitButton.disabled = true;
+
+            const formData = new FormData();
+            formData.append('_token', "{{ csrf_token() }}");
+            formData.append('id', orderId);
+            formData.append('cod_amount', codAmount);
+
+            formPost("{{ route('backend.order.send_currier') }}", formData, function(response) {
+                if (response.status == 200) {
+                    toastr.success(response.message);
+                    submitButton.disabled = false;
+                    bootstrap.Modal.getInstance(document.getElementById('sendCurrierModal')).hide();
+                    getData();
+                } else {
+                    submitButton.disabled = false;
+                    toastr.error(response.message);
+                }
+            }, 'default');
+        }
+
+        function deleteItem(id) {
+            let url = "{{ route('backend.order.delete', ':id') }}";
+            url = url.replace(':id', id);
+
+            deleteAjax(
+                url,
+                function(response) {
+                    if (response.status == 200) {
+                        toastr.success(response.message);
+                        getData();
+                    } else {
+                        toastr.error(response.message);
+                    }
+                },
+                'default',
+                {}
+            );
+        }
+
+        function updateOrderEditSummary() {
+            const form = document.getElementById('orderUpdateForm');
+            if (!form) {
+                return;
+            }
+
+            let subtotal = 0;
+
+            $('#orderUpdateForm tbody tr').each(function() {
+                const qty = parseFloat($(this).find('.order-item-qty').val()) || 0;
+                const price = parseFloat($(this).find('.order-item-price').val()) || 0;
+                const lineTotal = qty * price;
+
+                subtotal += lineTotal;
+                $(this).find('.order-item-total').text(`${lineTotal.toFixed(2)} TK`);
+            });
+
+            const shippingText = $('#delivery_charge_id option:selected').text() || '';
+            const shippingMatch = shippingText.match(/\(([\d.]+)\s*TK\)/i);
+            const shipping = shippingMatch ? parseFloat(shippingMatch[1]) || 0 : 0;
+            const total = subtotal + shipping;
+
+            $('#order-edit-subtotal').text(`${subtotal.toFixed(2)} TK`);
+            $('#order-edit-shipping').text(`${shipping.toFixed(2)} TK`);
+            $('#order-edit-total').text(`${total.toFixed(2)} TK`);
+        }
+
+        $(document).on("submit", "#orderUpdateForm", function(e) {
+            e.preventDefault();
+            var formData = new FormData($(this)[0]);
+            var url = $(this).attr('action');
+
+            formPost(url, formData, function(res) {
+                if (res.status == 200) {
+                    $("#editOrderModal").modal('hide');
+                    toastr.success(res.message);
+                    getData();
+                } else {
+                    toastr.error(res.message);
+                }
+            }, 'show_input_error');
+        });
+
+        $(document).on('input change', '#orderUpdateForm .order-item-qty, #orderUpdateForm .order-item-price, #orderUpdateForm #delivery_charge_id', function() {
+            updateOrderEditSummary();
+        });
+
+        function formatOrderMoney(amount) {
+            return parseFloat(amount || 0).toFixed(2);
+        }
+
+        function renderOrderItemsHtml(items) {
+            if (Array.isArray(items) && items.length) {
+                return items.map((item) => `
+                    <tr>
+                        <td>
+                            <span class="order-item-name">${item.name || 'Product'}</span>
+                            ${item.variation ? `<small class="order-item-variation">${item.variation}</small>` : ''}
+                        </td>
+                        <td class="text-center">${item.qty || 0}</td>
+                        <td class="text-end">${formatOrderMoney(item.price)}</td>
+                        <td class="text-end">${formatOrderMoney(item.total)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            return `
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">No items found for this order.</td>
+                </tr>
+            `;
+        }
+
+        function showOrderDetails(button) {
+            const payload = JSON.parse(button.getAttribute('data-order') || '{}');
+            const itemsContainer = document.getElementById('order-details-items');
+            const trackingWrap = document.getElementById('order-details-tracking-wrap');
+
+            document.getElementById('order-details-order-no').textContent = payload.order_no || '-';
+            document.getElementById('order-details-date').textContent = payload.date || '';
+            document.getElementById('order-details-customer').textContent = payload.customer_name || '-';
+            document.getElementById('order-details-phone').textContent = payload.customer_phone || '-';
+            document.getElementById('order-details-address').textContent = payload.customer_address || '-';
+            document.getElementById('order-details-status').textContent = payload.status || '-';
+            document.getElementById('order-details-subtotal').textContent = formatOrderMoney(payload.subtotal);
+            document.getElementById('order-details-discount').textContent = formatOrderMoney(payload.discount);
+            document.getElementById('order-details-shipping').textContent = formatOrderMoney(payload.shipping_cost);
+            document.getElementById('order-details-due').textContent = formatOrderMoney(payload.due_amount);
+            document.getElementById('order-details-total').textContent = formatOrderMoney(payload.total);
+
+            itemsContainer.innerHTML = renderOrderItemsHtml(payload.items);
+
+            if (payload.consignment_id || payload.tracking_code) {
+                trackingWrap.style.display = 'block';
+                document.getElementById('order-details-consignment').textContent = payload.consignment_id || '-';
+                document.getElementById('order-details-tracking').textContent = payload.tracking_code || '-';
+            } else {
+                trackingWrap.style.display = 'none';
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+            modal.show();
+        }
+
+        function showOrderProducts(button) {
+            const payload = JSON.parse(button.getAttribute('data-order') || '{}');
+
+            document.getElementById('order-products-order-no').textContent = payload.order_no ? `Order #${payload.order_no}` : '';
+            document.getElementById('order-products-items').innerHTML = renderOrderItemsHtml(payload.items);
+
+            const modal = new bootstrap.Modal(document.getElementById('orderProductsModal'));
+            modal.show();
+        }
+    </script>
+@endsection
