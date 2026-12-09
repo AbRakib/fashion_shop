@@ -311,18 +311,17 @@
             }
         }
         .order-list-card{background:#fff;border-radius:15px;box-shadow:0 8px 24px rgba(48,24,89,.07);overflow:hidden;color:#21134d}
-        .order-list-heading{display:flex;align-items:center;gap:16px;padding:18px 24px;border-bottom:1px solid #eee9f6}.order-heading-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;color:#8935ed;background:#f1e6ff;font-size:20px}.order-list-heading h2{font-size:20px;font-weight:700;margin:0 0 3px;color:#20114d}.order-list-heading p{color:#665b83;margin:0}.order-list-body{padding:16px 24px 20px}.order-list-toolbar{display:flex;align-items:center;gap:14px;margin-bottom:24px}.order-list-search{display:flex;align-items:center;gap:12px;flex:1;min-width:180px;height:44px;padding:0 15px;border:1px solid #e5def1;border-radius:9px;color:#392664}.order-list-search input{border:0;outline:0;background:transparent;color:#34245d;width:100%}.order-list-search input::placeholder{color:#81769a}.order-list-add{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:9px;background:#8739e8;color:#fff;font-weight:600;white-space:nowrap}.order-list-add:hover{background:#752acb;color:#fff}
+        .order-list-body{padding:16px 24px 20px}.order-list-toolbar{display:flex;align-items:center;gap:14px;margin-bottom:24px}.order-list-search{display:flex;align-items:center;gap:12px;flex:0 1 320px;min-width:0;height:44px;padding:0 15px;border:1px solid #e5def1;border-radius:9px;color:#392664}.order-list-search input{border:0;outline:0;background:transparent;color:#34245d;width:100%}.order-list-search input::placeholder{color:#81769a}.order-list-add{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:9px;background:#8739e8;color:#fff;font-weight:600;white-space:nowrap}.order-list-add:hover{background:#752acb;color:#fff}
         .admin-order-table-wrap{border:0;border-radius:0;min-height:0}.admin-order-table{width:100%;min-width:900px;border-collapse:collapse;border-spacing:0;color:#261b45}.admin-order-table thead th{background:#f3edfa;color:#24124e;font-size:13px;text-transform:none;letter-spacing:0;border:0;padding:12px 14px}.admin-order-table thead th:first-child{border-radius:8px 0 0 8px}.admin-order-table thead th:last-child{border-radius:0 8px 8px 0}.admin-order-table tbody td{background:#fff;border:0;border-bottom:1px solid #f0ecf5;padding:10px 14px;font-size:13px}.admin-order-number,.admin-customer-name,.admin-amount,.admin-row-id{font-size:13px;color:#211447}.admin-customer-phone{color:#82769d}.admin-order-number-btn{color:#7830d4;font-weight:600}.admin-order-chip,.admin-items-pill{background:#f1e6ff;color:#7830d4}.admin-order-action-btn{border:1px solid #e6def2;border-radius:7px;background:#fff;color:#38265f}.admin-order-action-btn:hover,.admin-items-pill-btn:hover{background:#f5effc;border-color:#e6def2}.order-list-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:16px;color:#564a70}.order-list-footer strong{color:#8739e8}.order-list-pages{display:flex;gap:6px;align-items:center}.order-list-pages button,.order-list-pages span{min-width:32px;height:32px;border:1px solid #e5def1;background:#fff;border-radius:7px;color:#302052}.order-list-pages button.active{background:#8739e8;border-color:#8739e8;color:#fff}.order-list-pages button:disabled{opacity:.45}.order-list-pages span{display:grid;place-items:center;border:0}.order-list-empty{text-align:center;padding:32px!important;color:#81769a}
-        @media(max-width:767px){.order-list-toolbar{flex-wrap:wrap}.order-list-search{flex-basis:100%}.order-list-body{padding:15px}.order-list-heading{padding:16px}.order-list-footer{flex-wrap:wrap}}
+        @media(max-width:767px){.order-list-toolbar{flex-wrap:wrap}.order-list-search{flex-basis:100%}.order-list-body{padding:15px}.order-list-footer{flex-wrap:wrap}}
     </style>
 @endsection
 
 @section('content')
     <div class="order-list-card">
-        <div class="order-list-heading"><span class="order-heading-icon"><i class="fa-solid fa-bag-shopping"></i></span><div><h2>Order List</h2><p>A list of all orders in your fashion store.</p></div></div>
         <div class="order-list-body">
             <div class="order-list-toolbar">
-                <div class="order-list-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search orders by order number, customer or phone..." aria-label="Search orders"></div>
+                <div class="order-list-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search order, customer or phone..." aria-label="Search orders"></div>
                 <a href="{{ route('backend.order.create') }}" class="order-list-add"><i class="fa-solid fa-plus"></i> Add Order</a>
             </div>
             <div id="ajax-data-load"></div>
@@ -562,7 +561,7 @@
                     $("#editOrderModal").modal('show');
                     updateOrderEditSummary();
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -574,10 +573,10 @@
                 status: status
             }, function(response) {
                 if (response.status == 200) {
-                    toastr.success(response.message);
+                    showSuccessAlert('Success', response.message);
                     getData();
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -591,7 +590,7 @@
                     $("#order_payment_modal_body").html(response.view);
                     $("#orderPaymentModal").modal('show');
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -605,7 +604,7 @@
                     $("#order_due_payment_modal_body").html(response.view);
                     $("#orderDuePaymentModal").modal('show');
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -627,10 +626,10 @@
                     $("#orderPaymentModal").modal('hide');
                     $("#orderDuePaymentModal").modal('hide');
                     $(self)[0].reset();
-                    toastr.success(res.message);
+                    showSuccessAlert('Success', res.message);
                     getData();
                 } else {
-                    toastr.error(res.message);
+                    showErrorAlert('Error', res.message);
                 }
             }, 'show_input_error');
         });
@@ -650,12 +649,12 @@
             const submitButton = document.getElementById('send-currier-submit-btn');
 
             if (!orderId) {
-                toastr.error('Order not found');
+                showErrorAlert('Error', 'Order not found');
                 return;
             }
 
             if (!codAmount || parseFloat(codAmount) <= 0) {
-                toastr.error('Please enter a valid COD amount');
+                showErrorAlert('Error', 'Please enter a valid COD amount');
                 return;
             }
 
@@ -668,13 +667,13 @@
 
             formPost("{{ route('backend.order.send_currier') }}", formData, function(response) {
                 if (response.status == 200) {
-                    toastr.success(response.message);
+                    showSuccessAlert('Success', response.message);
                     submitButton.disabled = false;
                     bootstrap.Modal.getInstance(document.getElementById('sendCurrierModal')).hide();
                     getData();
                 } else {
                     submitButton.disabled = false;
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -687,10 +686,10 @@
                 url,
                 function(response) {
                     if (response.status == 200) {
-                        toastr.success(response.message);
+                        showSuccessAlert('Success', response.message);
                         getData();
                     } else {
-                        toastr.error(response.message);
+                        showErrorAlert('Error', response.message);
                     }
                 },
                 'default',
@@ -733,10 +732,10 @@
             formPost(url, formData, function(res) {
                 if (res.status == 200) {
                     $("#editOrderModal").modal('hide');
-                    toastr.success(res.message);
+                    showSuccessAlert('Success', res.message);
                     getData();
                 } else {
-                    toastr.error(res.message);
+                    showErrorAlert('Error', res.message);
                 }
             }, 'show_input_error');
         });

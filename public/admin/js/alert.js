@@ -20,99 +20,29 @@ function showConfirmAlert(title, subtitle) {
     });
 }
 
-function showSuccessAlert(title, subtitle, type='toastr') {
-    if (type == "toastr") {
-        toastr.success(subtitle, title);
-    } else if (type=='toastr_bottom') {
-        toastr.success(subtitle, title, {"positionClass": "toast-bottom-right",});
-    } else {
-        Swal.fire({
-            confirmButtonText: 'OKAY',
-            buttonsStyling: false,
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            allowEnterKey: false,
-            title: title,
-            html: subtitle,
-            icon: 'success',
-            width: '300px',
-            customClass: {
-                confirmButton: 'btn geo-primary swal-okay-button',
-                title: 'swal-title',
-                content: 'swal-subtitle'
-            }
-        });
-    }
-}
-
-function showErrorAlert(title, subtitle, type='toastr') {
-    if (type == "toastr") {
-        toastr.error(subtitle, title);
-    } else if (type=='toastr_bottom') {
-        toastr.error(subtitle, title, {"positionClass": "toast-bottom-right",});
-    } else {
-        Swal.fire({
-            confirmButtonText: 'OKAY',
-            buttonsStyling: false,
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            allowEnterKey: false,
-            title: title,
-            html: subtitle,
-            icon: 'error',
-            width: '300px',
-            customClass: {
-                confirmButton: 'btn btn-danger swal-okay-button',
-                title: 'swal-title',
-                content: 'swal-subtitle'
-            }
-        });
-    }
-}
-
-function showInfoAlert(title, subtitle, type='toastr') {
-    if (type == "toastr") {
-        toastr.info(subtitle, title);
-    } else if (type=='toastr_bottom') {
-        toastr.info(subtitle, title, {"positionClass": "toast-bottom-right",});
-    } else {
-        Swal.fire({
-            confirmButtonText: 'OKAY',
-            buttonsStyling: false,
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            allowEnterKey: false,
-            title: title,
-            html: subtitle,
-            icon: 'info',
-            width: '300px',
-            customClass: {
-                confirmButton: 'btn swal-okay-button',
-                title: 'swal-title',
-                content: 'swal-subtitle'
-            }
-        });
-    }
-}
-
-function showWarningAlert(title, subtitle) {
-    Swal.fire({
+function showAlert(icon, title, message) {
+    return Swal.fire({
+        icon: icon,
+        title: title,
+        text: Array.isArray(message) ? message.join('\n') : (message || 'Something went wrong. Please try again.'),
         confirmButtonText: 'OKAY',
         buttonsStyling: false,
         allowOutsideClick: false,
-        allowEscapeKey: false,
-        allowEnterKey: false,
-        title: title,
-        html: subtitle,
-        icon: 'warning',
+        timer: 3000,
         width: '300px',
         customClass: {
-            confirmButton: 'btn btn-warn swal-okay-button',
+            popup: 'admin-notification',
+            confirmButton: 'btn geo-primary swal-okay-button',
             title: 'swal-title',
-            content: 'swal-subtitle'
+            htmlContainer: 'swal-subtitle'
         }
     });
 }
+
+function showSuccessAlert(title, message) { return showAlert('success', title, message); }
+function showErrorAlert(title, message) { return showAlert('error', title, message); }
+function showInfoAlert(title, message) { return showAlert('info', title, message); }
+function showWarningAlert(title, message) { return showAlert('warning', title, message); }
 
 function showLoader(title, subtitle) {
     Swal.fire({

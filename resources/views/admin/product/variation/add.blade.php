@@ -1,4 +1,4 @@
-<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade variation-modal" id="createModal" tabindex="-1" aria-labelledby="addVariationModalLabel" aria-hidden="true">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -7,15 +7,15 @@
 			</div>
 
 			<div class="modal-body">
-				<form class="p-3" id="variationStoreForm" method="POST" action="{{ route('backend.variation.store') }}" enctype="multipart/form-data">
+				<form id="variationStoreForm" method="POST" action="{{ route('backend.variation.store') }}" enctype="multipart/form-data">
 					@csrf
 					
 					<!-- Variation Name -->
 					<div class="row mb-3">
 						<div class="col-12">
-							<label for="name" class="form-label">Variation Name<span class="text-danger">*</span></label>
+							<label for="variationName" class="form-label">Variation Name<span class="text-danger">*</span></label>
 							<input type="text" 
-								id="name" 
+								id="variationName" 
 								class="form-control" 
 								name="name" 
 								value="{{ old('name') }}"
@@ -30,17 +30,18 @@
 								<input type="text" 
 									class="form-control mb-2" 
 									name="value[]" 
-									value="{{ old('value') }}"
+									value="{{ old('value.0') }}"
 									placeholder="Value: Black"
 									required>
 							</div>
-							<button type="button" id="addValueBtn" class="btn btn-sm btn-primary">+ Add Value</button>
+							<button type="button" id="addValueBtn" class="variation-add-value"><i class="fa-solid fa-plus"></i> Add Value</button>
 						</div>
 					</div>
 
 					<!-- Submit -->
 					<div class="row">
-						<div class="col-12 text-end">
+						<div class="col-12 variation-modal-actions">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 							<button type="submit" class="btn btn-primary">Submit</button>
 						</div>
 					</div>

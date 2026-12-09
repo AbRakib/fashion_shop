@@ -12,29 +12,29 @@ function formPost(url, data, successCallback='default', errorCallback='default')
             hideLoader();
             if (successCallback == 'default') {
                 if (response.status == 200) {
-                    toastr.success(response.message);
+                    showSuccessAlert('Success', response.message);
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             } else if(successCallback == 'redirect') {
                 if (response.status == 200) {
                     window.location.href = response.redirectUri;
 
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             } else if(successCallback == 'reload') {
                 if (response.status == 200) {
                     window.location.reload();
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             } else if(successCallback == 'reloadAjaxGetData') {
                 if (response.status == 200) {
-                    toastr.success(response.message);
+                    showSuccessAlert('Success', response.message);
                     getData();
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             } else {
                 successCallback(response);
@@ -43,15 +43,18 @@ function formPost(url, data, successCallback='default', errorCallback='default')
         error: function(xhr, status, error) {
             hideLoader();
             if (errorCallback == 'default') {
-                toastr.error(xhr.responseText);
+                showErrorAlert('Error', xhr.responseText);
             } else if(errorCallback == 'show_input_error') {
                 if (xhr.status == 422) {
-                    $.each(xhr.responseJSON.errors, function (key, value) {
+                    const errors = xhr.responseJSON.errors || {};
+                    const messages = [];
+                    $.each(errors, function (key, value) {
                         $("." + key + "_error").text(value).show();
-                        toastr.error(value);
+                        messages.push(...(Array.isArray(value) ? value : [value]));
                     });
+                    showErrorAlert('Error', messages.join('\n') || xhr.responseJSON.message);
                 } else {
-                    toastr.error(xhr.message);
+                    showErrorAlert('Error', xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                 }
             } else {
                 errorCallback(xhr);
@@ -77,9 +80,9 @@ function ajaxGet(url, data, successCallback='default', errorCallback='default') 
             hideLoader();
             if (successCallback == 'default') {
                 if (response.status == 200) {
-                    toastr.success(response.message);
+                    showSuccessAlert('Success', response.message);
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }else {
                 successCallback(response);
@@ -101,15 +104,18 @@ function ajaxGet(url, data, successCallback='default', errorCallback='default') 
                     }
                 }
 
-                toastr.error(errorMessage);
+                showErrorAlert('Error', errorMessage);
             } else if(errorCallback == 'show_input_error') {
                 if (xhr.status == 422) {
-                    $.each(xhr.responseJSON.errors, function (key, value) {
+                    const errors = xhr.responseJSON.errors || {};
+                    const messages = [];
+                    $.each(errors, function (key, value) {
                         $("." + key + "_error").text(value).show();
-                        toastr.error(value);
+                        messages.push(...(Array.isArray(value) ? value : [value]));
                     });
+                    showErrorAlert('Error', messages.join('\n') || xhr.responseJSON.message);
                 } else {
-                    toastr.error(xhr.message);
+                    showErrorAlert('Error', xhr.responseJSON?.message || 'Something went wrong. Please try again.');
                 }
             } else {
                 errorCallback(xhr);
@@ -209,7 +215,7 @@ function updateStatus(button, callbacka=null){
                 callbacka();
             }
         } else {
-            toastr.error(response.message);
+            showErrorAlert('Error', response.message);
         }
     }, 'default');
 }

@@ -9,8 +9,6 @@
             <div class="main-content">
                 <div class="page-content">
                     <div class="container-fluid">
-                        <!-- start page title -->
-                        @include('admin.partials.breadcrumb')
                             @yield('content')
                         @include('admin.partials.footer')
                     </div>

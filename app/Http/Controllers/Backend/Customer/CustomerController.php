@@ -14,6 +14,7 @@ class CustomerController extends BaseController {
     }
 
     public function index(Request $request) {
+        $this->setPageTitle('Customer List');
         $this->addBreadcrumbs('Customer List');
         $this->setActiveMenu('backend.customer.index');
         return $this->view('admin.customer.index');

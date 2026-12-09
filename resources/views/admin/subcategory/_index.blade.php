@@ -1,61 +1,35 @@
-<div class="">
-    <table class="table table-centered dt-responsive nowrap table-card-list">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Created At</th>
-                <th>Created By</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($subcategories as $key=>$subcategory)
-                <tr>                                                
-                    <td>{{ $key+1 }}</td>
-                    <td>
-                        <img src="{{ $subcategory->showImage }}" alt="" class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
-                        <span>{{ $subcategory->name }}</span>
-                    </td>
-                    <td>{{ $subcategory->category->name }}</td>
-                    <td>{{ $subcategory->created_at }}</td>
-                    <td>{{ $subcategory->cratedBy->name }}</td>
-                    <td>
-                        @if ($subcategory->status == $subcategory::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                        @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">Active</div>
-                        @endif
-                    </td>
+<div class="table-responsive">
+    <table class="variation-table">
+        <thead><tr><th>SL</th><th>Name</th><th>Category</th><th>Created At</th><th>Created By</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+            @forelse ($subcategories as $subcategory)
+                <tr>
+                    <td>{{ $subcategories->firstItem() + $loop->index }}</td>
+                    <td><div class="variation-name"><img src="{{ $subcategory->showImage }}" alt="" class="variation-name-icon" style="object-fit:cover">{{ $subcategory->name }}</div></td>
+                    <td>{{ $subcategory->category->name ?? '—' }}</td>
+                    <td>{{ $subcategory->created_at ? \Carbon\Carbon::parse($subcategory->created_at)->format('d M, Y') : '—' }}</td>
+                    <td>{{ $subcategory->cratedBy->name ?? '—' }}</td>
+                    <td><span class="variation-status {{ $subcategory->status == $subcategory::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $subcategory->status == $subcategory::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></td>
                     <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $subcategory->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $subcategory->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                        <button type="button" class="variation-action" onclick="editItem({{ $subcategory->id }})" aria-label="Edit {{ $subcategory->name }}" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+                        <button type="button" class="variation-action delete" onclick="deleteItem({{ $subcategory->id }})" aria-label="Delete {{ $subcategory->name }}" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="7" class="text-center text-muted py-4">No subcategories found.</td></tr>
+            @endforelse
         </tbody>
     </table>
-</div>   
+</div>
+<div class="variation-footer">
+    <span>Showing {{ $subcategories->firstItem() ?? 0 }} – {{ $subcategories->lastItem() ?? 0 }} of <strong>{{ $subcategories->total() }}</strong> subcategories</span>
+    @if ($subcategories->hasPages())
+        <nav class="variation-pages" aria-label="Subcategory pages">
+            <button type="button" aria-label="Previous page" {{ $subcategories->onFirstPage() ? 'disabled' : '' }} data-href="{{ $subcategories->previousPageUrl() }}" onclick="getPaginatedData(this)">‹</button>
+            @for ($page = max(1, $subcategories->currentPage() - 2); $page <= min($subcategories->lastPage(), $subcategories->currentPage() + 2); $page++)
+                <button type="button" class="{{ $page == $subcategories->currentPage() ? 'active' : '' }}" data-href="{{ $subcategories->url($page) }}" onclick="getPaginatedData(this)" {{ $page == $subcategories->currentPage() ? 'aria-current=page' : '' }}>{{ $page }}</button>
+            @endfor
+            <button type="button" aria-label="Next page" {{ $subcategories->hasMorePages() ? '' : 'disabled' }} data-href="{{ $subcategories->nextPageUrl() }}" onclick="getPaginatedData(this)">›</button>
+        </nav>
+    @endif
+</div>

@@ -26,14 +26,23 @@
             </button>
             <div class="admin-header-heading">
                 <h1>{{ $pageHeaderTitle ?? $pageTitle ?? "Dashboard" }}</h1>
-                @if (request()->routeIs("backend.dashboard"))
+                @if (!empty($pageBreadcrumbs))
+                    <nav aria-label="Breadcrumb" class="order-header-breadcrumb">
+                        @foreach ($pageBreadcrumbs as $pageBreadcrumb)
+                            @if (!$loop->first)<span aria-hidden="true"> / </span>@endif
+                            @if (!$loop->last && !empty($pageBreadcrumb['link']))
+                                <a href="{{ $pageBreadcrumb['link'] }}">{{ $pageBreadcrumb['text'] }}</a>
+                            @else
+                                <span {{ $loop->last ? 'aria-current=page' : '' }}>{{ $pageBreadcrumb['text'] }}</span>
+                            @endif
+                        @endforeach
+                    </nav>
                 @endif
             </div>
         </div>
 
         <div class="d-flex">
 
-            <div class="dashboard-period"><i class="fa-regular fa-calendar"></i> Last 30 Days <i class="fa-solid fa-chevron-down"></i></div>
             <div class="d-flex align-items-center justify-content-center visit-site">
                 <a href="{{ route('frontend.home') }}" target="_blank" class="btn btn-sm btn-primary rounded-pill">
                     <i class="fa-brands fa-edge"></i>

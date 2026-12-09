@@ -1,5 +1,5 @@
 <!-- Modal -->
-<div class="modal fade" id="createCustomerModal" tabindex="-1" aria-labelledby="createCustomerModalLabel" aria-hidden="true">
+<div class="modal fade customer-modal" id="createCustomerModal" tabindex="-1" aria-labelledby="createCustomerModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -37,11 +37,18 @@
                             <input type="text" id="address" class="form-control" name="address" placeholder="Customer Address">
                         </div>
                         <div class="col-md-12">
-                            <label class="mt-3" for="image">Image</label>
-                            <input type="file" id="image" class="form-control" name="image" accept="image/*">
+                            <div class="customer-image-picker mt-3">
+                                <span class="customer-image-label">Customer image</span>
+                                <label class="customer-image-circle" for="image">
+                                    <img class="customer-image-preview" alt="Selected customer image" hidden>
+                                    <span class="customer-image-placeholder"><i class="fa-solid fa-camera"></i><small>Add photo</small></span>
+                                </label>
+                                <input type="file" id="image" class="customer-image-input" name="image" accept="image/jpeg,image/png,image/gif,image/webp" aria-label="Choose customer image">
+                                <small class="customer-image-help">JPEG, PNG, GIF or WebP · max 2 MB</small>
+                            </div>
                         </div>
                     </div>
-                    <div class="mt-3 text-end">
+                    <div class="mt-3 text-end customer-modal-actions">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                         <button type="submit" id="addSubmit" class="btn btn-primary">Submit</button>
                     </div>

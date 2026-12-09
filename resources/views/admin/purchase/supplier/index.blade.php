@@ -1,31 +1,31 @@
 @extends('admin.layout')
-@section('content')
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-8">
-                    <div class="float-start">
-                        <div class=" mb-3">
-                            <div class="input-group">
-                                <input type="text" id="keyword_filtered" class="form-control text-start" placeholder="Search..." name="search" />
-                                <button type="button" class="btn btn-primary" onclick="getData()"><i class="fa-solid fa-magnifying-glass"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-4">
-                    <button type="button" class="btn btn-primary waves-effect waves-light mb-3 float-end"
-                        data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Supplier
-                    </button>
-                </div>
-            </div>
+@section('css')
+    <style>
+        .supplier-list-card{background:#fff;border-radius:15px;box-shadow:0 8px 24px rgba(48,24,89,.07);overflow:hidden;color:#21134d}
+        .supplier-list-body{padding:16px 24px 20px}.supplier-list-toolbar{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+        .supplier-list-search{display:flex;align-items:center;gap:12px;flex:0 1 320px;min-width:0;height:44px;padding:0 15px;border:1px solid #e5def1;border-radius:9px;color:#392664}
+        .supplier-list-search input{border:0;outline:0;background:transparent;color:#34245d;width:100%}.supplier-list-search input::placeholder{color:#81769a}
+        .supplier-list-add{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:9px;background:#8739e8;color:#fff;font-weight:600;white-space:nowrap}.supplier-list-add:hover{background:#752acb;color:#fff}
+        .supplier-list-table-wrap{overflow-x:auto}.supplier-list-table{width:100%;min-width:800px;margin:0;border-collapse:collapse;color:#261b45}
+        .supplier-list-table thead th{background:#f3edfa;color:#24124e;font-size:13px;border:0;padding:12px 14px;white-space:nowrap}.supplier-list-table thead th:first-child{border-radius:8px 0 0 8px}.supplier-list-table thead th:last-child{border-radius:0 8px 8px 0}
+        .supplier-list-table tbody td{background:#fff;border:0;border-bottom:1px solid #f0ecf5;padding:10px 14px;font-size:13px;vertical-align:middle}.supplier-list-name{font-weight:600;color:#211447}.supplier-list-meta{display:block;color:#82769d;font-size:12px}.supplier-list-number{color:#7830d4;font-weight:600}
+        .supplier-list-paid{display:inline-flex;padding:.32rem .72rem;border-radius:999px;background:#edf6d8;color:#6d9f15;font-size:11px;font-weight:700}.supplier-list-payment{border:0;background:transparent;color:#2f7ce0;font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer}
+        .supplier-list-action{width:34px;height:34px;border:1px solid #e6def2;border-radius:7px;background:#fff;color:#38265f}.supplier-list-action:hover{background:#f5effc}.supplier-list-action::after{display:none}
+        .supplier-list-status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#e2f5e7;color:#168039;font-size:12px;font-weight:600}.supplier-list-status.inactive{background:#fff0e2;color:#e87600}.supplier-list-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+        .supplier-list-actions{display:inline-flex;align-items:center;gap:8px}.supplier-list-delete{background:#fde8ec;border-color:#fde8ec;color:#f0445d}.supplier-list-delete:hover{background:#fad6de}
+        .supplier-list-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:16px;color:#564a70}.supplier-list-footer strong{color:#8739e8}.supplier-list-pages{display:flex;gap:6px;align-items:center}.supplier-list-pages button,.supplier-list-pages span{min-width:32px;height:32px;border:1px solid #e5def1;background:#fff;border-radius:7px;color:#302052}.supplier-list-pages button.active{background:#8739e8;border-color:#8739e8;color:#fff}.supplier-list-pages button:disabled{opacity:.45}.supplier-list-pages span{display:grid;place-items:center;border:0}.supplier-list-empty{text-align:center;padding:32px!important;color:#81769a}
+        @media(max-width:767px){.supplier-list-toolbar{flex-wrap:wrap}.supplier-list-search{flex-basis:100%}.supplier-list-body{padding:15px}.supplier-list-footer{flex-wrap:wrap}}
+    </style>
+@endsection
 
-            <div class="row">
-                <div class="col-lg-12" id="ajax-data-load"> 
-                                        
-                </div>
+@section('content')
+    <div class="supplier-list-card">
+        <div class="supplier-list-body">
+            <div class="supplier-list-toolbar">
+                <div class="supplier-list-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search suppliers..." aria-label="Search suppliers"></div>
+                <button type="button" class="supplier-list-add border-0" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Supplier</button>
             </div>
+            <div id="ajax-data-load"></div>
         </div>
     </div>
 @endsection
@@ -55,6 +55,8 @@
             filterData.keyword_filtered = $("#keyword_filtered").val()
             $("#keyword_filtered").on('input', function () {
                 filterData.keyword_filtered = $(this).val();
+                clearTimeout(window.supplierSearchTimer);
+                window.supplierSearchTimer = setTimeout(getData, 300);
             });
         });
 
@@ -110,7 +112,7 @@
                     $("#edit_category_data").html(response.view);
                     $("#editModal").modal('show');
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -122,10 +124,10 @@
                 url, 
                 function (response) {
                     if (response.status == 200) {                    
-                        toastr.success(response.message);
+                        showSuccessAlert('Success', response.message);
                         getData();
                     } else {
-                        toastr.error(response.message);
+                        showErrorAlert('Error', response.message);
                     }
                 },
                 'default',

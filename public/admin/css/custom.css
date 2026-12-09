@@ -876,6 +876,68 @@
     color: #fff !important;
 }
 
+/* Compact notification dialogs */
+.swal2-popup.admin-notification {
+    max-width: calc(100% - 2rem);
+    padding: 23px 24px 20px;
+    border-radius: 20px;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.18);
+}
+
+.admin-notification .swal2-icon {
+    margin: 0 auto 26px;
+    font-size: 10px;
+}
+
+.admin-notification .swal2-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.admin-notification .swal2-html-container {
+    margin: 0;
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+.admin-notification .swal2-actions {
+    margin: 20px auto 0;
+}
+
+.admin-notification .swal-okay-button {
+    min-width: 82px;
+    margin: 0;
+    padding: 10px 20px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(110deg, #9250ef, #6330be) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    box-shadow: none;
+}
+
+.admin-notification .swal-okay-button:focus {
+    box-shadow: 0 0 0 0.2rem rgba(120, 57, 220, 0.22) !important;
+}
+
+.admin-notification .swal2-success {
+    border-color: #c7dbff;
+    color: #1877ff;
+}
+
+.admin-notification .swal2-success [class^="swal2-success-line"] {
+    background-color: #1877ff;
+}
+
+.admin-notification .swal2-success .swal2-success-ring {
+    border-color: #c7dbff;
+}
+
 /* Fashion dashboard navigation and header */
 body { background: #f8f8fb; color: #171726; }
 .vertical-menu { background: #fff; border-right: 1px solid #f0eef4; box-shadow: 3px 0 18px rgba(37, 28, 66, .035); }
@@ -894,7 +956,7 @@ body { background: #f8f8fb; color: #171726; }
 #sidebar-menu ul li ul.sub-menu li a { padding: 8px 15px 8px 45px; font-size: 13px; }
 #page-topbar { background: #faf9fc; box-shadow: none; border-bottom: 1px solid #f0eef4; }
 #page-topbar .navbar-header { height: 90px; padding: 0 24px; }
-.admin-header-heading h1 { margin: 0; color: #11111a; font-size: 25px; font-weight: 500; }
+.admin-header-heading h1 { margin: 0; color: #11111a; font-size: 20px; font-weight: 500; }
 .admin-header-heading p { margin: 4px 0 0; color: #666982; font-size: 15px; }
 #page-topbar .header-item { height: 90px; color: #282b43; }
 #page-topbar .header-profile-user { width: 42px; height: 42px; object-fit: cover; }
@@ -1027,3 +1089,6 @@ body { background: #f8f8fb; color: #171726; }
     transform: translateY(-50%);
 }
 #sidebar-menu a:focus-visible { outline: 2px solid #9b6ce8; outline-offset: 2px; }
+
+.order-header-breadcrumb { margin-top: 2px; color: #666982; font-size: 13px; line-height: 1.2; }
+.order-header-breadcrumb a { color: inherit; }

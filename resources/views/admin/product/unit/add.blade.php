@@ -1,5 +1,5 @@
 <!-- Create unit Modal -->
-<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade unit-modal" id="createModal" tabindex="-1" aria-hidden="true">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -12,12 +12,13 @@
 					@csrf
 					<div class="row mb-3">
 						<div class="col-12">
-							<label for="unitName" class="form-label">Unit Name</label>
+							<label for="unitName" class="form-label">Unit Name <span class="text-danger">*</span></label>
 							<input type="text" id="unitName" class="form-control" name="name" required>
 						</div>
 					</div>
 					<div class="row">
-						<div class="col-12 text-end">
+						<div class="col-12 unit-modal-actions">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 							<button type="submit" class="btn btn-primary">Submit</button>
 						</div>
 					</div>

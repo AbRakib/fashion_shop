@@ -17,6 +17,7 @@ class OrderController extends BaseController {
 
     public function index(Request $request) {
         $this->addBreadcrumbs('Order List');
+        $this->setPageHeaderTitle('Order List');
         $this->setActiveMenu('backend.orders.index');
         return $this->view('admin.order.index');
     }

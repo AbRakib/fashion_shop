@@ -130,7 +130,7 @@
                     $("#edit_slider_data").html(response.view);
                     $("#editModal").modal('show');
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -142,10 +142,10 @@
                 url, 
                 function (response) {
                     if (response.status == 200) {                    
-                        toastr.success(response.message);
+                        showSuccessAlert('Success', response.message);
                         getData();
                     } else {
-                        toastr.error(response.message);
+                        showErrorAlert('Error', response.message);
                     }
                 },
                 'default',
@@ -160,11 +160,11 @@
 
             ajaxGet(url, {}, function(response) {
                 if (response.status == 200) {
-                    toastr.success(response.message);
+                    showSuccessAlert('Success', response.message);
                     getData();
                 } else {
                     element.checked = previousState;
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }

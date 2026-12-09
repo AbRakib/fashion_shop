@@ -498,8 +498,9 @@
                     formPost(url, formData, function (res) {
                         if(res.status == 200){
                             form.reset();
-                            showSuccessAlert('Success', res.message || purchaseSubmitText);
-                            window.location.href = "{{route('backend.purchase.index')}}";
+                            showSuccessAlert('Success', res.message || purchaseSubmitText).then(() => {
+                                window.location.href = "{{route('backend.purchase.index')}}";
+                            });
                         } else {
                             showErrorAlert('Error', res.message);
                         }

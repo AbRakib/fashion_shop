@@ -1,82 +1,42 @@
-<div class="">
-    <table class="table table-centered table-hover dt-responsive nowrap table-card-list">
-        <thead>
-            <tr>
-                <th>Sl</th>
-                <th>Name</th>
-                <th>Cost/Sell Price</th>
-                <th>Stock</th>
-                <th>Publish</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($products as $key => $product)
+<div class="table-responsive">
+    <table class="product-table">
+        <thead><tr><th>ID</th><th>Product</th><th>Cost / Sell Price</th><th>Stock</th><th>Publish</th><th>Action</th></tr></thead>
+        <tbody>
+            @forelse ($products as $product)
                 <tr>
-                    <td>{{ $key + 1 }}</td>
-                    <td class="w-50">
-                        <div class="row d-flex align-items-center">
-                            <div class="col-1">
-                                @if (count($product->productImages) > 0)
-                                    <img src="{{ $product->productImages->first()->show_image }}" alt=""
-                                        class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
-                                @else
-                                    <img src="{{ asset('/images/default.png') }}" alt=""
-                                        class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
-                                @endif
-                            </div>
-                            <div class="col-11">
-                                <div>
-                                    <b>{{ $product->name }}</b>
-                                </div>
-                                <small>
-                                    Category: <b>{{ optional($product->category)->name ?? 'N/A' }}</b>
-                                    SKU: <b>{{ $product->sku }}</b>
-                                </small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <p class="mb-0 fw-semibold text-dark">Cost: {{ $product->cost_price }}</p>
-                        <small>Sell Price: {{ $product->sell_price }}</small>
-                    </td>
-                    <td>
-                        <p class="mb-0 fw-semibold text-dark">Stock: {{ $product->available_qty }}</p>
-                        <small>Unit: {{ optional($product->unit)->name ?? 'N/A' }}</small>
-                    </td>
-                    <td>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="switchCheckChecked"
-                                @checked($product->is_published == $product::IS_PUBLISHED_YES)
-                                onclick="publishItem({{ $product->id }}, {{ $product->is_published }})">
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="{{ route('backend.product.edit', $product->id) }}"
-                                        class="text-primary dropdown-item">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $product->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
+                    <td>#{{ $product->id }}</td>
+                    <td><div class="product-person">
+                        <img src="{{ $product->productImages->first()->show_image ?? asset('/images/default.png') }}" alt="">
+                        <div><strong>{{ $product->name }}</strong><small>Category: {{ optional($product->category)->name ?? 'N/A' }} · SKU: {{ $product->sku ?: 'N/A' }}</small></div>
+                    </div></td>
+                    <td><span class="product-value">Cost: {{ $product->cost_price }}</span><span class="product-muted">Sell Price: {{ $product->sell_price }}</span></td>
+                    <td><span class="product-value">Stock: {{ $product->available_qty }}</span><span class="product-muted">Unit: {{ optional($product->unit)->name ?? 'N/A' }}</span></td>
+                    <td><div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" aria-label="Publish {{ $product->name }}" @checked($product->is_published == $product::IS_PUBLISHED_YES) onclick="publishItem({{ $product->id }}, {{ $product->is_published }})">
+                    </div></td>
+                    <td><div class="product-actions">
+                        <a href="{{ route('backend.product.edit', $product->id) }}" class="product-action" aria-label="Edit {{ $product->name }}" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                        <button type="button" class="product-action delete" onclick="deleteItem({{ $product->id }})" aria-label="Delete {{ $product->name }}" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                    </div></td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="6" class="product-empty">No products found.</td></tr>
+            @endforelse
         </tbody>
     </table>
+</div>
+<div class="product-footer">
+    <div>Showing {{ $products->firstItem() ?? 0 }} to {{ $products->lastItem() ?? 0 }} of <strong>{{ $products->total() }}</strong> products</div>
+    @if ($products->hasPages())
+        <nav class="product-pages" aria-label="Product pages">
+            <button type="button" data-href="{{ $products->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $products->onFirstPage() ? 'disabled' : '' }} aria-label="Previous page">‹</button>
+            @php $start = max(1, $products->currentPage() - 2); $end = min($products->lastPage(), $products->currentPage() + 2); @endphp
+            @if ($start > 1)<button type="button" data-href="{{ $products->url(1) }}" onclick="getPaginatedData(this)">1</button>@if ($start > 2)<span>…</span>@endif @endif
+            @for ($page = $start; $page <= $end; $page++)
+                <button type="button" class="{{ $page == $products->currentPage() ? 'active' : '' }}" data-href="{{ $products->url($page) }}" onclick="getPaginatedData(this)" {{ $page == $products->currentPage() ? 'aria-current=page' : '' }}>{{ $page }}</button>
+            @endfor
+            @if ($end < $products->lastPage()) @if ($end < $products->lastPage() - 1)<span>…</span>@endif <button type="button" data-href="{{ $products->url($products->lastPage()) }}" onclick="getPaginatedData(this)">{{ $products->lastPage() }}</button>@endif
+            <button type="button" data-href="{{ $products->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $products->hasMorePages() ? '' : 'disabled' }} aria-label="Next page">›</button>
+        </nav>
+    @endif
 </div>

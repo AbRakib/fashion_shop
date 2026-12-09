@@ -1,61 +1,34 @@
-<div class="">
-    <table class="table table-centered table-hover dt-responsive nowrap table-card-list">
-        <thead>
-            <tr>
-                <th>Sl</th>
-                <th>Name</th>
-                <th>Products</th>
-                <th>Created At</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($categories as $key=>$category)
-                <tr>                                                
-                    <td>{{ $key+1 }}</td>
-                    <td>
-                        <img src="{{ $category->show_image }}" alt="" class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
-                        <span>{{ $category->name }}</span>
-                    </td>
-                    <td>
-                         <span class="fw-semibold">Total: {{ $category->products->count() }}</span>
-                    </td>
-                    <td>{{ \Carbon\Carbon::parse($category->created_at)->format('d M, Y') }}</td>
-                    <td>
-                        @if ($category->status == $category::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                        @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">Inactive</div>
-                        @endif
-                    </td>
+<div class="table-responsive">
+    <table class="variation-table">
+        <thead><tr><th>SL</th><th>Name</th><th>Products</th><th>Created At</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+            @forelse ($categories as $category)
+                <tr>
+                    <td>{{ $categories->firstItem() + $loop->index }}</td>
+                    <td><div class="variation-name"><img src="{{ $category->show_image }}" alt="" class="variation-name-icon" style="object-fit:cover">{{ $category->name }}</div></td>
+                    <td>{{ $category->products->count() }}</td>
+                    <td>{{ $category->created_at ? \Carbon\Carbon::parse($category->created_at)->format('d M, Y') : '—' }}</td>
+                    <td><span class="variation-status {{ $category->status == $category::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $category->status == $category::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></td>
                     <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $category->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $category->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                        <button type="button" class="variation-action" onclick="editItem({{ $category->id }})" aria-label="Edit {{ $category->name }}" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+                        <button type="button" class="variation-action delete" onclick="deleteItem({{ $category->id }})" aria-label="Delete {{ $category->name }}" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="6" class="text-center text-muted py-4">No categories found.</td></tr>
+            @endforelse
         </tbody>
     </table>
-</div>   
+</div>
+<div class="variation-footer">
+    <span>Showing {{ $categories->firstItem() ?? 0 }} – {{ $categories->lastItem() ?? 0 }} of <strong>{{ $categories->total() }}</strong> categories</span>
+    @if ($categories->hasPages())
+        <nav class="variation-pages" aria-label="Category pages">
+            <button type="button" aria-label="Previous page" {{ $categories->onFirstPage() ? 'disabled' : '' }} data-href="{{ $categories->previousPageUrl() }}" onclick="getPaginatedData(this)">‹</button>
+            @for ($page = max(1, $categories->currentPage() - 2); $page <= min($categories->lastPage(), $categories->currentPage() + 2); $page++)
+                <button type="button" class="{{ $page == $categories->currentPage() ? 'active' : '' }}" data-href="{{ $categories->url($page) }}" onclick="getPaginatedData(this)" {{ $page == $categories->currentPage() ? 'aria-current=page' : '' }}>{{ $page }}</button>
+            @endfor
+            <button type="button" aria-label="Next page" {{ $categories->hasMorePages() ? '' : 'disabled' }} data-href="{{ $categories->nextPageUrl() }}" onclick="getPaginatedData(this)">›</button>
+        </nav>
+    @endif
+</div>

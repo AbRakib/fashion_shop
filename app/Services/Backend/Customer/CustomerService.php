@@ -36,7 +36,7 @@ class CustomerService {
             'name'  => 'required|string|max:255',
             'email' => 'nullable|string|email|max:255',
             'phone' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         // check duplicate phone
@@ -87,7 +87,7 @@ class CustomerService {
 
     public function update($request, $id) {
         $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         $customer = Customer::where('id', $id)

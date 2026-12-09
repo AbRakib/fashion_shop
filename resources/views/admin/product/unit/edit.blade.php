@@ -1,5 +1,5 @@
 <!-- edit.blade.php -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editUnitModalLabel" aria-hidden="true">
+<div class="modal fade unit-modal" id="editModal" tabindex="-1" aria-labelledby="editUnitModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">

@@ -548,8 +548,9 @@
                     var url = form.getAttribute('action');
                     formPost(url, formData, function (res) {
                         if (res.status == 200) {
-                            showSuccessAlert('Success', res.message || 'Order created successfully');
-                            window.location.href = "{{ route('backend.order.index') }}";
+                            showSuccessAlert('Success', res.message || 'Order created successfully').then(() => {
+                                window.location.href = "{{ route('backend.order.index') }}";
+                            });
                         } else {
                             showErrorAlert('Error', res.message);
                         }

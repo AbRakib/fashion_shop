@@ -1,12 +1,6 @@
 @extends('admin.layout')
 @section('content')
 <div class="container-fluid">
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if(session('failed'))
-        <div class="alert alert-danger">{{ session('failed') }}</div>
-    @endif
 
     <div class="card mb-3">
         <div class="card-header d-flex justify-content-between align-items-center">

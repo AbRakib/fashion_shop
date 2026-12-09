@@ -108,7 +108,7 @@
                     $("#edit_brand_data").html(response.view);
                     $("#editBrandModal").modal('show');
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -120,10 +120,10 @@
                 url, 
                 function (response) {
                     if (response.status == 200) {                    
-                        toastr.success(response.message);
+                        showSuccessAlert('Success', response.message);
                         getData();
                     } else {
-                        toastr.error(response.message);
+                        showErrorAlert('Error', response.message);
                     }
                 },
                 'default',

@@ -1,5 +1,5 @@
-<div class="">
-    <table class="table table-centered dt-responsive nowrap table-card-list">
+<div class="supplier-list-table-wrap">
+    <table class="table supplier-list-table">
         <thead>
             <tr>
                 <th>Sl</th>
@@ -12,58 +12,56 @@
             </tr>
         </thead>
         <tbody class="mb-4">
-            @foreach ($suppliers as $key=>$supplier)
+            @forelse ($suppliers as $supplier)
                 <tr>                                                
-                    <td>{{ $key+1 }}</td>
+                    <td>{{ $suppliers->firstItem() + $loop->index }}</td>
                     <td>
                         <div class="d-flex align-items-center">
                             <img src="{{ $supplier->show_image }}" alt="" class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
                             <div>   
-                                <p class="mb-0 fw-semibold text-dark">{{ $supplier->name }}</p>
-                                <small>{{ $supplier->company_name }}</small>
+                                <p class="mb-0 supplier-list-name">{{ $supplier->name }}</p>
+                                <small class="supplier-list-meta">{{ $supplier->company_name }}</small>
                             </div>
                         </div>
                     </td>
                     <td>
-                        <p class="mb-0 fw-semibold text-dark">{{ $supplier->phone ?? 'N/A' }}</p>
-                        <small>{{ $supplier->email ?? '' }}</small>
+                        <p class="mb-0 supplier-list-name">{{ $supplier->phone ?? 'N/A' }}</p>
+                        <small class="supplier-list-meta">{{ $supplier->email ?? '' }}</small>
                     </td>
                     <td>0</td>
                     <td>{{$supplier->current_balance}}</td>
                     <td>
                         @if ($supplier->status == $supplier::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
+                            <div class="supplier-list-status">Active</div>
                         @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">Inactive</div>
+                            <div class="supplier-list-status inactive">Inactive</div>
                         @endif
                     </td>
                     <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $supplier->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $supplier->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
+                        <div class="supplier-list-actions">
+                            <button type="button" class="supplier-list-action supplier-list-edit" onclick="editItem({{ $supplier->id }})" aria-label="Edit supplier"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button type="button" class="supplier-list-action supplier-list-delete" onclick="deleteItem({{ $supplier->id }})" aria-label="Delete supplier"><i class="fa-regular fa-trash-can"></i></button>
                         </div>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="7" class="supplier-list-empty">No suppliers found.</td></tr>
+            @endforelse
         </tbody>
     </table>
 </div>   
+<div class="supplier-list-footer">
+    <div>Showing {{ $suppliers->firstItem() ?? 0 }} to {{ $suppliers->lastItem() ?? 0 }} of <strong>{{ $suppliers->total() }}</strong> suppliers</div>
+    @if ($suppliers->hasPages())
+        <nav class="supplier-list-pages" aria-label="Supplier pages">
+            <button type="button" data-href="{{ $suppliers->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $suppliers->onFirstPage() ? 'disabled' : '' }} aria-label="Previous page">‹</button>
+            @php $start = max(1, $suppliers->currentPage() - 2); $end = min($suppliers->lastPage(), $suppliers->currentPage() + 2); @endphp
+            @if ($start > 1)<button type="button" data-href="{{ $suppliers->url(1) }}" onclick="getPaginatedData(this)">1</button>@if ($start > 2)<span>…</span>@endif @endif
+            @for ($page = $start; $page <= $end; $page++)
+                <button type="button" class="{{ $page == $suppliers->currentPage() ? 'active' : '' }}" data-href="{{ $suppliers->url($page) }}" onclick="getPaginatedData(this)" {{ $page == $suppliers->currentPage() ? 'aria-current=page' : '' }}>{{ $page }}</button>
+            @endfor
+            @if ($end < $suppliers->lastPage()) @if ($end < $suppliers->lastPage() - 1)<span>…</span>@endif <button type="button" data-href="{{ $suppliers->url($suppliers->lastPage()) }}" onclick="getPaginatedData(this)">{{ $suppliers->lastPage() }}</button>@endif
+            <button type="button" data-href="{{ $suppliers->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $suppliers->hasMorePages() ? '' : 'disabled' }} aria-label="Next page">›</button>
+        </nav>
+    @endif
+</div>

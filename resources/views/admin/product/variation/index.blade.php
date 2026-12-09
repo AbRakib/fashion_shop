@@ -1,6 +1,12 @@
 @extends('admin.layout')
 @section('content')
-    <div id="ajax-data-load"></div>
+    <div class="variation-page"><div class="variation-panel">
+        <div class="variation-toolbar">
+            <div class="variation-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search variations by name..." aria-label="Search variations"></div>
+            <button type="button" class="variation-add" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Variation</button>
+        </div>
+        <div id="ajax-data-load"></div>
+    </div></div>
 @endsection
 
 @section('modals')
@@ -10,7 +16,36 @@
 
 @section('css')
 <style>
-.variation-subtitle{color:#6b7390;margin:-12px 0 24px}.variation-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:24px}.variation-stat,.variation-panel{background:#fff;border:1px solid #ececf4;border-radius:12px;box-shadow:0 5px 18px rgba(30,25,70,.04)}.variation-stat{padding:12px}.variation-stat-inner{display:flex;align-items:center;gap:18px;border-radius:8px;padding:14px;background:#f8f4ff}.variation-stat:nth-child(2) .variation-stat-inner{background:#f5fbf7}.variation-stat:nth-child(3) .variation-stat-inner{background:#fff9f3}.variation-stat:nth-child(4) .variation-stat-inner{background:#f3faff}.variation-stat-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#edddff;color:#602cff;font-size:22px;flex-shrink:0}.variation-stat:nth-child(2) .variation-stat-icon{background:#dcf6e3;color:#12ae43}.variation-stat:nth-child(3) .variation-stat-icon{background:#ffedd9;color:#ff921c}.variation-stat:nth-child(4) .variation-stat-icon{background:#d8f2ff;color:#009ff5}.variation-stat-label{color:#1e2043;font-weight:600}.variation-stat-value{font-size:25px;font-weight:700;color:#111;line-height:1.2;margin-top:5px}.variation-panel{padding:22px}.variation-toolbar{display:flex;align-items:center;gap:16px;margin-bottom:22px}.variation-toolbar h4{margin:0 auto 0 0;color:#111;font-size:20px;font-weight:700}.variation-search{position:relative;width:340px}.variation-search i{position:absolute;left:15px;top:14px;color:#303a5c}.variation-search input{padding-left:40px;height:44px;border-color:#e3e5f1;background:#fafafe}.variation-add{background:#5429da;border:0;color:#fff;height:44px;padding:0 18px}.variation-add:hover{background:#4320b8;color:#fff}.variation-table-wrap{border:1px solid #e9eaf2;border-radius:10px;overflow-x:auto}.variation-table{width:100%;margin:0;min-width:800px;color:#202540}.variation-table th{background:#f3f0fb;font-weight:600}.variation-table th,.variation-table td{padding:11px 14px;vertical-align:middle;border-bottom:1px solid #eeeef4}.variation-table tr:last-child td{border-bottom:0}.variation-name{display:flex;align-items:center;gap:12px;font-weight:600;color:#17182b}.variation-name-icon{width:36px;height:36px;border-radius:7px;background:#efe8ff;color:#582aff;display:grid;place-items:center}.variation-chip{display:inline-block;background:#eee8ff;color:#21115c;border-radius:6px;padding:5px 10px;margin:3px 4px 3px 0}.variation-status{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:20px;background:#e7f8e9;color:#176333}.variation-status.inactive{background:#fff5e1;color:#815500}.variation-status:before{content:'';width:8px;height:8px;background:#13a43b;border-radius:50%}.variation-status.inactive:before{background:#e5a400}.variation-action{width:34px;height:34px;border:1px solid #eeeef5;border-radius:6px;background:#fafafe;color:#252b4a;margin-left:4px}.variation-action.delete{color:#ed333d;background:#fff8f8}.variation-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:28px;color:#252b4a}.variation-pages{display:flex;align-items:center;gap:6px}.variation-pages button,.variation-pages select{height:38px;border:1px solid #e4e6f0;background:#fff;border-radius:7px;color:#252b4a;padding:0 12px}.variation-pages button.active{background:#5429da;color:#fff;border-color:#5429da}.variation-pages button:disabled{opacity:.45}.variation-pages select{margin-right:8px}@media(max-width:900px){.variation-stats{grid-template-columns:repeat(2,1fr)}.variation-toolbar{flex-wrap:wrap}.variation-toolbar h4{width:100%}.variation-search{flex:1;width:auto}}@media(max-width:575px){.variation-stats{grid-template-columns:1fr 1fr;gap:10px}.variation-stat-inner{padding:10px;gap:10px}.variation-stat-icon{width:38px;height:38px;font-size:16px}.variation-stat-value{font-size:19px}.variation-panel{padding:15px}.variation-footer{align-items:flex-start;flex-direction:column}.variation-search{min-width:100%}}
+.variation-page { color:#21134d; font-family:inherit; }
+.variation-panel { background:#fff; border-radius:15px; box-shadow:0 8px 24px rgba(48,24,89,.07); overflow:hidden; padding:16px 24px 20px; }
+.variation-toolbar { display:flex; gap:14px; margin-bottom:24px; align-items:center; }
+.variation-search { display:flex; align-items:center; gap:12px; width:340px; max-width:100%; min-width:180px; height:44px; padding:0 15px; border:1px solid #e5def1; border-radius:9px; color:#392664; background:#fff; }
+.variation-search input { border:0; outline:0; background:transparent; color:#34245d; width:100%; }.variation-search input::placeholder { color:#81769a; }
+.variation-add { margin-left:auto; border:0; border-radius:9px; background:#8739e8; color:#fff; font-weight:600; height:44px; padding:0 20px; white-space:nowrap; }.variation-add i { margin-right:8px; }
+.variation-table { width:100%; min-width:800px; border-collapse:collapse; color:#261b45; }.variation-table th { background:#f3edfa; color:#24124e; font-size:13px; font-weight:700; padding:12px 14px; white-space:nowrap; }.variation-table th:first-child { border-radius:8px 0 0 8px; }.variation-table th:last-child { border-radius:0 8px 8px 0; }.variation-table td { padding:10px 14px; border-bottom:1px solid #f0ecf5; font-size:13px; vertical-align:middle; }
+.variation-name { display:flex; align-items:center; gap:12px; font-weight:600; color:#211447; }.variation-name-icon { width:42px; height:42px; border-radius:50%; background:#eee2ff; color:#8739e8; display:grid; place-items:center; }.variation-chip { display:inline-block; background:#f3edfa; color:#392664; border-radius:6px; padding:5px 10px; margin:3px 4px 3px 0; }
+.variation-status { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:20px; background:#e2f5e7; color:#168039; font-size:12px; font-weight:600; }.variation-status.inactive { background:#fff0e2; color:#e87600; }.variation-status:before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
+.variation-action { width:32px; height:32px; border:1px solid #e6def2; border-radius:7px; background:#fff; color:#38265f; margin-right:4px; }.variation-action.delete { border-color:#fde4e8; background:#fde9ed; color:#ec3151; }
+.variation-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; padding-top:16px; color:#564a70; }.variation-footer strong { color:#8739e8; }.variation-pages { display:flex; gap:6px; align-items:center; }.variation-pages button,.variation-pages select { min-width:32px; height:32px; border:1px solid #e5def1; background:#fff; border-radius:7px; color:#302052; }.variation-pages button.active { background:#8739e8; border-color:#8739e8; color:#fff; }.variation-pages button:disabled { opacity:.45; }.variation-pages select { padding:0 8px; margin-right:8px; }
+ .variation-modal .modal-content { border:0; border-radius:16px; overflow:hidden; box-shadow:0 20px 55px rgba(33,19,77,.2); color:#21134d; }
+.variation-modal .modal-header { padding:22px 26px; border-bottom:1px solid #eee8f6; background:#faf7fe; }
+.variation-modal .modal-title { color:#21134d; font-size:19px!important; font-weight:700; }
+.variation-modal .modal-body { padding:24px 26px 26px; }
+.variation-modal label { display:block; margin-bottom:7px; color:#34245d; font-size:13px; font-weight:600; }
+.variation-modal .form-control { min-height:44px; border:1px solid #e5def1; border-radius:9px; color:#34245d; font-size:14px; box-shadow:none; }
+.variation-modal .form-control:focus { border-color:#a86ced; box-shadow:0 0 0 3px rgba(135,57,232,.12); }
+.variation-add-value { border:0; background:transparent; color:#8739e8; font-size:13px; font-weight:600; padding:5px 0; }
+.variation-add-value i { margin-right:5px; }
+.variation-remove-value { flex:0 0 44px; border:1px solid #fde4e8; border-radius:9px; background:#fde9ed; color:#ec3151; }
+.variation-remove-value:hover { background:#fbd8df; }
+.variation-modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; padding-top:18px; border-top:1px solid #eee8f6; }
+.variation-modal-actions .btn { min-height:42px; padding:0 20px; border-radius:9px; font-weight:600; }
+.variation-modal-actions .btn-secondary { background:#fff; color:#564a70; border:1px solid #e5def1; }
+.variation-modal-actions .btn-secondary:hover { background:#f5effc; color:#34245d; }
+.variation-modal-actions .btn-primary { background:#8739e8; border-color:#8739e8; }
+.variation-modal-actions .btn-primary:hover { background:#752acb; border-color:#752acb; }
+@media(max-width:767px) { .variation-modal .modal-header { padding:18px 20px; }.variation-modal .modal-body { padding:20px; } }
+@media(max-width:767px) { .variation-toolbar { flex-wrap:wrap; }.variation-search { width:100%; }.variation-panel { padding:15px; }.variation-footer { flex-wrap:wrap; } }
 </style>
 @endsection
 
@@ -65,18 +100,10 @@
         });
 
         let searchTimer;
-        let restoreSearchFocus = false;
-        $(document).ajaxComplete(function (event, xhr, settings) {
-            if (restoreSearchFocus && settings.url.indexOf("{{ route('backend.variation.filtered') }}") === 0) {
-                const input = document.getElementById('keyword_filtered');
-                if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
-                restoreSearchFocus = false;
-            }
-        });
         $(document).on('input', '#keyword_filtered', function () {
             filterData.keyword_filtered = $(this).val();
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(function () { restoreSearchFocus = true; getData(); }, 300);
+            searchTimer = setTimeout(getData, 300);
         });
         $(document).on('change', '#variation-per-page', function () {
             filterData.per_page = $(this).val();
@@ -99,7 +126,7 @@
                     $("#edit_variation_data").html(response.view);
                     $("#editModal").modal('show');
                 } else {
-                    toastr.error(response.message);
+                    showErrorAlert('Error', response.message);
                 }
             }, 'default');
         }
@@ -111,10 +138,10 @@
                 url, 
                 function (response) {
                     if (response.status == 200) {                    
-                        toastr.success(response.message);
+                        showSuccessAlert('Success', response.message);
                         getData();
                     } else {
-                        toastr.error(response.message);
+                        showErrorAlert('Error', response.message);
                     }
                 },
                 'default',
@@ -128,7 +155,7 @@
             $("#addValueBtn").on("click", function () {
                 let div = $('<div class="d-flex mb-2"></div>');
                 let input = $('<input type="text" name="value[]" class="form-control me-2" required>');
-                let removeBtn = $('<button type="button" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash-can-arrow-up"></i></button>');
+                let removeBtn = $('<button type="button" class="variation-remove-value" aria-label="Remove value"><i class="fa-solid fa-trash-can"></i></button>');
                 removeBtn.on("click", function () {
                     div.remove();
                 });
@@ -141,7 +168,7 @@
             let div = $('<div class="d-flex mb-2"></div>');
             let hiddenInput = $('<input type="hidden" name="value_id[]" value="">');
             let input = $('<input type="text" name="value[]" class="form-control me-2" required>');
-            let removeBtn = $('<button type="button" class="btn btn-danger btn-sm edit-value-remove-btn"><i class="fa-solid fa-trash-can-arrow-up"></i></button>');
+            let removeBtn = $('<button type="button" class="variation-remove-value edit-value-remove-btn" aria-label="Remove value"><i class="fa-solid fa-trash-can"></i></button>');
 
             div.append(hiddenInput).append(input).append(removeBtn);
             $("#editVariationValues").append(div);

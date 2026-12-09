@@ -1,10 +1,4 @@
-<div class="variation-panel">
-    <div class="variation-toolbar">
-        <h4>Variation List</h4>
-        <div class="variation-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" class="form-control" placeholder="Search variation by name..." value="{{ request('keyword_filtered') }}" aria-label="Search variations"></div>
-        <button type="button" class="btn variation-add" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus me-2"></i> Add Variation</button>
-    </div>
-    <div class="variation-table-wrap">
+    <div class="table-responsive">
         <table class="variation-table">
             <thead><tr><th>SL</th><th>Name</th><th>Values</th><th>Created At</th><th>Status</th><th class="text-end">Action</th></tr></thead>
             <tbody>
@@ -29,7 +23,7 @@
         </table>
     </div>
     <div class="variation-footer">
-        <span>Showing {{ $variations->firstItem() ?? 0 }} – {{ $variations->lastItem() ?? 0 }} of {{ $variations->total() }} variations</span>
+        <span>Showing {{ $variations->firstItem() ?? 0 }} – {{ $variations->lastItem() ?? 0 }} of <strong>{{ $variations->total() }}</strong> variations</span>
         <div class="variation-pages">
             <select id="variation-per-page" aria-label="Variations per page">@foreach ([5, 10, 25, 50] as $size)<option value="{{ $size }}" {{ $variations->perPage() == $size ? 'selected' : '' }}>{{ $size }} per page</option>@endforeach</select>
             <button type="button" aria-label="Previous page" {{ $variations->onFirstPage() ? 'disabled' : '' }} data-href="{{ $variations->previousPageUrl() }}" onclick="getPaginatedData(this)"><i class="fa-solid fa-chevron-left"></i></button>
@@ -39,4 +33,3 @@
             <button type="button" aria-label="Next page" {{ $variations->hasMorePages() ? '' : 'disabled' }} data-href="{{ $variations->nextPageUrl() }}" onclick="getPaginatedData(this)"><i class="fa-solid fa-chevron-right"></i></button>
         </div>
     </div>
-</div>

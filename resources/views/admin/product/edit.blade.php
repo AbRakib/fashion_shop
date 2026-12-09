@@ -514,7 +514,7 @@
             const attributeList = document.getElementById('attributeList');
 
             if (!attributeSelect.value || attributeValue.val().length === 0) {
-                alert('Please select an attribute and at least one value');
+                showWarningAlert('Warning', 'Please select an attribute and at least one value');
                 return;
             }
 
@@ -792,7 +792,7 @@
                         const files = Array.from(input.files);
                         const validFiles = files.filter(file => {
                             if (file.size > 2 * 1024 * 1024) {
-                                alert(`File "${file.name}" exceeds 2MB limit and was skipped.`);
+                                showWarningAlert('Warning', `File "${file.name}" exceeds 2MB limit and was skipped.`);
                                 return false;
                             }
                             return true;
@@ -931,10 +931,9 @@
                     
                     formPost(url, formData, (res) => {
                         if (res.status === 200) {
-                            showSuccessAlert('Success', res.message);
-                            setTimeout(() => {
-                                window.location.href = "{{ route('backend.product.index') }}";
-                            }, 500);
+                            showSuccessAlert('Success', res.message).then(() => {
+                            window.location.href = "{{ route('backend.product.index') }}";
+                        });
                         } else {
                             showErrorAlert('Error', res.message);
                             this.isSubmitting = false;

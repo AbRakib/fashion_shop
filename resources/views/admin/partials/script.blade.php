@@ -11,7 +11,6 @@
 <script src="{{ asset('admin/js/all.min.js') }}"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 <script src="{{ asset('admin/js/app.js') }}"></script>
 <script src="{{ asset('admin/js/ajax.js') }}"></script>
@@ -53,3 +52,13 @@
 
 @yield('js_plugins')
 @yield('js')
+
+@if(session('success') || session('failed') || session('error'))
+<script>
+    @if(session('success'))
+        showSuccessAlert('Success', @json(session('success')));
+    @elseif(session('failed') || session('error'))
+        showErrorAlert('Error', @json(session('failed') ?: session('error')));
+    @endif
+</script>
+@endif

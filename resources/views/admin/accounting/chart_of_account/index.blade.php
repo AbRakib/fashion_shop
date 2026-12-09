@@ -136,13 +136,6 @@
             </button>
         </div>
 
-        @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
-        @if(session('failed'))
-            <div class="alert alert-danger">{{ session('failed') }}</div>
-        @endif
-
         @foreach($typeLabels as $type => $label)
             @php($accounts = $groupedAccounts[$type] ?? collect())
             @php($groupBalance = $accounts->sum('available_balance'))

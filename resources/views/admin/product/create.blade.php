@@ -4,10 +4,10 @@
         <div class="col-lg-12">
             <form id="productForm" action="{{ route('backend.product.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <div class="card product-form-card">
                 <div class="row">
                     <div class="col-md-8">
-                        <div class="card p-3 product-card">
-                            <div class="section-heading"><span class="section-icon"><i class="bi bi-tag"></i></span><div><h4>Product Information</h4><p>Basic product details and description.</p></div></div>
+                        <div class="product-section">
                             <div class="mb-3">
                                 <label for="productName" class="form-label required-label">Product Name</label>
                                 <input type="text" class="form-control" name="name" id="productName"
@@ -67,8 +67,7 @@
                             </div>
                         </div>
 
-                        <div class="card p-3 product-card">
-                            <div class="section-heading"><span class="section-icon"><i class="bi bi-coin"></i></span><div><h4>Pricing</h4><p>Set the product cost, selling price and discount.</p></div></div>
+                        <div class="product-section">
                             <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label for="costPrice" class="form-label required-label">
@@ -114,17 +113,16 @@
                     </div>
 
                     <div class="col-md-4">
-                        <div class="card product-card">
-                            <div class="card-body p-3">
-                                <div class="section-heading"><span class="section-icon"><i class="bi bi-image"></i></span><div><h4>Product Gallery</h4><p>Upload product images (multiple images allowed).</p></div></div>
+                        <div class="product-section">
+                            <div class="product-gallery-body">
                                 <div class="mb-4">
 
                                     <div class="image-preview" id="imagePreview"
                                         onclick="document.getElementById('productImages').click()">
                                         <div class="text-center">
-                                            <i class="bi bi-image upload-icon"></i>
+                                            <i class="fa-regular fa-image upload-icon"></i>
                                             <p class="upload-title mb-0">Drag &amp; drop images here</p><p class="upload-subtitle">or click to browse</p>
-                                            <span class="upload-button"><i class="bi bi-upload me-2"></i>Upload Images</span>
+                                            <span class="upload-button"><i class="fa-solid fa-upload me-2"></i>Upload Images</span>
                                             <p class="upload-hint">Supported: images (Max 2MB each)</p>
                                         </div>
                                     </div>
@@ -138,8 +136,7 @@
                             </div>
                         </div>
 
-                        <div class="card p-3 product-card">
-                            <div class="section-heading"><span class="section-icon"><i class="bi bi-tag"></i></span><div><h4>Category</h4><p>Organize your product into a category.</p></div></div>
+                        <div class="product-section">
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="productCategory" class="form-label required-label">Category</label>
@@ -158,16 +155,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card p-3 product-card">
-                            <div class="section-heading"><span class="section-icon"><i class="bi bi-megaphone"></i></span><div><h4>Product Visibility</h4><p>Control how this product is published in your store.</p></div></div>
-                            <div class="visibility-control"><input type="hidden" name="is_published" value="0"><input class="form-check-input" type="checkbox" role="switch" name="is_published" id="isPublished" value="1" checked><label for="isPublished"><strong>Publish this product</strong><span>The product will be visible in your online store.</span></label></div>
-                        </div>
                     </div>
                 </div>
 
                 <div class="row mt-3">
                     <div class="col-md-12">
-                        <div class="card p-3 mt-3" id="variationSection" style="display: none;">
+                        <div class="product-section" id="variationSection" style="display: none;">
                             <h4>Product Variations</h4>
                             <div class="mb-3">
                                 <div class="row mb-3 d-flex align-items-center">
@@ -218,13 +211,14 @@
                         </div>
                     </div>
                     <div class="col-12">
-                        <div class="card p-3">
+                        <div class="product-form-actions">
                             <div class="d-flex justify-content-end gap-2">
                                 <a href="{{ route('backend.product.index') }}" class="btn btn-secondary">Cancel</a>
-                                <button type="submit" id="addSubmit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Save Product</button>
+                                <button type="submit" id="addSubmit" class="btn btn-primary"><i class="fa-regular fa-floppy-disk me-2"></i>Save Product</button>
                             </div>
                         </div>
                     </div>
+                </div>
                 </div>
             </form>
         </div>
@@ -245,9 +239,11 @@
     <style>
         .product-create-page { color: #171637; }
         .product-create-page .card { border: 1px solid #eeebf5; border-radius: 14px; box-shadow: 0 5px 16px rgba(39, 29, 80, .06); margin-bottom: 14px; }
-        .product-create-page .product-card { background: #fff; }
-        .section-heading { display:flex; align-items:center; gap:14px; padding:10px 14px; margin:-8px -8px 18px; border-radius:10px; background:#f8f5fd; }
-        .section-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:#eee3ff; color:#792ff0; font-size:21px; }
+        .product-create-page .product-form-card { background:#fff; padding:24px; }
+        .product-section { padding:8px; margin-bottom:26px; }
+        .product-form-actions { border-top:1px solid #eeebf5; padding:20px 8px 0; }
+        .section-heading { display:flex; align-items:center; gap:12px; padding:0 0 14px; margin:0 0 18px; border-bottom:1px solid #eee8f6; }
+        .section-icon { flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#f1e8fd; color:#8739e8; font-size:17px; }
         .section-heading h4 { color:#171637; font-size:16px; font-weight:700; margin:0 0 3px; }
         .section-heading p { color:#77749a; font-size:13px; margin:0; }
         .product-create-page .form-label { color:#191735; font-weight:600; margin-bottom:6px; }
@@ -258,7 +254,7 @@
         .product-create-page .input-group > :not(:last-child) { border-top-right-radius:0; border-bottom-right-radius:0; }
         .product-create-page .btn-primary { background:#8654df; border-color:#8654df; }
         .product-create-page .btn-secondary { background:#eeebf7; border-color:#eeebf7; color:#201d42; }
-        .image-preview { border:2px dashed #bba4e6; border-radius:10px; cursor:pointer; min-height:200px; display:flex; align-items:center; justify-content:center; background:#faf8fe; padding:20px; }
+        .image-preview { border:1.5px dashed #bba4e6; border-radius:12px; cursor:pointer; min-height:200px; display:flex; align-items:center; justify-content:center; background:#faf8fe; padding:20px; }
         .image-preview:hover, .image-preview.drag-over { border-color:#8654df; background:#f3edfc; }
         .upload-icon { display:block; color:#8943ed; font-size:32px; line-height:1; margin-bottom:12px; }
         .upload-title { font-weight:600; color:#242044; }
@@ -271,16 +267,11 @@
         .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; background:#fff; border:1px solid #e4e0ec; border-radius:50%; width:23px; height:23px; display:grid; place-items:center; cursor:pointer; font-size:10px; }
         .image-counter { display:none; }
         .status-text { font-size:12px; margin-top:5px; }
-        .visibility-control { display:flex; align-items:flex-start; gap:14px; padding:0 10px 8px; }
-        .visibility-control .form-check-input { width:42px; height:23px; margin:0; flex:none; cursor:pointer; }
-        .visibility-control .form-check-input:checked { background-color:#9254e9; border-color:#9254e9; }
-        .visibility-control label { cursor:pointer; }
-        .visibility-control label span { display:block; color:#8581a1; font-size:13px; margin-top:3px; }
         .attribute-pill { display:inline-block; background:#f0eafb; padding:8px 15px; border-radius:20px; margin:5px; }
         .attribute-pill i { margin-left:8px; cursor:pointer; color:#dc3545; }
         .product-create-page .note-editor.note-frame { border:1px solid #dedced; border-radius:8px; overflow:hidden; }
         .product-create-page .note-toolbar { background:#f8f7fc; border-bottom:1px solid #e4e1ee; }
-        @media (max-width: 767px) { .product-create-page .card { margin-bottom:14px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } }
+        @media (max-width: 767px) { .product-create-page .product-form-card { padding:16px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } }
     </style>
 @endsection
 
@@ -362,7 +353,7 @@
             const attributeList = document.getElementById('attributeList');
 
             if (!attributeSelect.value || attributeValue.val().length === 0) {
-                alert('Please select an attribute and at least one value');
+                showWarningAlert('Warning', 'Please select an attribute and at least one value');
                 return;
             }
 
@@ -423,7 +414,7 @@
         function generateVariations() {
             const attributeInputs = document.querySelectorAll('input[name="attributes[]"]');
             if (attributeInputs.length === 0) {
-                alert('Please add at least one attribute');
+                showWarningAlert('Warning', 'Please add at least one attribute');
                 return;
             }
 
@@ -502,7 +493,7 @@
                 const files = Array.from(this.files);
                 const validFiles = files.filter(file => {
                     if (file.size > 2 * 1024 * 1024) {
-                        alert(`File "${file.name}" exceeds 2MB limit and was skipped.`);
+                        showWarningAlert('Warning', `File "${file.name}" exceeds 2MB limit and was skipped.`);
                         return false;
                     }
                     return true;
@@ -522,7 +513,7 @@
         dropZone.addEventListener('drop', function(e) {
             const files = Array.from(e.dataTransfer.files).filter(file => {
                 if (!file.type.startsWith('image/')) return false;
-                if (file.size > 2 * 1024 * 1024) { alert(`File "${file.name}" exceeds 2MB limit and was skipped.`); return false; }
+                if (file.size > 2 * 1024 * 1024) { showWarningAlert('Warning', `File "${file.name}" exceeds 2MB limit and was skipped.`); return false; }
                 return true;
             });
             if (files.length) { imageQueue = files; currentProcessingIndex = 0; processNextImage(); }
@@ -690,9 +681,9 @@
 
                 imagePreview.innerHTML = `
                 <div class="text-center">
-                    <i class="bi bi-image upload-icon"></i>
+                    <i class="fa-regular fa-image upload-icon"></i>
                     <p class="upload-title mb-0">Drag & drop images here</p><p class="upload-subtitle">or click to browse</p>
-                    <span class="upload-button"><i class="bi bi-upload me-2"></i>Upload Images</span><p class="upload-hint">Supported: images (Max 2MB each)</p>
+                    <span class="upload-button"><i class="fa-solid fa-upload me-2"></i>Upload Images</span><p class="upload-hint">Supported: images (Max 2MB each)</p>
                 </div>
             `;
 
@@ -703,9 +694,9 @@
             } else {
                 imagePreview.innerHTML = `
                 <div class="text-center">
-                    <i class="bi bi-image upload-icon"></i>
+                    <i class="fa-regular fa-image upload-icon"></i>
                     <p class="upload-title mb-0">Drag & drop images here</p><p class="upload-subtitle">or click to browse</p>
-                    <span class="upload-button"><i class="bi bi-upload me-2"></i>Upload Images</span><p class="upload-hint">Supported: images (Max 2MB each)</p>
+                    <span class="upload-button"><i class="fa-solid fa-upload me-2"></i>Upload Images</span><p class="upload-hint">Supported: images (Max 2MB each)</p>
                 </div>
             `;
                 statusText.textContent = '';
@@ -765,10 +756,9 @@
 
                 formPost(url, formData, function(res) {
                     if (res.status == 200) {
-                        showSuccessAlert('Success', res.message)
-                        setTimeout(() => {
+                        showSuccessAlert('Success', res.message).then(() => {
                             window.location.href = "{{ route('backend.product.index') }}";
-                        }, 500);
+                        });
                     } else {
                         showErrorAlert('Error', res.message)
                     }
