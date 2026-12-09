@@ -16,15 +16,14 @@ class VariationService {
 
     public function indexFilteredData($request) {
         $keyword_filtered = $request->keyword_filtered;
-        $data['variations'] = VariationTemplate::where('deleted', VariationTemplate::DELETED_NO)
-            ->where('status', VariationTemplate::STATUS_ACTIVE)
-            ->where(function ($q) use ($keyword_filtered){
-                if ($keyword_filtered !=''){
-                    $q->where('name', 'like', '%'.$keyword_filtered.'%');
-                }
+        $base = VariationTemplate::where('variation_templates.deleted', VariationTemplate::DELETED_NO);
+        $perPage = in_array((int) $request->per_page, [5, 10, 25, 50], true) ? (int) $request->per_page : 5;
+        $data['variations'] = (clone $base)->with('values')
+            ->when($keyword_filtered, function ($query) use ($keyword_filtered) {
+                $query->where('name', 'like', '%'.$keyword_filtered.'%');
             })
-            ->latest()
-            ->paginate($this->paginate_limit);
+            ->latest('created_at')
+            ->paginate($perPage);
 
         return $data;
     }

@@ -1,5 +1,5 @@
 <div class="admin-order-table-wrap">
-    <table class="table table-centered align-middle dt-responsive nowrap table-card-list admin-order-table mb-0">
+    <table class="admin-order-table">
         <thead>
             <tr>
                 <th class="admin-col-id">ID</th>
@@ -13,7 +13,7 @@
             </tr>
         </thead>
         <tbody class="mb-4 order-tbody">
-            @foreach ($orders as $key=>$order)
+            @forelse ($orders as $key=>$order)
                 @php
                     $itemCount = (int) $order->orderItems->sum('qty');
                     $dueAmount = (float) $order->due_amount;
@@ -41,7 +41,7 @@
                     }
                 @endphp
                 <tr>
-                    <td class="admin-row-id">{{ $key + 1 }}</td>
+                    <td class="admin-row-id">{{ $orders->firstItem() + $key }}</td>
                     <td>
                         <div class="admin-order-main admin-order-main-inline">
                             <button type="button"
@@ -182,7 +182,25 @@
                         </div>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="8" class="order-list-empty">No orders found.</td></tr>
+            @endforelse
         </tbody>
     </table>
+</div>
+
+<div class="order-list-footer">
+    <div>Showing {{ $orders->firstItem() ?? 0 }} to {{ $orders->lastItem() ?? 0 }} of <strong>{{ $orders->total() }}</strong> orders</div>
+    @if ($orders->hasPages())
+        <nav class="order-list-pages" aria-label="Order pages">
+            <button type="button" data-href="{{ $orders->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $orders->onFirstPage() ? 'disabled' : '' }} aria-label="Previous page">‹</button>
+            @php $start = max(1, $orders->currentPage() - 2); $end = min($orders->lastPage(), $orders->currentPage() + 2); @endphp
+            @if ($start > 1)<button type="button" data-href="{{ $orders->url(1) }}" onclick="getPaginatedData(this)">1</button>@if ($start > 2)<span>…</span>@endif @endif
+            @for ($page = $start; $page <= $end; $page++)
+                <button type="button" class="{{ $page == $orders->currentPage() ? 'active' : '' }}" data-href="{{ $orders->url($page) }}" onclick="getPaginatedData(this)" {{ $page == $orders->currentPage() ? 'aria-current=page' : '' }}>{{ $page }}</button>
+            @endfor
+            @if ($end < $orders->lastPage()) @if ($end < $orders->lastPage() - 1)<span>…</span>@endif <button type="button" data-href="{{ $orders->url($orders->lastPage()) }}" onclick="getPaginatedData(this)">{{ $orders->lastPage() }}</button>@endif
+            <button type="button" data-href="{{ $orders->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $orders->hasMorePages() ? '' : 'disabled' }} aria-label="Next page">›</button>
+        </nav>
+    @endif
 </div>

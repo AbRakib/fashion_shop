@@ -122,7 +122,9 @@ class ProductService {
             $product->product_category_id = $request->category_id;
             $product->product_sub_category_id = $request->sub_category_id;
             // $product->product_brand_id = $request->brand_id;
-            $product->is_published = Product::IS_PUBLISHED_YES;
+            $product->is_published = $request->has('is_published')
+                ? ($request->boolean('is_published') ? Product::IS_PUBLISHED_YES : Product::IS_PUBLISHED_NO)
+                : Product::IS_PUBLISHED_YES;
             $product->is_featured = $request->is_featured ? Product::IS_FEATURED_YES : Product::IS_FEATURED_NO;
             $product->is_best_sell = $request->is_best_sell ? Product::IS_BEST_SELL_YES : Product::IS_BEST_SELL_NO;
             $product->is_new_arrival = $request->is_new_arrival ? Product::IS_NEW_ARRIVAL_YES : Product::IS_NEW_ARRIVAL_NO;

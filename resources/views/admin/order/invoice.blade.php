@@ -10,7 +10,7 @@
     $shipping = (float) ($order->shipping_cost ?? 0) + (float) ($order->additional_shipping_cost ?? 0);
     $total = (float) ($order->total ?? 0);
     $due = (float) ($order->due_amount ?? max(0, $total - $paidAmount));
-    $logoPath = public_path('admin/images/logo-sm.png');
+    $logoPath = public_path('admin/images/default_logo.webp');
     $money = fn ($amount) => 'BDT ' . number_format((float) $amount, 2);
 @endphp
 <!doctype html>

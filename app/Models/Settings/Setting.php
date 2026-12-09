@@ -46,6 +46,6 @@ class Setting extends Model {
         if ($this->logo) {
             return asset($this->logo);
         }
-        return asset('admin/images/logo-sm.png');
+        return asset('admin/images/default_logo.webp');
     }
 }

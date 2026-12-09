@@ -37,7 +37,7 @@
             <div class="col">
                 <div class="footer-column footer-brand">
                     <div class="d-flex align-items-center mb-3">
-                        <img src="{{ $global_company?->show_image }}" alt="" class="img-fluid">
+                        <img src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}" alt="" class="img-fluid">
                     </div>
                     <p class="footer-text">
                         {{$global_company?->overview}}

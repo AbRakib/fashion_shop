@@ -17,7 +17,7 @@
     <nav class="navbar navbar-expand-lg storefront-navbar" id="storefrontNavbar">
         <div class="container">
             <a class="navbar-brand storefront-brand" href="{{ route('frontend.home') }}">
-                <img class="storefront-brand-logo" src="{{ $global_company?->show_image }}"
+                <img class="storefront-brand-logo" src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}"
                     alt="{{ $global_company?->name }}">
                 <span class="storefront-brand-copy">
                     <small class="storefront-brand-kicker">Ecommerce Store</small>

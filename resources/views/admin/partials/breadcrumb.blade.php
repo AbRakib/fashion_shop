@@ -1,3 +1,4 @@
+@unless (request()->routeIs('backend.dashboard'))
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between">
@@ -33,3 +34,4 @@
         </div>
     </div>
 </div>
+@endunless

@@ -3,6 +3,31 @@
     --bs-body-bg: #f4f7f6;
 }
 
+/* Keep success notifications in the dashboard's blue and neutral palette. */
+#toast-container > .toast-success {
+    opacity: 1;
+    color: #343747;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23e8edff'/%3E%3Cpath d='m7 12 3.2 3.2L17 8.5' fill='none' stroke='%234e73df' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-size: 28px 28px;
+    background-position: 16px center;
+    border: 1px solid #e4e9f5;
+    border-left: 4px solid #4e73df;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(34, 37, 47, 0.14);
+    padding: 15px 18px 15px 58px;
+}
+
+#toast-container > .toast-success:hover {
+    box-shadow: 0 10px 28px rgba(34, 37, 47, 0.18);
+}
+
+#toast-container > .toast-success .toast-title {
+    color: #22252f;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
 .cropper-container.cropper-bg {
     width: 100% !important;
 }
@@ -850,3 +875,155 @@
     background: #f1b44c !important;
     color: #fff !important;
 }
+
+/* Fashion dashboard navigation and header */
+body { background: #f8f8fb; color: #171726; }
+.vertical-menu { background: #fff; border-right: 1px solid #f0eef4; box-shadow: 3px 0 18px rgba(37, 28, 66, .035); }
+.vertical-menu .navbar-brand-box { background: #fff; height: 90px; padding: 0 24px; text-align: left; }
+@media (min-width: 992px) {
+    .vertical-menu .sidebar-menu-scroll { height: calc(100% - 90px); margin-top: 90px; }
+}
+.vertical-menu .navbar-brand-box .logo-dark { display: flex; align-items: center; gap: 14px; height: 90px; color: #21134e; font-size: 20px; white-space: nowrap; overflow: hidden; }
+.vertical-menu .navbar-brand-box .logo-dark i { color: #9864ed; font-size: 25px; }
+#sidebar-menu { padding: 12px 12px 24px; }
+#sidebar-menu ul li a { color: #343752; border-radius: 6px; margin: 3px 0; padding: 13px 15px; font-size: 15px; font-weight: 500; }
+#sidebar-menu ul li a i { color: #4b506d; font-size: 17px; margin-right: 10px; }
+#sidebar-menu ul li a:hover, #sidebar-menu ul li a.active, #sidebar-menu ul li.mm-active > a { color: #5524be !important; background: #eee5fc; }
+#sidebar-menu ul li a:hover i, #sidebar-menu ul li a.active i, #sidebar-menu ul li.mm-active > a i { color: #7839dc !important; }
+#sidebar-menu ul li ul.sub-menu { padding-bottom: 4px; }
+#sidebar-menu ul li ul.sub-menu li a { padding: 8px 15px 8px 45px; font-size: 13px; }
+#page-topbar { background: #faf9fc; box-shadow: none; border-bottom: 1px solid #f0eef4; }
+#page-topbar .navbar-header { height: 90px; padding: 0 24px; }
+.admin-header-heading h1 { margin: 0; color: #11111a; font-size: 25px; font-weight: 500; }
+.admin-header-heading p { margin: 4px 0 0; color: #666982; font-size: 15px; }
+#page-topbar .header-item { height: 90px; color: #282b43; }
+#page-topbar .header-profile-user { width: 42px; height: 42px; object-fit: cover; }
+#page-topbar .noti-icon i { font-size: 21px; }
+#page-topbar .noti-icon .badge { font-size: 9px; }
+#page-topbar .btn-primary { background: #f0e8fc; border-color: #f0e8fc; color: #6330be; font-weight: 600; }
+.page-content { padding-top: 110px; }
+@media (max-width: 991.98px) {
+    #page-topbar .navbar-header { height: 76px; }
+    #page-topbar .header-item { height: 76px; }
+    .admin-header-heading { margin-left: 10px; }
+    .admin-header-heading h1 { font-size: 20px; }
+    .admin-header-heading p { font-size: 12px; }
+    .page-content { padding-top: 96px; }
+}
+@media (max-width: 575.98px) {
+    .admin-header-heading p { display: none; }
+    #page-topbar .navbar-header > .d-flex:last-child > .d-flex { display: none !important; }
+    #page-topbar .header-item { padding-left: 8px; padding-right: 8px; }
+}
+
+/* Dashboard inspired by the fashion store reference */
+.dashboard-period { align-self: center; display: flex; align-items: center; gap: 12px; border: 1px solid #e2e1ea; border-radius: 10px; padding: 10px 14px; color: #171721; font-weight: 600; background: #faf9fc; white-space: nowrap; }
+.dashboard-period i { color: #454a69; }
+.dashboard-period i:last-child { font-size: 11px; margin-left: 12px; }
+.visit-site { display: none !important; }
+.sidebar-promo { position: absolute; bottom: 24px; left: 14px; right: 14px; min-height: 190px; padding: 90px 18px 18px; border-radius: 14px; background: linear-gradient(0deg,rgba(250,242,237,.97),rgba(250,242,237,.3)), url('/images/insta/insta-2.jpg') center/cover; color: #15151b; }
+.sidebar-promo strong { display: block; font-size: 17px; line-height: 1.25; }
+.sidebar-promo a { display: inline-block; margin-top: 12px; padding: 9px 12px; background: #f0e8fc; border-radius: 10px; color: #21113f; font-weight: 600; }
+.sidebar-promo a span { color: #7137d5; margin-left: 8px; }
+.fashion-dashboard { color: #101016; }
+.fashion-dashboard h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.5px; color: #101016; }
+.fashion-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-bottom: 20px; }
+.fashion-stat { min-height: 100px; padding: 15px; display: flex; gap: 20px; align-items: center; border-radius: 10px; }
+.fashion-stat > div:last-child { display: flex; flex-direction: column; }
+.fashion-stat span { font-size: 14px; font-weight: 600; }
+.fashion-stat strong { font-size: 28px; line-height: 1.2; }
+.fashion-stat small { font-size: 17px; color: #00a52b; font-weight: 700; }
+.stat-pink { background: #fbeef2; }.stat-purple { background: #eee8fb; }.stat-blue { background: #e8f0fc; }.stat-peach { background: #fdf4e9; }
+.stat-icon { width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center; border-radius: 10px; font-size: 20px; }
+.stat-pink .stat-icon { background:#fbdde7; color:#a40034; }.stat-purple .stat-icon { background:#e7ddfd; color:#7938ed; }.stat-blue .stat-icon { background:#d9e8fe; color:#1d50c6; }.stat-peach .stat-icon { background:#ffecd3; color:#9a5800; }
+.fashion-main-grid { display:grid; grid-template-columns: 1.65fr 1fr; gap:16px; margin-bottom:22px; }
+.fashion-bottom-grid { display:grid; grid-template-columns: 1fr 1.3fr .82fr; gap:16px; }
+.fashion-card { background:#fff; border:1px solid #e9e8ef; border-radius:16px; padding:18px 20px; box-shadow:0 3px 7px rgba(26,20,42,.04); min-width:0; }
+.card-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.card-heading a { color:#813af2; font-weight:600; white-space:nowrap; }.card-heading a span { font-size:20px; margin-left:4px; }
+.sales-total { font-size:25px; font-weight:700; margin-top:4px; }.sales-total span { color:#00a52b; font-size:14px; margin-left:6px; }.sales-total small { color:#515778; font-size:13px; font-weight:400; }
+.fashion-select { border:1px solid #e0e1eb; border-radius:9px; padding:9px 13px; min-width:140px; display:flex; justify-content:space-between; align-items:center; font-weight:600; }.fashion-select i { color:#515778; font-size:11px; }
+.sales-chart { display:grid; grid-template-columns:32px 1fr; grid-template-rows:190px 22px; margin-top:30px; color:#505879; font-size:12px; }
+.chart-y { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding-right:8px; transform:translateY(-7px); }.chart-plot { border-left:1px solid #dedee8; border-bottom:1px solid #e4e4ed; background:repeating-linear-gradient(to bottom,#ebebf2 0,#ebebf2 1px,transparent 1px,transparent 20%); }.chart-plot svg { width:100%; height:100%; display:block; }.chart-x { grid-column:2; display:flex; justify-content:space-between; padding-top:8px; }
+.products-card .card-heading { margin-bottom:10px; }.fashion-product { display:flex; align-items:center; gap:14px; padding:7px 0; border-bottom:1px solid #eeeef2; }.fashion-product:last-child { border:0; }.fashion-product img { width:72px; height:52px; border-radius:7px; object-fit:cover; background:#f5f3f3; }.fashion-product div { flex:1; min-width:0; }.fashion-product strong,.fashion-product span { display:block; }.fashion-product strong { font-size:14px; }.fashion-product span { color:#555c7b; font-size:13px; }.fashion-product b { font-size:15px; }
+.category-content { display:flex; gap:22px; align-items:center; margin-top:25px; }.donut { flex:0 0 165px; width:165px; height:165px; border-radius:50%; background:conic-gradient(#9250ef 0 32%,#fa96b1 32% 56%,#8daffa 56% 74%,#94e2a2 74% 88%,#ffda87 88% 95%,#dadbe4 95%); display:grid; place-items:center; }.donut > div { width:110px; height:110px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }.donut strong { font-size:20px; }.donut span { color:#555c7b; font-size:12px; }.category-legend { flex:1; }.category-legend div { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:13px; }.category-legend i { width:13px; height:13px; border-radius:50%; flex:none; }.category-legend span { flex:1; }
+.fashion-table { width:100%; margin-top:18px; font-size:13px; white-space:nowrap; }.fashion-table th,.fashion-table td { padding:9px 7px; border-bottom:1px solid #eeeef2; }.fashion-table tr:last-child td { border:0; }.order-status { border-radius:8px; padding:5px 10px; font-size:12px; }.status-shipped { background:#dcf8e1; color:#009c28; }.status-processing { background:#fff0d3; color:#a55b00; }.status-pending { background:#fde1e9; color:#c4003b; }
+.collection-card { min-height:260px; border-radius:16px; padding:25px 20px; display:flex; align-items:center; background:linear-gradient(90deg,rgba(253,239,232,.97) 0%,rgba(253,239,232,.75) 48%,rgba(253,239,232,.05) 100%),url('/images/banner/banner-1.jpg') 65% center/cover; }.collection-card h2 { font:700 32px/1.05 Georgia,serif; }.collection-card p { font-weight:600; margin:10px 0 24px; }.collection-card a { background:#a77d8e; color:#fff; padding:11px 14px; border-radius:10px; font-weight:600; white-space:nowrap; }.collection-card a span { margin-left:6px; }
+.fashion-sample-note { color:#898b9a; font-size:11px; margin:12px 0 0; }
+@media (max-height:850px) { .sidebar-promo { display:none; } }
+@media (max-width:1350px) { .category-content { flex-direction:column; align-items:flex-start; }.category-legend { width:100%; }.fashion-bottom-grid { grid-template-columns:1fr 1.3fr; }.collection-card { grid-column:span 2; min-height:200px; } }
+@media (max-width:991.98px) { .sidebar-promo { display:none; }.fashion-stats { grid-template-columns:repeat(2,1fr); }.fashion-main-grid { grid-template-columns:1fr; }.dashboard-period { display:none; } }
+@media (max-width:575.98px) { .fashion-stats { gap:10px; }.fashion-stat { padding:14px 10px; gap:10px; min-height:105px; }.stat-icon { width:42px; height:42px; flex-basis:42px; border-radius:14px; font-size:19px; }.fashion-stat strong { font-size:21px; }.fashion-stat small { font-size:14px; }.fashion-stat span { font-size:12px; }.fashion-bottom-grid { grid-template-columns:1fr; }.collection-card { grid-column:auto; }.category-content { flex-direction:row; }.chart-x { font-size:10px; }.fashion-card { padding:16px; }.sales-total small { display:block; }.fashion-select { min-width:90px; } }
+
+/* Sidebar refinements */
+.vertical-menu .navbar-brand-box .logo-dark { gap: 14px; font-size: 21px; font-weight: 700; letter-spacing: -.4px; }
+.brand-hanger { width: 40px; height: 34px; flex: 0 0 40px; color: #a16cf0; }
+.vertical-menu .navbar-brand-box .logo-dark strong { overflow: hidden; text-overflow: ellipsis; }
+#sidebar-menu { padding: 12px 13px 24px; }
+#sidebar-menu > ul > li > a { display: flex; align-items: center; min-height: 40px; padding: 8px 15px; margin: 2px 0; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+#sidebar-menu > ul > li > a .sidebar-icon { width: 23px; height: 23px; flex: 0 0 23px; margin-right: 20px; color: #414968; }
+#sidebar-menu > ul > li > a.active .sidebar-icon, #sidebar-menu > ul > li.mm-active > a .sidebar-icon, #sidebar-menu > ul > li > a:hover .sidebar-icon { color: #6830d5; }
+#sidebar-menu ul li a.active, #sidebar-menu ul li.mm-active > a { background: #eee5fc; color: #2e1269 !important; }
+#sidebar-menu ul li ul.sub-menu li a { margin: 1px 0; padding-left: 58px; color: #626782; }
+#sidebar-menu ul li ul.sub-menu li a:hover, #sidebar-menu ul li ul.sub-menu li a.active { color: #6830d5; background: #f7f2fd; }
+#sidebar-menu .has-arrow:after { right: 18px; color: #747991; }
+.sidebar-promo { pointer-events: none; }
+.sidebar-promo a { pointer-events: auto; }
+@media (max-height: 1000px) { .sidebar-promo { display: none; } }
+
+/* Sidebar dropdowns */
+#sidebar-menu > ul > li > a.has-arrow { padding-right: 17px; }
+#sidebar-menu .has-arrow::after {
+    content: "";
+    float: none;
+    display: block;
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-right: 1.7px solid currentColor;
+    border-bottom: 1.7px solid currentColor;
+    color: #8589a0;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform .2s ease, color .2s ease;
+}
+#sidebar-menu .mm-active > .has-arrow::after {
+    color: #7139d4;
+    transform: rotate(225deg) translate(-1px, -1px);
+}
+#sidebar-menu > ul > li > a.has-arrow:hover::after { color: #7139d4; }
+#sidebar-menu ul li ul.sub-menu {
+    position: relative;
+    margin: 3px 0 8px 26px;
+    padding: 2px 0 2px 15px;
+    border-left: 1px solid #e9e3f4;
+}
+#sidebar-menu ul li ul.sub-menu li a {
+    position: relative;
+    display: block;
+    margin: 2px 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #666b80;
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 500;
+}
+#sidebar-menu ul li ul.sub-menu li a .submenu-icon { display: inline-block; min-width: 16px; margin-right: 8px; font-size: 13px; text-align: center; color: inherit; }
+#sidebar-menu ul li ul.sub-menu li a:hover,
+#sidebar-menu ul li ul.sub-menu li a.active {
+    background: #f5f0fd;
+    color: #6732c4 !important;
+}
+#sidebar-menu ul li ul.sub-menu li a.active::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -18px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #8c53e8;
+    transform: translateY(-50%);
+}
+#sidebar-menu a:focus-visible { outline: 2px solid #9b6ce8; outline-offset: 2px; }

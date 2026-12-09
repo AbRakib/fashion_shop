@@ -48,7 +48,7 @@
                 <div class="col-md-12">
                     <label class="mb-3" for="logoImage">Company Logo</label>
                     <img id="logoPreview" class="border img-fluid p-2" 
-                        src="{{ $setting?->show_image }}" 
+                        src="{{ $setting?->show_image ?: asset('admin/images/default_logo.webp') }}" 
                         alt="Company Logo">
                     <div class="mt-3">
                         <input type="file" id="logoImage" class="form-control cropper-input"

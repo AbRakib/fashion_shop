@@ -16,8 +16,14 @@ class CustomerService {
         $data['customers'] = Customer::where('deleted', Customer::DELETED_NO)
             ->where(function ($q) use ($keyword_filtered) {
                 if ($keyword_filtered != '') {
-                    $q->where('name', 'like', '%' . $keyword_filtered . '%');
+                    $q->where('name', 'like', '%' . $keyword_filtered . '%')
+                        ->orWhere('email', 'like', '%' . $keyword_filtered . '%')
+                        ->orWhere('phone', 'like', '%' . $keyword_filtered . '%')
+                        ->orWhere('address', 'like', '%' . $keyword_filtered . '%');
                 }
+            })
+            ->when(in_array($request->status_filtered, ['0', '1'], true), function ($query) use ($request) {
+                $query->where('status', $request->status_filtered);
             })
             ->latest()
             ->paginate($this->paginate_limit);
@@ -30,7 +36,7 @@ class CustomerService {
             'name'  => 'required|string|max:255',
             'email' => 'nullable|string|email|max:255',
             'phone' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         // check duplicate phone
@@ -80,6 +86,10 @@ class CustomerService {
     }
 
     public function update($request, $id) {
+        $request->validate([
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
+
         $customer = Customer::where('id', $id)
             ->where('deleted', Customer::DELETED_NO)
             ->first();

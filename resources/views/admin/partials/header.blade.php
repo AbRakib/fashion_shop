@@ -1,22 +1,22 @@
 <header id="page-topbar">
     <div class="navbar-header">
-        <div class="d-flex">
+        <div class="d-flex align-items-center">
             <div class="navbar-brand-box">
                 <a href="{{ route('backend.dashboard') }}" class="logo logo-dark">
                     <span class="logo-sm">
-                        <img src="{{ $global_company?->show_image }}" alt="" class="admin-header-logo admin-header-logo-sm">
+                        <img src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}" alt="" class="admin-header-logo admin-header-logo-sm">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ $global_company?->show_image }}" alt="" class="admin-header-logo admin-header-logo-lg">
+                        <img src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}" alt="" class="admin-header-logo admin-header-logo-lg">
                     </span>
                 </a>
 
                 <a href="backend.dashboard" class="logo logo-light">
                     <span class="logo-sm">
-                        <img src="{{ $global_company?->show_image }}" alt="" class="admin-header-logo admin-header-logo-sm">
+                        <img src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}" alt="" class="admin-header-logo admin-header-logo-sm">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ $global_company?->show_image }}" alt="" class="admin-header-logo admin-header-logo-lg">
+                        <img src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}" alt="" class="admin-header-logo admin-header-logo-lg">
                     </span>
                 </a>
             </div>
@@ -24,12 +24,17 @@
             <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect vertical-menu-btn">
                 <i class="fa fa-fw fa-bars"></i>
             </button>
-
+            <div class="admin-header-heading">
+                <h1>{{ $pageHeaderTitle ?? $pageTitle ?? "Dashboard" }}</h1>
+                @if (request()->routeIs("backend.dashboard"))
+                @endif
+            </div>
         </div>
 
         <div class="d-flex">
 
-            <div class="d-flex align-items-center justify-content-center">
+            <div class="dashboard-period"><i class="fa-regular fa-calendar"></i> Last 30 Days <i class="fa-solid fa-chevron-down"></i></div>
+            <div class="d-flex align-items-center justify-content-center visit-site">
                 <a href="{{ route('frontend.home') }}" target="_blank" class="btn btn-sm btn-primary rounded-pill">
                     <i class="fa-brands fa-edge"></i>
                     Visit Website
