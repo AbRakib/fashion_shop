@@ -1,14 +1,6 @@
 @extends('admin.layout')
 @section('content')
     <div class="product-create-page">
-        <div class="product-page-header">
-            <div>
-                <a class="product-back-link" href="{{ route('backend.product.index') }}"><i class="fa-solid fa-arrow-left"></i> All products</a>
-                <h1>Add a product</h1>
-                <p>Fill in the details below to add a new product to your catalog.</p>
-            </div>
-            <span class="product-header-badge"><i class="fa-solid fa-plus"></i> New product</span>
-        </div>
         <div class="col-lg-12">
             <form id="productForm" action="{{ route('backend.product.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
@@ -16,7 +8,7 @@
                 <div class="row">
                     <div class="col-md-8">
                         <div class="product-section">
-                            <div class="section-heading"><div><span class="section-kicker">01 / DETAILS</span><h4>Product information</h4><p>The essentials your customers will see.</p></div></div>
+                            <div class="section-heading heading-details"><span class="section-icon"><i class="fa-solid fa-bag-shopping"></i></span><div><span class="section-kicker">01 / DETAILS</span><h4>Product information</h4><p>The essentials your customers will see.</p></div></div>
                             <div class="mb-3">
                                 <label for="productName" class="form-label required-label">Product Name</label>
                                 <input type="text" class="form-control" name="name" id="productName"
@@ -77,7 +69,7 @@
                         </div>
 
                         <div class="product-section">
-                            <div class="section-heading"><div><span class="section-kicker">02 / PRICING</span><h4>Pricing</h4><p>Set your prices and any applicable discount.</p></div></div>
+                            <div class="section-heading heading-pricing"><span class="section-icon"><i class="fa-solid fa-coins"></i></span><div><span class="section-kicker">02 / PRICING</span><h4>Pricing</h4><p>Set your prices and any applicable discount.</p></div></div>
                             <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label for="costPrice" class="form-label required-label">
@@ -120,60 +112,8 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="product-section">
-                            <div class="section-heading"><div><span class="section-kicker">03 / MEDIA</span><h4>Product images</h4><p>Add images to show off your product.</p></div></div>
-                            <div class="product-gallery-body">
-                                <div class="mb-4">
-
-                                    <div class="image-preview" id="imagePreview"
-                                        onclick="document.getElementById('productImages').click()">
-                                        <div class="text-center">
-                                            <i class="fa-regular fa-image upload-icon"></i>
-                                            <p class="upload-title mb-0">Drag &amp; drop images here</p><p class="upload-subtitle">or click to browse</p>
-                                            <span class="upload-button"><i class="fa-solid fa-upload me-2"></i>Upload Images</span>
-                                            <p class="upload-hint">Supported: images (Max 2MB each)</p>
-                                        </div>
-                                    </div>
-                                    <input type="file" class="form-control" name="images[]" id="productImages"
-                                        accept="image/*" multiple hidden>
-                                    <input type="hidden" name="cropped_images" id="croppedImageData">
-                                    <div class="status-text text-success" id="statusText"></div>
-                                </div>
-
-                                <div id="previewContainer" class="preview-container"></div>
-                            </div>
-                        </div>
-
-                        <div class="product-section">
-                            <div class="section-heading"><div><span class="section-kicker">04 / ORGANIZATION</span><h4>Category</h4><p>Keep your catalog easy to navigate.</p></div></div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <label for="productCategory" class="form-label required-label">Category</label>
-                                    <select class="form-select" name="category_id" id="productCategory" required>
-                                        <option value="" selected disabled>Select a category</option>
-                                        @foreach ($categories as $category)
-                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="productSubCategory" class="form-label required-label">Sub Category</label>
-                                    <select class="form-select" name="sub_category_id" id="productSubCategory" required>
-                                        <option value="">Select sub category</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mt-3">
-                    <div class="col-md-12">
                         <div class="product-section" id="variationSection" style="display: none;">
-                            <div class="section-heading"><div><span class="section-kicker">OPTIONS</span><h4>Product variations</h4><p>Add options such as size or color, then generate variations.</p></div></div>
+                            <div class="section-heading heading-variations"><span class="section-icon"><i class="fa-solid fa-layer-group"></i></span><div><span class="section-kicker">05 / VARIATIONS</span><h4>Product variations</h4><p>Add options such as size or color, then generate variations.</p></div></div>
                             <div class="mb-3">
                                 <div class="row mb-3 d-flex align-items-center">
                                     <div class="col-md-5">
@@ -222,9 +162,58 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="col-md-4">
+                        <div class="product-section">
+                            <div class="section-heading heading-media"><span class="section-icon"><i class="fa-regular fa-image"></i></span><div><span class="section-kicker">03 / MEDIA</span><h4>Product images</h4><p>Add images to show off your product.</p></div></div>
+                            <div class="product-gallery-body">
+                                <div class="mb-4">
+
+                                    <div id="previewContainer" class="preview-container">
+                                        <button type="button" class="image-preview" id="imagePreview" aria-label="Add product images" onclick="document.getElementById('productImages').click()">
+                                            <span aria-hidden="true">+</span>
+                                            <span class="add-image-label">Add image</span>
+                                        </button>
+                                    </div>
+                                    <input type="file" class="form-control" name="images[]" id="productImages"
+                                        accept="image/*" multiple hidden>
+                                    <input type="hidden" name="cropped_images" id="croppedImageData">
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="product-section">
+                            <div class="section-heading heading-category"><span class="section-icon"><i class="fa-solid fa-tag"></i></span><div><span class="section-kicker">04 / ORGANIZATION</span><h4>Category</h4><p>Keep your catalog easy to navigate.</p></div></div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="productCategory" class="form-label required-label">Category</label>
+                                    <select class="form-select" name="category_id" id="productCategory" required>
+                                        <option value="" selected disabled>Select a category</option>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="productSubCategory" class="form-label required-label">Sub Category</label>
+                                    <select class="form-select" name="sub_category_id" id="productSubCategory" required>
+                                        <option value="">Select sub category</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-section product-tips">
+                            <div class="tips-heading"><span><i class="fa-regular fa-lightbulb"></i></span><h4>Product tips</h4></div>
+                            <ul><li>Use a clear and descriptive product name.</li><li>Add high-quality product images.</li><li>Write a detailed description with key features.</li><li>Set the right category and pricing.</li></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
                     <div class="col-12">
                         <div class="product-form-actions">
-                            <div class="action-copy"><strong>Ready to add this product?</strong><span>Review the details before saving.</span></div>
+                            <div class="action-copy"><i class="fa-solid fa-check"></i><div><strong>Ready to add this product?</strong><span>Review the details before saving.</span></div></div>
                             <div class="d-flex justify-content-end gap-2">
                                 <a href="{{ route('backend.product.index') }}" class="btn btn-secondary">Cancel</a>
                                 <button type="submit" id="addSubmit" class="btn btn-primary"><i class="fa-regular fa-floppy-disk me-2"></i>Save Product</button>
@@ -279,16 +268,16 @@
         .action-copy strong, .action-copy span { display:block; }
         .action-copy strong { color:#34443a; font-size:13px; }
         .action-copy span { color:#94a198; font-size:12px; margin-top:3px; }
-        .image-preview { border:1.5px dashed #cbdcd0; border-radius:10px; cursor:pointer; min-height:210px; display:flex; align-items:center; justify-content:center; background:#f8fbf8; padding:20px; }
-        .image-preview:hover, .image-preview.drag-over { border-color:#79a487; background:#f0f7f1; }
-        .upload-icon { display:block; color:#709a7b; font-size:28px; line-height:1; margin-bottom:14px; }
-        .upload-title { font-weight:700; color:#40564a; font-size:13px; }
-        .upload-subtitle { color:#9aa99e; font-size:12px; margin:4px 0 12px; }
-        .upload-button { display:inline-block; background:#e7f1e9; color:#436d50; border-radius:7px; padding:8px 14px; font-size:12px; font-weight:700; }
-        .upload-hint { color:#9aa99e; font-size:11px; margin:12px 0 0; }
-        .preview-container { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
-        .preview-item { position:relative; width:76px; height:76px; border:1px solid #e1e8e2; border-radius:8px; padding:3px; }
-        .preview-item img { width:100%; height:100%; object-fit:cover; border-radius:6px; }
+        .preview-container { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; }
+        .image-preview, .preview-item { width:82px; height:82px; border-radius:8px; }
+        .product-create-page .image-preview { min-height:82px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1.5px dashed #c7a6f5; background:#faf7ff; color:#803ddb; cursor:pointer; padding:0; }
+        .image-preview:hover, .image-preview.drag-over { border-color:#803ddb; background:#f3ebff; }
+        .image-preview:focus-visible { outline:2px solid #803ddb; outline-offset:3px; }
+        .image-preview > span:first-child { font-size:30px; line-height:1; font-weight:300; }
+        .add-image-label { font-size:10px; font-weight:600; margin-top:4px; }
+        .upload-hint { color:#86849b; font-size:11px; margin:10px 0 0; }
+        .preview-item { position:relative; border:1px solid #e3dfeb; padding:3px; }
+        .preview-item img { width:100%; height:100%; object-fit:cover; border-radius:5px; }
         .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; background:#fff; border:1px solid #e1e8e2; border-radius:50%; width:23px; height:23px; display:grid; place-items:center; cursor:pointer; font-size:10px; }
         .image-counter { display:none; }
         .status-text { font-size:12px; margin-top:5px; }
@@ -296,7 +285,43 @@
         .attribute-pill i { margin-left:8px; cursor:pointer; color:#dc3545; }
         .product-create-page .note-editor.note-frame { border:1px solid #e1e8e2; border-radius:8px; overflow:hidden; }
         .product-create-page .note-toolbar { background:#f8faf8; border-bottom:1px solid #e8ede9; }
-        @media (max-width:767px) { .product-create-page { padding:4px 0 24px; } .product-page-header { align-items:flex-start; } .product-page-header h1 { font-size:25px; } .product-header-badge { display:none; } .product-section { padding:20px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } .product-form-actions { align-items:flex-start; flex-direction:column; } .product-form-actions > div:last-child { width:100%; } }
+        /* Product creation layout */
+        .product-create-page { color:#19162b; max-width:1440px; padding:12px 4px 30px; }
+        .product-page-header { margin-bottom:20px; }
+        .product-back-link { color:#777b91; margin-bottom:12px; }
+        .product-back-link:hover { color:#7838d8; }
+        .product-page-header h1 { color:#151424; font-size:28px; }
+        .product-page-header p { color:#7b8097; }
+        .product-header-badge { color:#7132ce; background:#eee3ff; border:0; padding:10px 17px; }
+        .product-section { border-color:#e7e5ef; border-radius:12px; padding:12px 16px 16px; margin-bottom:16px; box-shadow:0 4px 18px rgba(37,26,70,.04); }
+        .section-heading { justify-content:flex-start; gap:14px; padding:10px 12px; margin:0 0 16px; border:0; border-radius:9px; background:#f1eafa; }
+        .section-icon { flex:0 0 44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#e9dcff; color:#813bea; font-size:19px; }
+        .section-kicker { color:#8242e2; font-size:10px; margin-bottom:2px; }
+        .section-heading h4 { color:#171528; font-size:16px; margin:0 0 2px; }
+        .section-heading p { color:#777b94; font-size:12px; }
+        .heading-pricing { background:#fbedf4; }.heading-pricing .section-icon { color:#d42b8b; background:#f9dded; }
+        .heading-variations { background:#edf3fd; }.heading-variations .section-icon { background:#e0eafd; }
+        .product-create-page .form-label { color:#242135; margin-bottom:5px; }
+        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { min-height:38px; border-color:#dedee9; color:#302d46; border-radius:6px; }
+        .product-create-page .form-control::placeholder { color:#a0a2b4; }
+        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#a26be9; box-shadow:0 0 0 3px rgba(130,65,220,.12); }
+        .product-create-page .input-group-text { background:#f5f4f8; color:#74748a; }
+        .product-create-page .btn { padding:8px 16px; }
+        .product-create-page .btn-primary { background:#803ddb; border-color:#803ddb; }
+        .product-create-page .btn-primary:hover { background:#6c2cc5; border-color:#6c2cc5; }
+        .product-create-page .btn-success { color:#7834da; background:#f5efff; border-color:#d9c4f8; }
+        .product-create-page .btn-success:hover { color:#fff; background:#7834da; border-color:#7834da; }
+        .product-create-page .btn-secondary { color:#37334f; border-color:#dddce8; }
+        .product-form-actions { border-color:#e7e5ef; border-radius:10px; padding:14px 16px; }
+        .action-copy { display:flex; align-items:center; gap:12px; }.action-copy > i { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:#e6f6ea; color:#249443; }
+        .action-copy strong { color:#28243b; }.action-copy span { color:#9698aa; }
+        .attribute-pill { color:#6330ac; background:#f0e6fd; font-size:12px; padding:5px 10px; margin:3px; }.attribute-pill i { color:#7834d4; }
+        .product-create-page .note-editor.note-frame { border-color:#dedee9; }.product-create-page .note-toolbar { background:#f7f7fa; border-color:#e7e5ef; }
+        .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:38px; }
+        .variation-table { font-size:12px; }.variation-table th { background:#f5f4f8; }.variation-table td, .variation-table th { vertical-align:middle; border-color:#e9e7ef; }.variation-table .form-control { min-height:32px; }
+        .tips-heading { display:flex; align-items:center; gap:14px; background:#fcf1f1; border-radius:9px; padding:8px 10px; }.tips-heading span { display:grid; place-items:center; width:42px; height:42px; border-radius:10px; background:#ffeadb; color:#e78628; font-size:20px; }.tips-heading h4 { font-size:16px; font-weight:700; margin:0; color:#211b2e; }
+        .product-tips ul { list-style:none; padding:4px 4px 0; margin:0; }.product-tips li { position:relative; padding:9px 0 3px 34px; color:#45405b; font-size:12px; }.product-tips li:before { content:'✓'; position:absolute; left:0; top:6px; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:#eee2ff; color:#803ddb; font-weight:bold; }
+        @media (max-width:767px) { .product-create-page { padding:4px 0 24px; } .product-page-header { align-items:flex-start; } .product-page-header h1 { font-size:25px; } .product-header-badge { display:none; } .product-section { padding:12px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } .product-form-actions { align-items:flex-start; flex-direction:column; } .product-form-actions > div:last-child { width:100%; } #variationSection .col-md-5, #variationSection .col-md-2 { margin-bottom:10px; } }
     </style>
 @endsection
 
@@ -516,6 +541,7 @@
         document.getElementById('productImages').addEventListener('change', function(e) {
             if (this.files && this.files.length > 0) {
                 const files = Array.from(this.files);
+                this.value = '';
                 const validFiles = files.filter(file => {
                     if (file.size > 2 * 1024 * 1024) {
                         showWarningAlert('Warning', `File "${file.name}" exceeds 2MB limit and was skipped.`);
@@ -686,9 +712,8 @@
         function updateImagePreview() {
             const previewContainer = document.getElementById('previewContainer');
             const imagePreview = document.getElementById('imagePreview');
-            const statusText = document.getElementById('statusText');
 
-            previewContainer.innerHTML = '';
+            previewContainer.querySelectorAll('.preview-item').forEach(item => item.remove());
 
             if (croppedProductImages && croppedProductImages.length > 0) {
                 croppedProductImages.forEach((img, index) => {
@@ -696,7 +721,7 @@
                     previewItem.className = 'preview-item';
                     previewItem.innerHTML = `
                     <img src="${img.dataUrl}" alt="Preview">
-                    <button type="button" class="remove-btn" onclick="removeProductImage(${index})">
+                    <button type="button" class="remove-btn" aria-label="Remove image ${index + 1}" onclick="removeProductImage(${index})">
                         <i class="bi bi-x-lg"></i>
                     </button>
                     <div class="image-counter">${index + 1}</div>
@@ -704,27 +729,8 @@
                     previewContainer.appendChild(previewItem);
                 });
 
-                imagePreview.innerHTML = `
-                <div class="text-center">
-                    <i class="fa-regular fa-image upload-icon"></i>
-                    <p class="upload-title mb-0">Drag & drop images here</p><p class="upload-subtitle">or click to browse</p>
-                    <span class="upload-button"><i class="fa-solid fa-upload me-2"></i>Upload Images</span><p class="upload-hint">Supported: images (Max 2MB each)</p>
-                </div>
-            `;
-
-                statusText.textContent = `Successfully added ${croppedProductImages.length} image(s)`;
-                statusText.className = "status-text text-success";
-
                 document.getElementById('croppedImageData').value = JSON.stringify(croppedProductImages);
             } else {
-                imagePreview.innerHTML = `
-                <div class="text-center">
-                    <i class="fa-regular fa-image upload-icon"></i>
-                    <p class="upload-title mb-0">Drag & drop images here</p><p class="upload-subtitle">or click to browse</p>
-                    <span class="upload-button"><i class="fa-solid fa-upload me-2"></i>Upload Images</span><p class="upload-hint">Supported: images (Max 2MB each)</p>
-                </div>
-            `;
-                statusText.textContent = '';
                 document.getElementById('croppedImageData').value = '';
             }
         }

@@ -75,6 +75,8 @@
                 if(res.status == 200){
                     $("#createModal").modal('hide');
                     $(self)[0].reset();
+                    $(self).find('#variationName, #variationValues > input').val('');
+                    $(self).find('#variationValues > div').remove();
                     showSuccessAlert('Success',res.message)
                     getData();
                 }else{

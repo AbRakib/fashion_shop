@@ -28,13 +28,71 @@
     margin-bottom: 2px;
 }
 
-.cropper-container.cropper-bg {
-    width: 100% !important;
+/* Image crop dialog */
+.cropper-dialog {
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 18px 55px rgba(28, 35, 55, .2);
+}
+
+.cropper-dialog-header {
+    align-items: flex-start;
+    padding: 22px 24px 16px;
+    border: 0;
+}
+
+.cropper-dialog-header .modal-title {
+    color: #252b3a;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.cropper-help {
+    margin: 5px 0 0;
+    color: #6c7484;
+    font-size: .875rem;
 }
 
 .cropper-modal-body {
-    height: 68vh;
-    overflow-x: scroll;
+    padding: 0 24px;
+}
+
+.cropper-stage {
+    height: min(55vh, 480px);
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f1f3f7;
+}
+
+.cropper-stage > img {
+    display: block;
+    max-width: 100%;
+}
+
+.cropper-stage .cropper-container {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.cropper-dialog-footer {
+    padding: 18px 24px 22px;
+    border: 0;
+    gap: 8px;
+}
+
+.cropper-dialog-footer .btn {
+    min-width: 100px;
+    margin: 0;
+    border-radius: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .cropper-dialog-header { padding: 18px 18px 14px; }
+    .cropper-modal-body { padding: 0 18px; }
+    .cropper-stage { height: 45vh; }
+    .cropper-dialog-footer { padding: 16px 18px 18px; }
 }
 
 .image-upload-preview {
