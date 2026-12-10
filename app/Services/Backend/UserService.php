@@ -17,7 +17,9 @@ class UserService {
         $data['users'] = User::where('deleted', User::DELETED_NO)
             ->where(function ($q) use ($keyword_filtered){
                 if ($keyword_filtered !=''){
-                    $q->where('name', 'like', '%'.$keyword_filtered.'%');
+                    $q->where('name', 'like', '%'.$keyword_filtered.'%')
+                        ->orWhere('email', 'like', '%'.$keyword_filtered.'%')
+                        ->orWhere('phone', 'like', '%'.$keyword_filtered.'%');
                 }
             })
             ->where('type', '!=', User::USER_TYPE_SUPER_ADMIN)

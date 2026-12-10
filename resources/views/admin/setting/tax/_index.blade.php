@@ -1,64 +1,19 @@
-<div class="table-responsive">
-    <table class="table table-centered table-hover dt-responsive nowrap table-card-list">
-        <thead>
+<div class="table-responsive"><table class="store-settings-table">
+    <thead><tr><th>SL</th><th>Name</th><th>Value (%)</th><th>Products</th><th>Created At</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+    <tbody>
+        @forelse ($taxes as $tax)
             <tr>
-                <th>Sl</th>
-                <th>Name</th>
-                <th>Value (%)</th>
-                <th>Products</th>
-                <th>Created At</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
+                <td>{{ $taxes->firstItem() + $loop->index }}</td>
+                <td><strong>{{ $tax->name }}</strong></td>
+                <td>{{ $tax->value }}</td>
+                <td>{{ count($tax->products) }}</td>
+                <td>{{ \Carbon\Carbon::parse($tax->created_at)->format('d M, Y') }}</td>
+                <td><span class="store-settings-status {{ $tax->status == $tax::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $tax->status == $tax::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></td>
+                <td class="text-end"><button type="button" class="store-settings-action" onclick="editItem({{ $tax->id }})" aria-label="Edit {{ $tax->name }}"><i class="fa-regular fa-pen-to-square"></i></button> <button type="button" class="store-settings-action delete" onclick="deleteItem({{ $tax->id }})" aria-label="Delete {{ $tax->name }}"><i class="fa-regular fa-trash-can"></i></button></td>
             </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($taxes as $key=>$tax)
-                <tr>                                                
-                    <td>{{ $key+1 }}</td>
-                    <td>
-                        <span>{{ $tax->name }}</span>
-                    </td>
-                    <td>
-                        <span>{{ $tax->value }}</span>
-                    </td>
-                    <td>
-                         <span class="badge bg-success-subtle text-success font-size-12">Total: {{ count($tax->products) }}</span>
-                    </td>
-                    <td>{{ \Carbon\Carbon::parse($tax->created_at)->format('d M, Y') }}</td>
-                    <td>
-                        @if ($tax->status == $tax::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                        @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">Active</div>
-                        @endif
-                    </td>
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $tax->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $tax->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>   
+        @empty
+            <tr><td colspan="7" class="store-settings-empty">No taxes found.</td></tr>
+        @endforelse
+    </tbody>
+</table></div>
+<div class="store-settings-footer"><span>Showing {{ $taxes->firstItem() ?? 0 }}–{{ $taxes->lastItem() ?? 0 }} of {{ $taxes->total() }} taxes</span><div class="store-settings-pages"><button type="button" aria-label="Previous page" data-href="{{ $taxes->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $taxes->onFirstPage() ? 'disabled' : '' }}>‹</button><span>{{ $taxes->currentPage() }} / {{ $taxes->lastPage() }}</span><button type="button" aria-label="Next page" data-href="{{ $taxes->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $taxes->hasMorePages() ? '' : 'disabled' }}>›</button></div></div>

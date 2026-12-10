@@ -1,72 +1,13 @@
-<!-- Create Category Modal -->
-<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addSupplierModalLabel">Add Supplier</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      
-      <div class="modal-body">
-        <form id="supplierStoreForm" method="POST" action="{{ route('backend.purchase.supplier.store') }}" enctype="multipart/form-data">
-          @csrf
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="name" required>
-            </div>
-            <div class="col-md-6">
-              <label for="company_name" class="form-label">Company Name</label>
-              <input type="text" class="form-control" name="company_name">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="phone" class="form-label">Phone <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="phone" require>
-            </div>
-            <div class="col-md-6">
-              <label for="email" class="form-label">Email</label>
-              <input type="email" class="form-control" name="email">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="opening_balance" class="form-label">Opening Balance</label>
-              <input type="number" step="any" class="form-control" name="opening_balance" value="0" min="0">
-            </div>
-            <div class="col-md-6">
-              <label for="categoryImage" class="form-label">Image</label>
-              <input type="file" id="categoryImage" class="form-control cropper-input"
-                data-preview="#categoryPreview"
-                data-hidden="#categoryCropped"
-                accept="image/*">
-              <img id="categoryPreview" class="image-upload-preview mt-2" style="display:none" alt="Preview"/>
-              <input type="hidden" name="image" id="categoryCropped">
-            </div>
-          </div>
-          
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label for="address" class="form-label">Address</label>
-              <textarea class="form-control" name="address" rows="2"></textarea>
-            </div>
-            <div class="col-md-6">
-              <label for="notes" class="form-label">Notes</label>
-              <textarea class="form-control" name="notes" rows="2"></textarea>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-12 text-end">
-              <button type="submit" class="btn btn-primary">Submit</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="modal fade supplier-modal" id="createModal" tabindex="-1" aria-labelledby="addSupplierModalLabel" aria-hidden="true"><div class="modal-dialog"><div class="modal-content cash-in-modal">
+<form id="supplierStoreForm" method="POST" action="{{ route('backend.purchase.supplier.store') }}" enctype="multipart/form-data">@csrf
+<div class="modal-header"><h5 class="modal-title" id="addSupplierModalLabel">Add Supplier</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+<div class="modal-body"><div class="cash-in-field"><label for="supplierAdd_name"><i class="fa fa-user" aria-hidden="true"></i>Name <span class="text-danger">*</span></label><input id="supplierAdd_name" type="text" class="form-control" name="name" placeholder="Enter name" required></div>
+<div class="cash-in-field"><label for="supplierAdd_company_name"><i class="fa fa-building" aria-hidden="true"></i>Company Name</label><input id="supplierAdd_company_name" type="text" class="form-control" name="company_name" placeholder="Enter company name"></div>
+<div class="cash-in-field"><label for="supplierAdd_phone"><i class="fa fa-phone" aria-hidden="true"></i>Phone <span class="text-danger">*</span></label><input id="supplierAdd_phone" type="text" class="form-control" name="phone" placeholder="Enter phone" required></div>
+<div class="cash-in-field"><label for="supplierAdd_email"><i class="fa fa-envelope" aria-hidden="true"></i>Email</label><input id="supplierAdd_email" type="email" class="form-control" name="email" placeholder="Enter email"></div>
+<div class="cash-in-field"><label for="supplierAdd_opening_balance"><i class="fa fa-money" aria-hidden="true"></i>Opening Balance</label><input id="supplierAdd_opening_balance" type="number" class="form-control" name="opening_balance" placeholder="Enter opening balance" value="0" min="0" step="any"></div>
+<div class="cash-in-field"><label for="supplierAdd_address"><i class="fa fa-map-marker" aria-hidden="true"></i>Address</label><textarea id="supplierAdd_address" class="form-control" name="address" rows="2" placeholder="Enter address"></textarea></div>
+<div class="cash-in-field"><label for="supplierAdd_notes"><i class="fa fa-file-text-o" aria-hidden="true"></i>Notes</label><textarea id="supplierAdd_notes" class="form-control" name="notes" rows="2" placeholder="Enter notes"></textarea></div>
+<div class="supplier-image-picker"><span class="supplier-image-label">Supplier image</span>
+<label class="supplier-image-circle" for="supplierAdd_image"><img id="supplierAdd_preview" class="supplier-image-preview" alt="Supplier image" hidden><span class="supplier-image-placeholder" ><i class="fa-solid fa-camera"></i><small>Add photo</small></span></label>
+<input type="file" id="supplierAdd_image" class="supplier-image-input cropper-input" data-preview="#supplierAdd_preview" data-hidden="#supplierAdd_cropped" accept="image/*" aria-label="Choose supplier image"><input type="hidden" name="image" id="supplierAdd_cropped"><small class="supplier-image-help">Choose an image to crop</small></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Supplier</button></div></form></div></div></div>

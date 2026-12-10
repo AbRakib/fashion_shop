@@ -1,65 +1,17 @@
-<div class="">
-    <table class="table table-centered dt-responsive nowrap table-card-list">
-        <thead>
+<div class="table-responsive"><table class="store-settings-table">
+    <thead><tr><th>SL</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+    <tbody>
+        @forelse ($users as $user)
             <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
+                <td>{{ $users->firstItem() + $loop->index }}</td>
+                <td><div class="user-list-person"><img src="{{ $user->showImage }}" alt="" class="user-list-avatar"><span><strong>{{ $user->name }}</strong><small>{{ formatDate($user->created_at) }}</small></span></div></td>
+                <td>{{ $user->email }}</td><td>{{ $user->phone }}</td>
+                <td><span class="store-settings-status {{ $user->status == $user::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $user->status == $user::STATUS_ACTIVE ? 'Active' : 'Pending' }}</span></td>
+                <td class="text-end"><button type="button" class="store-settings-action" onclick="editItem({{ $user->id }})" aria-label="Edit {{ $user->name }}"><i class="fa-regular fa-pen-to-square"></i></button> <button type="button" class="store-settings-action delete" onclick="deleteItem({{ $user->id }})" aria-label="Delete {{ $user->name }}"><i class="fa-regular fa-trash-can"></i></button></td>
             </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($users as $key => $user)
-                <tr>
-                    <td>{{ $key + 1 }}</td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2"> 
-                            <img src="{{ $user->showImage }}" alt=""
-                                class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
-                            <span>
-                                {{ $user->name }}
-                                <br>
-                                <small class="text-muted">{{ formatDate($user->created_at) }}</small>
-                            </span>
-                        </div>
-                    </td>
-                    <td>{{ $user->email }}</td>
-                    <td>{{ $user->phone }}</td>
-                    <td>
-                        @if ($user->status == $user::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                        @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">Pending</div>
-                        @endif
-                    </td>
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" class="text-primary dropdown-item"
-                                        onclick="editItem({{ $user->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $user->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
+        @empty
+            <tr><td colspan="6" class="store-settings-empty">No users found.</td></tr>
+        @endforelse
+    </tbody>
+</table></div>
+<div class="store-settings-footer"><span>Showing {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} of {{ $users->total() }} users</span><div class="store-settings-pages"><button type="button" aria-label="Previous page" data-href="{{ $users->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $users->onFirstPage() ? 'disabled' : '' }}>‹</button><span>{{ $users->currentPage() }} / {{ $users->lastPage() }}</span><button type="button" aria-label="Next page" data-href="{{ $users->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $users->hasMorePages() ? '' : 'disabled' }}>›</button></div></div>

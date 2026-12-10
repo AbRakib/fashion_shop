@@ -1,42 +1,25 @@
 @extends('admin.layout')
 @section('content')
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
-                    <div class=" mb-3">
-                        <div class="input-group">
-                            <input type="text" 
-                                id="keyword_filtered" 
-                                class="form-control text-start" 
-                                placeholder="Search..." 
-                                name="search" />
-                            <button type="button" 
-                                class="btn btn-primary"
-                                onclick="getData()">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-8">
-                    <div class="float-end">
-                        <button type="button" class="btn btn-success waves-effect waves-light mb-3"
-                            data-bs-toggle="modal" 
-                            data-bs-target="#createModal">
-                            <i class="fa-solid fa-plus"></i> Add Payment Method
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-lg-12" id="ajax-data-load"> 
-                                        
-                </div>
-            </div>
+    <div class="fashion-card store-settings-page"><div class="card-body">
+        <div class="store-settings-toolbar">
+            <div class="store-settings-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="keyword_filtered" class="form-control" placeholder="Search..." aria-label="Search payment methods"></div>
+            <button type="button" class="cash-in-primary" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Payment Method</button>
         </div>
-    </div>
+        <div id="ajax-data-load"></div>
+    </div></div>
+@endsection
+
+@section('css')
+    @include('admin.setting._settings_design')
+    <style>
+        .store-settings-modal .payment-method-field { position: relative; }
+        .store-settings-modal .payment-method-field label { position: absolute; z-index: 1; top: -8px; left: 12px; padding: 0 6px; margin: 0; background: #fff; color: #263449; font-size: 11px; line-height: 16px; }
+        .store-settings-modal .payment-method-field label i { margin-right: 5px; color: #8998aa; }
+        .store-settings-modal .payment-method-field .form-control { padding: 10px 12px; }
+        .store-settings-modal .payment-method-field .form-control::placeholder { color: #8998aa; opacity: 1; }
+        .store-settings-modal .payment-method-close { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #c7d1dd; border-radius: 10px; background: #fff; color: #263449; padding: 11px 18px; font-size: 13px; font-weight: 600; }
+        .store-settings-modal .payment-method-close:hover, .store-settings-modal .payment-method-close:focus-visible { background: #f7f5fa; border-color: #8441df; }
+    </style>
 @endsection
 
 @section('modals')
@@ -58,8 +41,11 @@
         $(document).ready(function(){
             getData();
             filterData.keyword_filtered = $("#keyword_filtered").val()
+            let searchTimer;
             $("#keyword_filtered").on('input', function () {
                 filterData.keyword_filtered = $(this).val();
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(getData, 300);
             });
         });
 

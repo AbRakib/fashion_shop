@@ -28,6 +28,21 @@
 .variation-status { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:20px; background:#e2f5e7; color:#168039; font-size:12px; font-weight:600; }.variation-status.inactive { background:#fff0e2; color:#e87600; }.variation-status:before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
 .variation-action { width:32px; height:32px; border:1px solid #e6def2; border-radius:7px; background:#fff; color:#38265f; margin-right:4px; }.variation-action.delete { border-color:#fde4e8; background:#fde9ed; color:#ec3151; }
 .variation-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; padding-top:16px; color:#564a70; }.variation-footer strong { color:#8739e8; }.variation-pages { display:flex; gap:6px; align-items:center; }.variation-pages button,.variation-pages select { min-width:32px; height:32px; border:1px solid #e5def1; background:#fff; border-radius:7px; color:#302052; }.variation-pages button.active { background:#8739e8; border-color:#8739e8; color:#fff; }.variation-pages button:disabled { opacity:.45; }.variation-pages select { padding:0 8px; margin-right:8px; }
+.category-modal .modal-footer .btn-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:43px; padding:12px 18px; border:1px solid #dfd0f7; border-radius:10px; background:#fff; color:#8441df; font-size:13px; font-weight:600; }
+.category-modal .modal-footer .btn-secondary:hover, .category-modal .modal-footer .btn-secondary:focus { background:#f1e7ff; border-color:#cbb0f1; color:#7d3cdc; }
+.category-modal .category-field { position:relative; margin-bottom:20px; }
+.category-modal .category-field label { position:absolute; z-index:1; top:-8px; left:12px; padding:0 6px; background:#fff; color:#263449; font-size:11px; line-height:16px; }
+.category-modal .category-field label i { margin-right:5px; color:#8998aa; }
+.category-modal .category-field .form-control { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; color:#263449; box-shadow:none; }
+.category-modal .category-field .form-control::placeholder { color:#8998aa; opacity:1; }
+.category-modal .category-field .form-control:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+.category-image-picker { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.category-image-label { color:#34245d; font-size:13px; font-weight:600; }
+.category-image-circle { display:grid; place-items:center; width:96px; height:96px; overflow:hidden; border:2px dashed #cdb7e9; border-radius:50%; background:#f8f3fd; cursor:pointer; }
+.category-image-circle:hover, .category-image-picker:focus-within .category-image-circle { border-color:#8739e8; box-shadow:0 0 0 3px rgba(135,57,232,.12); }
+.category-image-preview { width:100%; height:100%; object-fit:cover; }
+.category-image-placeholder { text-align:center; color:#8739e8; }.category-image-placeholder i { display:block; font-size:21px; margin-bottom:5px; }.category-image-placeholder small { font-size:11px; }
+.category-image-input { position:absolute; width:1px; height:1px; opacity:0; }.category-image-help { color:#81769a; font-size:12px; }
 @media(max-width:767px) { .variation-toolbar { flex-wrap:wrap; }.variation-search { width:100%; }.variation-panel { padding:15px; }.variation-footer { flex-wrap:wrap; } }
 </style>
 @endsection
@@ -67,6 +82,8 @@
                 if(res.status == 200){
                     $("#createModal").modal('hide');
                     $(self)[0].reset();
+                    $(self).find(".category-image-preview").removeAttr("src").prop("hidden", true).hide();
+                    $(self).find(".category-image-placeholder").prop("hidden", false);
                     showSuccessAlert('Success',res.message)
                     getData();
                 }else{
@@ -89,6 +106,15 @@
                     showErrorAlert('Error',res.message)
                 }
             }, 'show_input_error');
+        });
+
+        $(document).on("hidden.bs.modal", "#cropperModal", function() {
+            $(".category-image-picker").each(function() {
+                if ($(this).find('input[type="hidden"]').val()) {
+                    $(this).find(".category-image-placeholder").prop("hidden", true);
+                    $(this).find(".category-image-preview").prop("hidden", false);
+                }
+            });
         });
 
         function getData(){

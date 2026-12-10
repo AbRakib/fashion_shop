@@ -1,43 +1,10 @@
-<form class="px-2" id="subcategoryUpdateForm" action="{{ route('backend.subcategory.update', $subcategory->id) }}" method="post" enctype="multipart/form-data">
+<form id="subcategoryUpdateForm" action="{{ route('backend.subcategory.update', $subcategory->id) }}" method="post" enctype="multipart/form-data">
     @csrf
-    <label for="name">
-        Name
-        <span class="text-danger">*</span>
-    </label>
-    <input type="text" id="name" class="form-control" name="name" value="{{ $subcategory->name }}" required>
-
-    <label class="mt-3" for="category">Category<span class="text-danger">*</span></label>
-    <select name="category_id" id="category" class="form-control" required>
-        @foreach ($categories as $item)
-            <option value="{{ $item->id }}" @selected($subcategory->category->id == $item->id)>{{ $item->name }}</option>
-        @endforeach
-    </select>
-
-    @if($subcategory->image)
-    <div class="row mb-3">
-        <div class="col-12">
-            <label class="form-label">Current Image</label>
-            <div class="mb-2">
-                <img src="{{ $subcategory->show_image }}" alt="Current image" style="max-width: 200px;">
-            </div>
-        </div>
+    <div class="modal-header"><h5 class="modal-title" id="editSubcategoryModalLabel">Edit Subcategory</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+        <div class="category-field"><label for="editSubcategoryName"><i class="fa fa-tag" aria-hidden="true"></i>Subcategory Name <span class="text-danger">*</span></label><input type="text" id="editSubcategoryName" class="form-control" name="name" placeholder="Enter subcategory name" value="{{ $subcategory->name }}" required></div>
+        <div class="category-field"><label for="editSubcategoryCategory"><i class="fa fa-list" aria-hidden="true"></i>Category <span class="text-danger">*</span></label><select id="editSubcategoryCategory" name="category_id" class="form-control" required><option value="">Select category</option>@foreach ($categories as $item)<option value="{{ $item->id }}" @selected($subcategory->category_id == $item->id)>{{ $item->name }}</option>@endforeach</select></div>
+        <div class="category-image-picker"><span class="category-image-label">Subcategory image</span><label class="category-image-circle" for="editSubcategoryImage"><img id="editSubcategoryPreview" class="category-image-preview" alt="Subcategory image" @if ($subcategory->image) src="{{ $subcategory->show_image }}" @else hidden @endif><span class="category-image-placeholder" @if ($subcategory->image) hidden @endif><i class="fa-solid fa-camera"></i><small>Add photo</small></span></label><input type="file" id="editSubcategoryImage" class="category-image-input cropper-input" data-preview="#editSubcategoryPreview" data-hidden="#editSubcategoryCropped" accept="image/*" aria-label="Choose subcategory image"><input type="hidden" name="image" id="editSubcategoryCropped"><small class="category-image-help">Choose an image to crop</small></div>
     </div>
-    @endif
-
-    <div class="row mb-3">
-        <div class="col-12">
-            <label class="form-label">New Image (Optional)</label>
-            <input type="file" class="form-control cropper-input"
-                   data-preview="#editSubCategoryPreview"
-                   data-hidden="#editSubCategoryCropped"
-                   accept="image/*">
-            <img id="editSubCategoryPreview" class="image-upload-preview mt-2" style="display:none" alt="Preview"/>
-            <input type="hidden" name="image" id="editSubCategoryCropped">
-        </div>
-    </div>
-
-    <div class="mt-3 text-end">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" id="addSubmit" class="btn btn-primary">Submit</button>
-    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Changes</button></div>
 </form>

@@ -1,56 +1,6 @@
-<div class="table-responsive">
-    <table class="table table-centered table-hover dt-responsive nowrap table-card-list">
-        <thead>
-            <tr>
-                <th>Sl</th>
-                <th>Name</th>
-                <th>Created At</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($payment_methods as $key=>$method)
-                <tr>                                                
-                    <td>{{ $key+1 }}</td>
-                    <td>
-                        <span>{{ $method->name }}</span>
-                    </td>
-                    <td>{{ \Carbon\Carbon::parse($method->created_at)->format('d M, Y') }}</td>
-                    <td>
-                        @if ($method->status == $method::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                        @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">InActive</div>
-                        @endif
-                    </td>
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $method->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $method->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>   
+<div class="table-responsive"><table class="store-settings-table">
+<thead><tr><th>SL</th><th>Name</th><th>Created At</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+<tbody>@forelse ($payment_methods as $method)
+<tr><td>{{ $payment_methods->firstItem() + $loop->index }}</td><td><strong>{{ $method->name }}</strong></td><td>{{ \Carbon\Carbon::parse($method->created_at)->format('d M, Y') }}</td><td><span class="store-settings-status {{ $method->status == $method::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $method->status == $method::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></td><td class="text-end"><button type="button" class="store-settings-action" onclick="editItem({{ $method->id }})" aria-label="Edit {{ $method->name }}"><i class="fa-regular fa-pen-to-square"></i></button> <button type="button" class="store-settings-action delete" onclick="deleteItem({{ $method->id }})" aria-label="Delete {{ $method->name }}"><i class="fa-regular fa-trash-can"></i></button></td></tr>
+@empty<tr><td colspan="5" class="store-settings-empty">No payment methods found.</td></tr>@endforelse</tbody></table></div>
+<div class="store-settings-footer"><span>Showing {{ $payment_methods->firstItem() ?? 0 }}–{{ $payment_methods->lastItem() ?? 0 }} of {{ $payment_methods->total() }} payment methods</span><div class="store-settings-pages"><button type="button" aria-label="Previous page" data-href="{{ $payment_methods->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $payment_methods->onFirstPage() ? 'disabled' : '' }}>‹</button><span>{{ $payment_methods->currentPage() }} / {{ $payment_methods->lastPage() }}</span><button type="button" aria-label="Next page" data-href="{{ $payment_methods->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $payment_methods->hasMorePages() ? '' : 'disabled' }}>›</button></div></div>

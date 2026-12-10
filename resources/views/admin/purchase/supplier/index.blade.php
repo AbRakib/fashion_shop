@@ -14,6 +14,19 @@
         .supplier-list-status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#e2f5e7;color:#168039;font-size:12px;font-weight:600}.supplier-list-status.inactive{background:#fff0e2;color:#e87600}.supplier-list-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
         .supplier-list-actions{display:inline-flex;align-items:center;gap:8px}.supplier-list-delete{background:#fde8ec;border-color:#fde8ec;color:#f0445d}.supplier-list-delete:hover{background:#fad6de}
         .supplier-list-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:16px;color:#564a70}.supplier-list-footer strong{color:#8739e8}.supplier-list-pages{display:flex;gap:6px;align-items:center}.supplier-list-pages button,.supplier-list-pages span{min-width:32px;height:32px;border:1px solid #e5def1;background:#fff;border-radius:7px;color:#302052}.supplier-list-pages button.active{background:#8739e8;border-color:#8739e8;color:#fff}.supplier-list-pages button:disabled{opacity:.45}.supplier-list-pages span{display:grid;place-items:center;border:0}.supplier-list-empty{text-align:center;padding:32px!important;color:#81769a}
+        .supplier-modal .cash-in-field { position:relative; margin-bottom:20px; }
+        .supplier-modal .cash-in-field label { position:absolute; z-index:1; top:-8px; left:12px; padding:0 6px; margin:0; background:#fff; color:#263449; font-size:11px; line-height:16px; }
+        .supplier-modal .cash-in-field label i { margin-right:5px; color:#8998aa; }
+        .supplier-modal .cash-in-field .form-control { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; background:#fff; color:#263449; box-shadow:none; }
+        .supplier-modal .cash-in-field .form-control::placeholder { color:#8998aa; opacity:1; }
+        .supplier-modal .cash-in-field .form-control:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+        .supplier-image-picker { display:flex; flex-direction:column; align-items:center; gap:8px; }
+        .supplier-image-label { color:#34245d; font-size:13px; font-weight:600; }
+        .supplier-image-circle { display:grid; place-items:center; width:96px; height:96px; overflow:hidden; border:2px dashed #cdb7e9; border-radius:50%; background:#f8f3fd; cursor:pointer; }
+        .supplier-image-circle:hover, .supplier-image-picker:focus-within .supplier-image-circle { border-color:#8739e8; box-shadow:0 0 0 3px rgba(135,57,232,.12); }
+        .supplier-image-preview { width:100%; height:100%; object-fit:cover; }
+        .supplier-image-placeholder { text-align:center; color:#8739e8; }.supplier-image-placeholder i { display:block; font-size:21px; margin-bottom:5px; }.supplier-image-placeholder small { font-size:11px; }
+        .supplier-image-input { position:absolute; width:1px; height:1px; opacity:0; }.supplier-image-help { color:#81769a; font-size:12px; }
         @media(max-width:767px){.supplier-list-toolbar{flex-wrap:wrap}.supplier-list-search{flex-basis:100%}.supplier-list-body{padding:15px}.supplier-list-footer{flex-wrap:wrap}}
     </style>
 @endsection
@@ -71,6 +84,8 @@
                 if(res.status == 200){
                     $("#createModal").modal('hide');
                     $(self)[0].reset();
+                    $(self).find(".supplier-image-preview").removeAttr("src").prop("hidden", true).hide();
+                    $(self).find(".supplier-image-placeholder").prop("hidden", false);
                     showSuccessAlert('Success',res.message)
                     getData();
                 }else{
@@ -94,6 +109,15 @@
                     showErrorAlert('Error',res.message)
                 }
             }, 'show_input_error');
+        });
+
+        $(document).on("hidden.bs.modal", "#cropperModal", function() {
+            $(".supplier-image-picker").each(function() {
+                if ($(this).find('input[type="hidden"]').val()) {
+                    $(this).find(".supplier-image-placeholder").prop("hidden", true);
+                    $(this).find(".supplier-image-preview").prop("hidden", false);
+                }
+            });
         });
 
         function getData(){

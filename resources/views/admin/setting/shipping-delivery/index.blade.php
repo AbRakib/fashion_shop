@@ -1,12 +1,14 @@
 @extends('admin.layout')
 @section('content')
-    <div class="card">
+    <div class="fashion-card store-settings-page">
         <div class="card-body">
-            <h2 class="header-title">Settings</h2>
-            <p class="text-muted">Manage your store settings</p>
             <div id="ajax-data-load"></div>
         </div>
     </div>
+@endsection
+
+@section('css')
+    @include('admin.setting._settings_design')
 @endsection
 
 @section('modals')

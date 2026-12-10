@@ -11,9 +11,9 @@ class SliderController extends BaseController {
     public $service;
     public function __construct() {
         $this->addBreadcrumbs('Dashboard', route('backend.dashboard'), 'fa fa-home');
-        $this->addBreadcrumbs('Slider');
-        $this->setPageTitle('Sliders');
-        $this->setPageHeaderTitle('Sliders');
+        $this->addBreadcrumbs('Slider & Banners');
+        $this->setPageTitle('Slider & Banners');
+        $this->setPageHeaderTitle('Slider & Banners');
         $this->service = new SliderService();
     }
 

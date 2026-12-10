@@ -1,60 +1,6 @@
-<div class="table-responsive">
-    <table class="table table-centered table-hover dt-responsive nowrap table-card-list">
-        <thead>
-            <tr>
-                <th>Sl</th>
-                <th>Name</th>
-                <th>Amount</th>
-                <th>Created At</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($delivery_charges as $key=>$deliveryCharge)
-                <tr>                                                
-                    <td>{{ $key+1 }}</td>
-                    <td>
-                        <span>{{ $deliveryCharge->name }}</span>
-                    </td>
-                    <td>
-                        <span>{{ $deliveryCharge->amount }}</span>
-                    </td>
-                    <td>{{ \Carbon\Carbon::parse($deliveryCharge->created_at)->format('d M, Y') }}</td>
-                    <td>
-                        @if ($deliveryCharge->status == $deliveryCharge::STATUS_ACTIVE)
-                            <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                        @else
-                            <div class="badge bg-warning-subtle text-success font-size-12">InActive</div>
-                        @endif
-                    </td>
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $deliveryCharge->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $deliveryCharge->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>   
+<div class="table-responsive"><table class="store-settings-table">
+<thead><tr><th>SL</th><th>Name</th><th>Amount</th><th>Created At</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+<tbody>@forelse ($delivery_charges as $deliveryCharge)
+<tr><td>{{ $delivery_charges->firstItem() + $loop->index }}</td><td><strong>{{ $deliveryCharge->name }}</strong></td><td>{{ $deliveryCharge->amount }}</td><td>{{ \Carbon\Carbon::parse($deliveryCharge->created_at)->format('d M, Y') }}</td><td><span class="store-settings-status {{ $deliveryCharge->status == $deliveryCharge::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $deliveryCharge->status == $deliveryCharge::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></td><td class="text-end"><button type="button" class="store-settings-action" onclick="editItem({{ $deliveryCharge->id }})" aria-label="Edit {{ $deliveryCharge->name }}"><i class="fa-regular fa-pen-to-square"></i></button> <button type="button" class="store-settings-action delete" onclick="deleteItem({{ $deliveryCharge->id }})" aria-label="Delete {{ $deliveryCharge->name }}"><i class="fa-regular fa-trash-can"></i></button></td></tr>
+@empty<tr><td colspan="6" class="store-settings-empty">No delivery charges found.</td></tr>@endforelse</tbody></table></div>
+<div class="store-settings-footer"><span>Showing {{ $delivery_charges->firstItem() ?? 0 }}–{{ $delivery_charges->lastItem() ?? 0 }} of {{ $delivery_charges->total() }} delivery charges</span><div class="store-settings-pages"><button type="button" aria-label="Previous page" data-href="{{ $delivery_charges->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $delivery_charges->onFirstPage() ? 'disabled' : '' }}>‹</button><span>{{ $delivery_charges->currentPage() }} / {{ $delivery_charges->lastPage() }}</span><button type="button" aria-label="Next page" data-href="{{ $delivery_charges->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $delivery_charges->hasMorePages() ? '' : 'disabled' }}>›</button></div></div>

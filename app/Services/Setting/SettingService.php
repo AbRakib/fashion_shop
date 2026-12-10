@@ -46,7 +46,7 @@ class SettingService {
         $setting->email = $request->email;
         $setting->address = $request->address;
         $setting->overview = $request->overview;
-        $imagePath = $setting->image;
+        $imagePath = $setting->logo;
         if ($request->hasFile('image') || $request->input('image')){
             $image = $request->input('image');
             $isBase64 = false;

@@ -6,7 +6,8 @@
             <div class="col-12">
                 <form class="mb-5" action="{{ route('backend.order.store') }}" method="post" @submit="checkValidation">
                     @csrf
-                    <div class="card">
+                    <div class="fashion-card order-details-card">
+                        <div class="order-section-heading"><div><h2>Order Details</h2><p>Choose a customer and enter the order information.</p></div></div>
                         <div class="card-body">
                             <div class="row g-3">
                                 <div class="col-12 col-md-6">
@@ -28,38 +29,33 @@
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <div class="mb-3 row justify-content-end align-items-center">
-                                        <label for="order_date" class="col-sm-5 col-form-label text-end mobile-text-start">Order Date</label>
-                                        <div class="col-sm-7">
-                                            <input type="date" id="order_date" class="form-control" name="order_date" value="{{ now()->format('Y-m-d') }}" required>
-                                        </div>
+                                    <div class="order-field">
+                                        <label for="order_date">Order Date</label>
+                                        <input type="date" id="order_date" class="form-control" name="order_date" value="{{ now()->format('Y-m-d') }}" required>
                                     </div>
-                                    <div class="mb-3 row justify-content-end align-items-center">
-                                        <label for="payment_method_id" class="col-sm-5 col-form-label text-end mobile-text-start">Payment Method</label>
-                                        <div class="col-sm-7">
-                                            <select id="payment_method_id" class="form-select" name="payment_method_id" required>
-                                                <option value="">Select method</option>
-                                                @foreach ($paymentMethods as $paymentMethod)
-                                                    <option value="{{ $paymentMethod->id }}">{{ $paymentMethod->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                    <div class="order-field">
+                                        <label for="payment_method_id">Payment Method</label>
+                                        <select id="payment_method_id" class="form-select" name="payment_method_id" required>
+                                            <option value="">Select method</option>
+                                            @foreach ($paymentMethods as $paymentMethod)
+                                                <option value="{{ $paymentMethod->id }}">{{ $paymentMethod->name }}</option>
+                                            @endforeach
+                                        </select>
                                     </div>
-                                    <div class="row justify-content-end align-items-center">
-                                        <label for="delivery_charge_id" class="col-sm-5 col-form-label text-end mobile-text-start">
-                                            Delivery Charge <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="col-sm-7">
-                                            <select id="delivery_charge_id" class="form-select" name="delivery_charge_id" v-model="delivery_charge_id" @change="syncDeliveryCharge" required>
-                                                <option value="">Select delivery charge</option>
-                                                @foreach ($deliveryCharges as $deliveryCharge)
-                                                    <option value="{{ $deliveryCharge->id }}" data-amount="{{ (float) $deliveryCharge->amount }}">
-                                                        {{ $deliveryCharge->name }} ({{ number_format((float) $deliveryCharge->amount, 2) }} TK)
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <input type="number" min="0" step="0.01" class="form-control mt-2" name="delivery_charge_amount" v-model.number="delivery_charge_amount" placeholder="Custom delivery amount">
-                                        </div>
+                                    <div class="order-field">
+                                        <label for="delivery_charge_id">Delivery Charge <span class="text-danger">*</span></label>
+                                        <select id="delivery_charge_id" class="form-select" name="delivery_charge_id" v-model="delivery_charge_id" @change="syncDeliveryCharge" required>
+                                            <option value="">Select delivery charge</option>
+                                            @foreach ($deliveryCharges as $deliveryCharge)
+                                                <option value="{{ $deliveryCharge->id }}" data-amount="{{ (float) $deliveryCharge->amount }}">
+                                                    {{ $deliveryCharge->name }} ({{ number_format((float) $deliveryCharge->amount, 2) }} TK)
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="order-field mb-0">
+                                        <label for="delivery_charge_amount">Custom Delivery Amount</label>
+                                        <input type="number" id="delivery_charge_amount" min="0" step="0.01" class="form-control" name="delivery_charge_amount" v-model.number="delivery_charge_amount" placeholder="Custom delivery amount">
                                     </div>
                                 </div>
                             </div>
@@ -68,7 +64,8 @@
 
                     <div class="row mb-4">
                         <div class="col-md-12">
-                            <div class="card inv-create-table-card">
+                            <div class="fashion-card inv-create-table-card">
+                                <div class="order-section-heading"><div><h2>Order Items</h2><p>Add products and review the order total.</p></div></div>
                                 <div>
                                     <div class="purchase-table-header order-create-table-header">
                                         <div class="purchase-header-cell">#</div>
@@ -167,7 +164,7 @@
                                 <hr class="mt-2">
                                 <div class="pl-4 pr-4">
                                     <div class="box pur_note_box">
-                                        <div class="form-group">
+                                        <div class="order-field">
                                             <label for="order_note">Notes / Terms</label>
                                             <textarea name="order_note" id="order_note" oninput="auto_grow(this)" class="form-control purchase_note_textarea" placeholder="Enter order notes"></textarea>
                                         </div>
@@ -177,24 +174,29 @@
                         </div>
                     </div>
 
-                    <div class="text-end mobile-text-center mb-5">
-                        <button type="submit" class="btn btn-primary">Create Order</button>
+                    <div class="order-submit text-end mobile-text-center mb-5">
+                        <a href="{{ route('backend.order.index') }}" class="order-cancel">Cancel</a>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Create Order</button>
                     </div>
                 </form>
             </div>
         </div>
 
-        <div class="modal fade" id="addCustomersModal">
+        <div class="modal fade customer-select-modal" id="addCustomersModal" tabindex="-1" aria-labelledby="customerModalTitle" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Select Customer</h5>
+                        <div>
+                            <h5 class="modal-title" id="customerModalTitle">Select Customer</h5>
+                            <p class="customer-modal-description">Search for a customer to add to this order.</p>
+                        </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="purchase-customer-search-wrapper">
                             <div class="supplier-search-input">
-                                <input type="text" name="search_customer" v-model="customer_search" v-on:input="getCustomers()" placeholder="Type a customer name or phone">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="text" name="search_customer" v-model="customer_search" v-on:input="getCustomers()" placeholder="Search by name or phone" aria-label="Search customers by name or phone">
                             </div>
                         </div>
                         <div class="purchase-select-customer-wrapper">
@@ -208,7 +210,11 @@
                                     <p class="s_text">@{{ customer.address }}</p>
                                 </div>
                             </div>
-                            <div class="text-center text-muted py-3" v-if="customers.length === 0">No customers found</div>
+                            <div class="customer-empty" v-if="customers.length === 0">
+                                <i class="fa-regular fa-user" aria-hidden="true"></i>
+                                <p>No customers found</p>
+                                <span>Try searching with a different name or phone number.</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -220,6 +226,67 @@
 @section('css')
     <style>
         [v-cloak] { display: none; }
+        .invoice-create-page-wrapper .fashion-card { padding: 0; margin-bottom: 24px; }
+        .order-section-heading { padding: 22px 26px 18px; }
+        .order-section-heading h2 { margin: 0 0 5px; color: #101016; font-size: 18px; font-weight: 700; letter-spacing: -.5px; }
+        .order-section-heading p { margin: 0; color: #747b88; font-size: 13px; }
+        .order-details-card .card-body { padding: 8px 26px 26px; }
+        .invoice-create-page-wrapper .user-info-add-btn { width: 100%; max-width: 300px; min-height: 145px; border: 1px dashed #d9c8f1; background: #faf8fd; }
+        .invoice-create-page-wrapper .user-info-add-btn:hover { background: #f4edff; }
+        .invoice-create-page-wrapper .choose-user-btn { color: #7440bd; font-size: 14px; font-weight: 600; }
+        .invoice-create-page-wrapper .choose-user-btn .fa-user-plus { color: #9250ef; font-size: 24px; }
+        .customer-info-show { max-width: 300px; padding: 18px; border: 1px solid #e8e5ef; border-radius: 10px; background: #faf9fc; }
+        .customer-info-show .bill-to { color: #747b88; font-size: 12px; }
+        .customer-info-show .customer-name { color: #263449; font-weight: 700; }
+        .customer-info-show .cis-btn { display: inline-block; margin-top: 10px; color: #7440bd; font-size: 13px; }
+        .invoice-create-page-wrapper .order-create-table-header { background: #f7f5fa; border-radius: 0; }
+        .invoice-create-page-wrapper .purchase-header-cell { color: #263449; font-size: 12px; letter-spacing: 0; }
+        .invoice-create-page-wrapper .purchase-item-index { background: #f0e9fa; color: #7440bd; justify-content: center; }
+        .invoice-create-page-wrapper .add-purchse-item-row .add-item-btn { padding: 16px 20px; }
+        .invoice-create-page-wrapper .add-pur-item-btn { color: #7440bd; font-size: 13px; font-weight: 600; }
+        .invoice-create-page-wrapper .add-pur-item-btn .fa-plus { border-color: #9250ef; color: #7440bd; width: 20px; height: 20px; line-height: 16px; text-align: center; }
+        .invoice-create-page-wrapper .purchase-create-footer { padding: 12px 6px; border-top: 1px solid #eeeef2; }
+        .invoice-create-page-wrapper .grand_total { margin-top: 8px; padding-top: 14px; border-top: 1px solid #eeeef2; }
+        .invoice-create-page-wrapper .grand_total p { font-weight: 700 !important; color: #263449 !important; }
+        .invoice-create-page-wrapper .pur_note_box { padding: 10px 26px 4px; }
+        .order-submit { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+        .order-submit .btn { padding: 11px 20px; border-radius: 8px; background: #8441df; border-color: #8441df; font-size: 13px; font-weight: 600; }
+        .order-submit .btn:hover { background: #7135c3; border-color: #7135c3; }
+        .order-submit .btn i { margin-right: 5px; }
+        .order-cancel { padding: 10px 16px; border: 1px solid #e5def1; border-radius: 8px; color: #544763; font-size: 13px; font-weight: 600; }
+        .order-cancel:hover { color: #7440bd; background: #f7f2ff; }
+        @media (max-width: 575.98px) { .order-section-heading { padding: 20px 20px 16px; } .order-details-card .card-body { padding: 8px 20px 20px; } .invoice-create-page-wrapper .pur_note_box { padding: 10px 20px 4px; } .order-submit { justify-content: center; } }
+        .order-field { position: relative; margin-bottom: 20px; }
+        .order-field label { position: absolute; z-index: 1; top: -8px; left: 12px; padding: 0 6px; margin: 0; background: #fff; color: #263449; font-size: 11px; line-height: 16px; }
+        .invoice-create-page-wrapper .form-control,
+        .invoice-create-page-wrapper .form-select,
+        .invoice-create-page-wrapper .supplier-search-input input {
+            min-height: 44px; padding: 10px 12px; border: 1px solid #c7d1dd; border-radius: 8px; background-color: #fff; color: #263449; box-shadow: none;
+        }
+        .invoice-create-page-wrapper .form-select { padding-right: 36px; }
+        .invoice-create-page-wrapper .form-control:focus,
+        .invoice-create-page-wrapper .form-select:focus,
+        .invoice-create-page-wrapper .supplier-search-input input:focus { border-color: #8441df; box-shadow: 0 0 0 3px rgba(132,65,223,.12); outline: none; }
+        .invoice-create-page-wrapper textarea.form-control { min-height: 88px; resize: vertical; }
+        .customer-select-modal .modal-content { border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(25, 20, 40, .18); }
+        .customer-select-modal .modal-header { padding: 24px 26px 18px; border-bottom: 0; align-items: flex-start; }
+        .customer-select-modal .modal-title { color: #101016; font-size: 18px; font-weight: 700; }
+        .customer-modal-description { margin: 5px 0 0; color: #747b88; font-size: 13px; }
+        .customer-select-modal .modal-body { padding: 0 26px 26px; }
+        .customer-select-modal .purchase-customer-search-wrapper { margin-bottom: 16px; }
+        .customer-select-modal .supplier-search-input { flex-basis: 100%; }
+        .customer-select-modal .supplier-search-input::before { content: none; }
+        .customer-select-modal .supplier-search-input i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #8998aa; pointer-events: none; }
+        .customer-select-modal .supplier-search-input input { width: 100%; padding-left: 42px; }
+        .customer-select-modal .purchase-select-customer-wrapper { overflow-y: auto; padding-right: 2px; }
+        .customer-select-modal .purchase-select-customer { padding: 10px 12px; border-color: #e8e5ef; background: #fff; }
+        .customer-select-modal .purchase-select-customer:hover, .customer-select-modal .purchase-select-customer.active { border-color: #d9c8f1; background: #f7f2ff; }
+        .customer-select-modal .supplier-img { margin-right: 12px; }
+        .customer-select-modal .supplier-info .name { color: #263449; font-weight: 600; }
+        .customer-empty { padding: 26px 12px; border: 1px dashed #e1dce8; border-radius: 10px; background: #faf9fc; text-align: center; color: #747b88; }
+        .customer-empty i { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-bottom: 10px; border-radius: 50%; background: #f0e9fa; color: #8441df; }
+        .customer-empty p { margin: 0 0 4px; color: #263449; font-size: 14px; font-weight: 600; }
+        .customer-empty span { font-size: 12px; }
         .searchable-input-wrapper {
             top: 0;
             background: #fff !important;

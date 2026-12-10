@@ -28,22 +28,14 @@
 .variation-action { width:32px; height:32px; border:1px solid #e6def2; border-radius:7px; background:#fff; color:#38265f; margin-right:4px; }.variation-action.delete { border-color:#fde4e8; background:#fde9ed; color:#ec3151; }
 .variation-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; padding-top:16px; color:#564a70; }.variation-footer strong { color:#8739e8; }.variation-pages { display:flex; gap:6px; align-items:center; }.variation-pages button,.variation-pages select { min-width:32px; height:32px; border:1px solid #e5def1; background:#fff; border-radius:7px; color:#302052; }.variation-pages button.active { background:#8739e8; border-color:#8739e8; color:#fff; }.variation-pages button:disabled { opacity:.45; }.variation-pages select { padding:0 8px; margin-right:8px; }
 @media(max-width:767px) { .variation-toolbar { flex-wrap:wrap; }.variation-search { width:100%; }.variation-panel { padding:15px; }.variation-footer { flex-wrap:wrap; } }
-.unit-modal .modal-dialog { max-width:560px; }
-.unit-modal .modal-content { border:0; border-radius:16px; overflow:hidden; box-shadow:0 20px 55px rgba(33,19,77,.2); color:#21134d; }
-.unit-modal .modal-header { padding:22px 26px; border-bottom:1px solid #eee8f6; background:#faf7fe; }
-.unit-modal .modal-title { color:#21134d; font-size:19px!important; font-weight:700; }
-.unit-modal .modal-body { padding:24px 26px 26px; }
-.unit-modal form { padding:0!important; }
-.unit-modal label { display:block; margin-bottom:7px; color:#34245d; font-size:13px; font-weight:600; }
-.unit-modal .form-control { min-height:44px; border:1px solid #e5def1; border-radius:9px; color:#34245d; font-size:14px; box-shadow:none; }
-.unit-modal .form-control:focus { border-color:#a86ced; box-shadow:0 0 0 3px rgba(135,57,232,.12); }
-.unit-modal .unit-modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; padding-top:18px; border-top:1px solid #eee8f6; }
-.unit-modal .unit-modal-actions .btn { min-height:42px; padding:0 20px; border-radius:9px; font-weight:600; }
-.unit-modal .btn-secondary { background:#fff; color:#564a70; border:1px solid #e5def1; }
-.unit-modal .btn-secondary:hover { background:#f5effc; color:#34245d; }
-.unit-modal .btn-primary { background:#8739e8; border-color:#8739e8; }
-.unit-modal .btn-primary:hover { background:#752acb; border-color:#752acb; }
-@media(max-width:767px) { .unit-modal .modal-header { padding:18px 20px; }.unit-modal .modal-body { padding:20px; } }
+.unit-modal .modal-footer .btn-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:43px; padding:12px 18px; border:1px solid #dfd0f7; border-radius:10px; background:#fff; color:#8441df; font-size:13px; font-weight:600; }
+.unit-modal .modal-footer .btn-secondary:hover, .unit-modal .modal-footer .btn-secondary:focus { background:#f1e7ff; border-color:#cbb0f1; color:#7d3cdc; }
+.unit-modal .unit-field { position:relative; margin-bottom:20px; }
+.unit-modal .unit-field label { position:absolute; z-index:1; top:-8px; left:12px; padding:0 6px; background:#fff; color:#263449; font-size:11px; line-height:16px; }
+.unit-modal .unit-field label i { margin-right:5px; color:#8998aa; }
+.unit-modal .unit-field .form-control { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; color:#263449; box-shadow:none; }
+.unit-modal .unit-field .form-control::placeholder { color:#8998aa; opacity:1; }
+.unit-modal .unit-field .form-control:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
 </style>
 @endsection
 

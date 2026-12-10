@@ -1,23 +1,17 @@
-<!-- _edit.blade.php -->
-<form class="px-2" id="taxUpdateForm" action="{{ route('backend.tax.update', $item->id) }}" method="POST" enctype="multipart/form-data">
+<form id="taxUpdateForm" action="{{ route('backend.tax.update', $item->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
-    <div class="row mb-3">
-        <div class="col-12">
-            <label for="name" class="form-label">
-                Name <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="name" class="form-control" name="name" value="{{ $item->name }}" required>
+    <div class="modal-body">
+        <div class="tax-form-field">
+            <label for="editTaxName"><i class="fa fa-tag" aria-hidden="true"></i>Tax Name <span class="text-danger">*</span></label>
+            <input type="text" id="editTaxName" class="form-control" name="name" value="{{ $item->name }}" required>
         </div>
-        <div class="col-12">
-            <label for="value" class="form-label">
-                Value (%) <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="value" class="form-control" name="value" value="{{ $item->value }}" required>
+        <div class="tax-form-field">
+            <label for="editTaxValue"><i class="fa fa-percent" aria-hidden="true"></i>Tax Value <span class="text-danger">*</span></label>
+            <input type="text" id="editTaxValue" class="form-control" name="value" value="{{ $item->value }}" required>
         </div>
     </div>
-    <div class="row">
-        <div class="col-12 text-end">
-            <button type="submit" id="addSubmit" class="btn btn-primary">Update</button>
-        </div>
+    <div class="modal-footer">
+        <button type="button" class="tax-modal-close" data-bs-dismiss="modal">Close</button>
+        <button type="submit" id="addSubmit" class="cash-in-primary">Save Changes</button>
     </div>
 </form>

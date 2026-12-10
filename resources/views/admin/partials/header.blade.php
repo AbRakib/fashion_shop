@@ -1,6 +1,6 @@
 <header id="page-topbar">
     <div class="navbar-header">
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center admin-header-main">
             <div class="navbar-brand-box">
                 <a href="{{ route('backend.dashboard') }}" class="logo logo-dark">
                     <span class="logo-sm">
@@ -21,7 +21,7 @@
                 </a>
             </div>
 
-            <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect vertical-menu-btn">
+            <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect vertical-menu-btn" aria-label="Toggle navigation">
                 <i class="fa fa-fw fa-bars"></i>
             </button>
             <div class="admin-header-heading">
@@ -41,7 +41,7 @@
             </div>
         </div>
 
-        <div class="d-flex">
+        <div class="d-flex align-items-center admin-header-actions">
 
             <div class="d-flex align-items-center justify-content-center visit-site">
                 <a href="{{ route('frontend.home') }}" target="_blank" class="btn btn-sm btn-primary rounded-pill">
@@ -50,8 +50,8 @@
                 </a>
             </div>
             <div class="dropdown d-inline-block">
-                <button type="button" class="btn header-item noti-icon waves-effect" id="page-header-notifications-dropdown"
-                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <button type="button" class="btn header-item noti-icon" id="page-header-notifications-dropdown"
+                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
                     <i class="fa-regular fa-bell"></i>
                     <span class="badge bg-danger rounded-pill">3</span>
                 </button>
@@ -149,30 +149,29 @@
                     $adminUser = Auth::user();
                 @endphp
                 <button type="button" 
-                    class="btn header-item waves-effect" 
+                    class="btn header-item admin-header-profile" 
                     id="page-header-user-dropdown"
                     data-bs-toggle="dropdown" 
                     aria-haspopup="true" 
                     aria-expanded="false">
                         <img class="rounded-circle header-profile-user" src="{{ $adminUser?->show_image }}"
                         alt="Header Avatar">
-                    <span class="d-none d-xl-inline-block ms-1 fw-medium font-size-15">
-                        {{ $adminUser?->name ?? 'Admin' }}
+                    <span class="d-none d-md-flex admin-header-profile-copy">
+                        <span>{{ $adminUser?->name ?? 'Admin' }}</span>
+                        <small>{{ \App\Models\User::USER_TYPES[$adminUser?->type ?? \App\Models\User::USER_TYPE_ADMIN] ?? 'Admin' }}</small>
                     </span>
-                    <i class="uil-angle-down d-none d-xl-inline-block font-size-15"></i>
+                    <i class="fa-solid fa-chevron-down d-none d-md-inline-block" aria-hidden="true"></i>
                 </button>
-                <div class="dropdown-menu dropdown-menu-end">
-                    <!-- item-->
+                <div class="dropdown-menu dropdown-menu-end admin-profile-menu">
                     <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#adminProfileModal">
-                        <i class="uil uil-user-circle font-size-18 align-middle text-muted me-1"></i> 
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
                         <span class="align-middle">View Profile</span>
                     </button>
-                    <a class="dropdown-item d-block" href="{{ route('backend.setting.index') }}">
-                        <i class="uil uil-cog font-size-18 align-middle me-1 text-muted"></i> <span class="align-middle">Settings</span> 
-                        <span class="badge bg-success-subtle text-success rounded-pill mt-1 ms-2">03</span>
+                    <a class="dropdown-item" href="{{ route('backend.setting.index') }}">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i> <span class="align-middle">Settings</span>
                     </a>
                     <a class="dropdown-item" href="{{ route('auth.logout') }}">
-                        <i class="uil uil-sign-out-alt font-size-18 align-middle me-1 text-muted"></i> 
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
                         <span class="align-middle">Sign out</span>
                     </a>
                 </div>

@@ -151,7 +151,18 @@ class SupplierService {
             $imagePath = $result['path'];
         }
 
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:255',
+        ]);
+
         $supplier->name       = $request->name;
+        $supplier->phone = $request->phone;
+        $supplier->company_name = $request->company_name;
+        $supplier->email = $request->email;
+        $supplier->address = $request->address;
+        $supplier->notes = $request->notes;
+        $supplier->image = $imagePath;
         $supplier->slug       = Str::slug($request->name);
         $supplier->updated_by = Auth::user()->id;
         $supplier->updated_at = now();

@@ -11,9 +11,9 @@ class TaxController extends BaseController {
     public $service;
     public function __construct() {
         $this->addBreadcrumbs('Dashboard', route('backend.dashboard'), 'fa fa-home');
-        $this->addBreadcrumbs('Tax');
-        $this->setPageTitle('Tax');
-        $this->setPageHeaderTitle('Taxes');
+        $this->addBreadcrumbs('Tax & Legal');
+        $this->setPageTitle('Tax & Legal');
+        $this->setPageHeaderTitle('Tax & Legal');
         $this->service = new TaxService();
     }
 

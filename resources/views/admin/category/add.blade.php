@@ -1,43 +1,14 @@
-<!-- Create Category Modal -->
-<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addCategoryModalLabel">Add Category</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      
-      <div class="modal-body">
-        <form id="categoryStoreForm" method="POST" action="{{ route('backend.category.store') }}" enctype="multipart/form-data">
-          @csrf
-          <div class="row mb-3">
-            <div class="col-12">
-              <label for="categoryName" class="form-label">Category Name</label>
-              <input type="text" id="categoryName" class="form-control" name="name" required>
-            </div>
-          </div>
-
-          <div class="row mb-3">
-            <div class="col-12">
-              <label for="categoryImage" class="form-label">Category Image</label>
-              <input type="file" id="categoryImage" class="form-control cropper-input"
-                data-preview="#categoryPreview"
-                data-hidden="#categoryCropped"
-                accept="image/*">
-                     
-              <img id="categoryPreview" class="image-upload-preview mt-2" style="display:none" alt="Preview"/>
-              <input type="hidden" name="image" id="categoryCropped">
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-12 text-end">
-              <button type="submit" class="btn btn-primary">Submit</button>
-            </div>
-          </div>
-          
-        </form>
-      </div>
+<div class="modal fade category-modal" id="createModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true"><div class="modal-dialog"><div class="modal-content cash-in-modal">
+<form id="categoryStoreForm" action="{{ route('backend.category.store') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    <div class="modal-header"><h5 class="modal-title" id="categoryModalLabel">Add Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+        <div class="category-field"><label for="categoryName"><i class="fa fa-tag" aria-hidden="true"></i>Category Name <span class="text-danger">*</span></label><input id="categoryName" class="form-control" name="name" type="text" placeholder="Enter category name" required></div>
+        <div class="category-image-picker"><span class="category-image-label">Category image</span>
+            <label class="category-image-circle" for="categoryImage"><img id="categoryPreview" class="category-image-preview" alt="Category image" hidden><span class="category-image-placeholder" ><i class="fa-solid fa-camera"></i><small>Add photo</small></span></label>
+            <input type="file" id="categoryImage" class="category-image-input cropper-input" data-preview="#categoryPreview" data-hidden="#categoryCropped" accept="image/*" aria-label="Choose category image"><input type="hidden" name="image" id="categoryCropped"><small class="category-image-help">Choose an image to crop</small>
+        </div>
     </div>
-  </div>
-</div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Category</button></div>
+</form>
+</div></div></div>

@@ -83,7 +83,7 @@
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="productUnit" class="form-label required-label">Product Unit</label>
-                                    <select class="form-select" name="unit_id" id="productUnit" required>
+                                    <select class="form-select product-search-select" name="unit_id" id="productUnit" required>
                                         <option value="">Select Unit</option>
                                         @foreach ($units as $unit)
                                             <option value="{{ $unit->id }}" @selected($unit->id == $product->unit_id)>
@@ -94,7 +94,7 @@
                                 </div>
                                 <div class="col-md-4 mb-3 d-none">
                                     <label for="productType" class="form-label required-label">Product Type</label>
-                                    <select class="form-select" name="type" id="productType"
+                                    <select class="form-select product-search-select" name="type" id="productType"
                                         onchange="toggleVariationSection()">
                                         <option value="single" @selected(($product->type ?? null) == $product::VARIATION_TYPE_SINGLE)>Single</option>
                                         <option value="variable" @selected(($product->type ?? null) == $product::VARIATION_TYPE_VARIANT)>Variable</option>
@@ -213,7 +213,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="productCategory" class="form-label required-label">Category</label>
-                                    <select class="form-select" name="category_id" v-model="categoryId"
+                                    <select class="form-select product-search-select" name="category_id" v-model="categoryId"
                                         @change="fetchSubCategories" required>
                                         <option value="">Select Category</option>
                                         @foreach ($categories as $category)
@@ -225,7 +225,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label for="productSubCategory" class="form-label required-label">Sub Category</label>
-                                    <select class="form-select" name="sub_category_id" v-model="subCategoryId" required>
+                                    <select class="form-select product-search-select" name="sub_category_id" v-model="subCategoryId" required>
                                         <option value="">Select Sub Category</option>
                                         <option v-for="sub in subCategories" :key="sub.id" :value="sub.id">
                                             @{{ sub.name }}
@@ -242,7 +242,7 @@
                             <div class="mb-3">
                                 <div class="row mb-3 d-flex align-items-center">
                                     <div class="col-md-5">
-                                        <select class="form-select" id="attributeSelect">
+                                        <select class="form-select product-search-select" id="attributeSelect">
                                             <option value="">Select Attribute</option>
                                             @foreach ($variationTemplates as $template)
                                                 <option value="{{ $template->id }}" data-name="{{ $template->name }}">
@@ -450,15 +450,33 @@
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-en-US.min.js"></script>
 @endsection
 
+@include('admin.product.partials.dropdowns')
+
 @section('js')
     <script>
+
+        function initProductDropdowns() {
+            $('.product-search-select, .variation-template-value').parent().addClass('product-dropdown');
+            $('.product-search-select').each(function() {
+                const select = $(this);
+                if (this.required) { select.data('product-required', true); this.required = false; }
+                select.select2({ width: '100%', minimumResultsForSearch: 0, dropdownCssClass: 'product-select-dropdown' });
+                select.on('select2:select', function() { this.dispatchEvent(new Event('change', { bubbles: true })); });
+            });
+        }
+        function validateProductDropdowns(form) {
+            const missing = $(form).find('.product-search-select').filter(function() { return $(this).data('product-required') && !$(this).val(); }).first();
+            if (missing.length) { missing.select2('open'); return false; }
+            return true;
+        }
         const existingVariationAttributes = @json(array_values($selectedAttributes));
         const existingVariationRows = @json($existingVariationRows);
 
         function initVariationValueSelect() {
             $('.variation-template-value').select2({
                 placeholder: "Select values",
-                allowClear: true
+                allowClear: true,
+                dropdownCssClass: "product-select-dropdown"
             });
         }
 
@@ -916,7 +934,7 @@
                 // --- Form Submission & Category Logic ---
 
                 submitForm() {
-                    if (this.isSubmitting) return;
+                    if (this.isSubmitting || !validateProductDropdowns(document.getElementById("editProductForm"))) return;
 
                     this.isSubmitting = true;
 
@@ -976,5 +994,8 @@
             }
         });
         app.mount('#app');
+        $(initProductDropdowns);
+        const productSubcategory = document.querySelector('select[name="sub_category_id"]');
+        if (productSubcategory) new MutationObserver(() => $(productSubcategory).trigger('change.select2')).observe(productSubcategory, { childList: true, subtree: true });
     </script>
 @endsection

@@ -1,42 +1,12 @@
-<!-- _edit.blade.php -->
-<form class="px-2" id="categoryUpdateForm" action="{{ route('backend.category.update', $item->id) }}" method="POST" enctype="multipart/form-data">
+<form id="categoryUpdateForm" action="{{ route('backend.category.update', $item->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
-
-    <div class="row mb-3">
-        <div class="col-12">
-            <label for="name" class="form-label">
-                Name <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="name" class="form-control" name="name" value="{{ $item->name }}" required>
+    <div class="modal-header"><h5 class="modal-title" id="editCategoryModalLabel">Edit Category</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+        <div class="category-field"><label for="editCategoryName"><i class="fa fa-tag" aria-hidden="true"></i>Category Name <span class="text-danger">*</span></label><input id="editCategoryName" class="form-control" name="name" type="text" placeholder="Enter category name" value="{{ $item->name }}" required></div>
+        <div class="category-image-picker"><span class="category-image-label">Category image</span>
+            <label class="category-image-circle" for="editCategoryImage"><img id="editCategoryPreview" class="category-image-preview" alt="Category image" @if ($item->image) src="{{ $item->show_image }}" @else hidden @endif><span class="category-image-placeholder" @if ($item->image) hidden @endif><i class="fa-solid fa-camera"></i><small>Add photo</small></span></label>
+            <input type="file" id="editCategoryImage" class="category-image-input cropper-input" data-preview="#editCategoryPreview" data-hidden="#editCategoryCropped" accept="image/*" aria-label="Choose category image"><input type="hidden" name="image" id="editCategoryCropped"><small class="category-image-help">Choose an image to crop</small>
         </div>
     </div>
-
-    @if($item->image)
-    <div class="row mb-3">
-        <div class="col-12">
-            <label class="form-label">Current Image</label>
-            <div class="mb-2">
-                <img src="{{ $item->show_image }}" alt="Current image" style="max-width: 200px;">
-            </div>
-        </div>
-    </div>
-    @endif
-
-    <div class="row mb-3">
-        <div class="col-12">
-            <label class="form-label">New Image (Optional)</label>
-            <input type="file" class="form-control cropper-input"
-                   data-preview="#editCategoryPreview"
-                   data-hidden="#editCategoryCropped"
-                   accept="image/*">
-            <img id="editCategoryPreview" class="image-upload-preview mt-2" style="display:none" alt="Preview"/>
-            <input type="hidden" name="image" id="editCategoryCropped">
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-12 text-end">
-            <button type="submit" id="addSubmit" class="btn btn-primary">Update</button>
-        </div>
-    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Changes</button></div>
 </form>

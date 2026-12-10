@@ -1,29 +1,11 @@
-<!-- _edit.blade.php -->
-<form class="px-2" id="categoryUpdateForm" action="{{ route('backend.category.update', $item->id) }}" method="POST" enctype="multipart/form-data">
-    @csrf    
-    <label for="name">
-        Name
-        <span class="text-danger">*</span>
-    </label>
-    <input type="text" id="name" class="form-control" name="name" value="{{ $item->name }}" required>
-
-    <label class="mt-3">Current Image</label>
-    @if($item->image)
-    <div class="mb-2">
-        <img src="{{ $item->show_image }}" alt="Current image" style="max-width: 200px;">
-    </div>
-    @endif
-    
-    <label class="mt-3">New Image (Optional)</label>
-    <input type="file" class="form-control cropper-input"
-            data-preview="#editCategoryPreview"
-            data-hidden="#editCategoryCropped"
-            accept="image/*">
-    <img id="editCategoryPreview" class="image-upload-preview mt-3"/>
-    <input type="hidden" name="image" id="editCategoryCropped">
-
-    <div class="mt-3 text-end">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" id="addSubmit" class="btn btn-primary">Update</button>
-    </div>
-</form>
+<form id="supplierUpdateForm" action="{{ route('backend.purchase.supplier.update', $item->id) }}" method="POST" enctype="multipart/form-data">@csrf
+<div class="modal-header"><h5 class="modal-title" id="editSupplierModalLabel">Edit Supplier</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+<div class="modal-body"><div class="cash-in-field"><label for="supplierEdit_name"><i class="fa fa-user" aria-hidden="true"></i>Name <span class="text-danger">*</span></label><input id="supplierEdit_name" type="text" class="form-control" name="name" placeholder="Enter name" value="{{ $item->name }}" required></div>
+<div class="cash-in-field"><label for="supplierEdit_company_name"><i class="fa fa-building" aria-hidden="true"></i>Company Name</label><input id="supplierEdit_company_name" type="text" class="form-control" name="company_name" placeholder="Enter company name" value="{{ $item->company_name }}"></div>
+<div class="cash-in-field"><label for="supplierEdit_phone"><i class="fa fa-phone" aria-hidden="true"></i>Phone <span class="text-danger">*</span></label><input id="supplierEdit_phone" type="text" class="form-control" name="phone" placeholder="Enter phone" value="{{ $item->phone }}" required></div>
+<div class="cash-in-field"><label for="supplierEdit_email"><i class="fa fa-envelope" aria-hidden="true"></i>Email</label><input id="supplierEdit_email" type="email" class="form-control" name="email" placeholder="Enter email" value="{{ $item->email }}"></div>
+<div class="cash-in-field"><label for="supplierEdit_address"><i class="fa fa-map-marker" aria-hidden="true"></i>Address</label><textarea id="supplierEdit_address" class="form-control" name="address" rows="2" placeholder="Enter address">{{ $item->address }}</textarea></div>
+<div class="cash-in-field"><label for="supplierEdit_notes"><i class="fa fa-file-text-o" aria-hidden="true"></i>Notes</label><textarea id="supplierEdit_notes" class="form-control" name="notes" rows="2" placeholder="Enter notes">{{ $item->notes }}</textarea></div>
+<div class="supplier-image-picker"><span class="supplier-image-label">Supplier image</span>
+<label class="supplier-image-circle" for="supplierEdit_image"><img id="supplierEdit_preview" class="supplier-image-preview" alt="Supplier image" @if ($item->image) src="{{ $item->show_image }}" @else hidden @endif><span class="supplier-image-placeholder" @if ($item->image) hidden @endif><i class="fa-solid fa-camera"></i><small>Add photo</small></span></label>
+<input type="file" id="supplierEdit_image" class="supplier-image-input cropper-input" data-preview="#supplierEdit_preview" data-hidden="#supplierEdit_cropped" accept="image/*" aria-label="Choose supplier image"><input type="hidden" name="image" id="supplierEdit_cropped"><small class="supplier-image-help">Choose an image to crop</small></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Changes</button></div></form>

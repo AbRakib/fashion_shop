@@ -22,7 +22,7 @@
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="productUnit" class="form-label required-label">Product Unit</label>
-                                    <select class="form-select" name="unit_id" id="productUnit" required>
+                                    <select class="form-select product-search-select" name="unit_id" id="productUnit" required>
                                         <option value="">Select Unit</option>
                                         @foreach ($units as $unit)
                                             <option value="{{ $unit->id }}" @selected($unit->id == 13)>
@@ -32,7 +32,7 @@
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="productType" class="form-label required-label">Product Type</label>
-                                    <select class="form-select" name="type" id="productType"
+                                    <select class="form-select product-search-select" name="type" id="productType"
                                         onchange="toggleVariationSection()">
                                         <option value="single">Single</option>
                                         <option value="variable">Variable</option>
@@ -76,7 +76,6 @@
                                         Cost Price (৳)
                                     </label>
                                     <div class="input-group">
-                                        <span class="input-group-text">৳</span>
                                         <input type="number" 
                                             name="cost_price" 
                                             value="0" 
@@ -90,7 +89,6 @@
                                 <div class="col-md-4 mb-3">
                                     <label for="sellPrice" class="form-label required-label">Sell Price (৳)</label>
                                     <div class="input-group">
-                                        <span class="input-group-text">৳</span>
                                         <input type="number" 
                                             value="0" 
                                             name="sell_price" 
@@ -105,7 +103,6 @@
                                     <label for="productDiscount" class="form-label required-label">Product Discount
                                         (%)</label>
                                     <div class="input-group">
-                                        <span class="input-group-text">%</span>
                                         <input type="number" name="discount" value="0" class="form-control"
                                             id="productDiscount" placeholder="0.00" step="0.01">
                                     </div>
@@ -117,7 +114,7 @@
                             <div class="mb-3">
                                 <div class="row mb-3 d-flex align-items-center">
                                     <div class="col-md-5">
-                                        <select class="form-select" id="attributeSelect">
+                                        <select class="form-select product-search-select" id="attributeSelect">
                                             <option value="">Select Attribute</option>
                                             @foreach ($variationTemplates as $template)
                                                 <option value="{{ $template->id }}" data-name="{{ $template->name }}">
@@ -188,7 +185,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="productCategory" class="form-label required-label">Category</label>
-                                    <select class="form-select" name="category_id" id="productCategory" required>
+                                    <select class="form-select product-search-select" name="category_id" id="productCategory" required>
                                         <option value="" selected disabled>Select a category</option>
                                         @foreach ($categories as $category)
                                             <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -197,7 +194,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label for="productSubCategory" class="form-label required-label">Sub Category</label>
-                                    <select class="form-select" name="sub_category_id" id="productSubCategory" required>
+                                    <select class="form-select product-search-select" name="sub_category_id" id="productSubCategory" required>
                                         <option value="">Select sub category</option>
                                     </select>
                                 </div>
@@ -302,7 +299,7 @@
         .heading-pricing { background:#fbedf4; }.heading-pricing .section-icon { color:#d42b8b; background:#f9dded; }
         .heading-variations { background:#edf3fd; }.heading-variations .section-icon { background:#e0eafd; }
         .product-create-page .form-label { color:#242135; margin-bottom:5px; }
-        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { min-height:38px; border-color:#dedee9; color:#302d46; border-radius:6px; }
+        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { min-height:44px; border-color:#dedee9; color:#302d46; border-radius:6px; }
         .product-create-page .form-control::placeholder { color:#a0a2b4; }
         .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#a26be9; box-shadow:0 0 0 3px rgba(130,65,220,.12); }
         .product-create-page .input-group-text { background:#f5f4f8; color:#74748a; }
@@ -317,7 +314,7 @@
         .action-copy strong { color:#28243b; }.action-copy span { color:#9698aa; }
         .attribute-pill { color:#6330ac; background:#f0e6fd; font-size:12px; padding:5px 10px; margin:3px; }.attribute-pill i { color:#7834d4; }
         .product-create-page .note-editor.note-frame { border-color:#dedee9; }.product-create-page .note-toolbar { background:#f7f7fa; border-color:#e7e5ef; }
-        .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:38px; }
+        .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:44px; }
         .variation-table { font-size:12px; }.variation-table th { background:#f5f4f8; }.variation-table td, .variation-table th { vertical-align:middle; border-color:#e9e7ef; }.variation-table .form-control { min-height:32px; }
         .tips-heading { display:flex; align-items:center; gap:14px; background:#fcf1f1; border-radius:9px; padding:8px 10px; }.tips-heading span { display:grid; place-items:center; width:42px; height:42px; border-radius:10px; background:#ffeadb; color:#e78628; font-size:20px; }.tips-heading h4 { font-size:16px; font-weight:700; margin:0; color:#211b2e; }
         .product-tips ul { list-style:none; padding:4px 4px 0; margin:0; }.product-tips li { position:relative; padding:9px 0 3px 34px; color:#45405b; font-size:12px; }.product-tips li:before { content:'✓'; position:absolute; left:0; top:6px; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:#eee2ff; color:#803ddb; font-weight:bold; }
@@ -332,8 +329,24 @@
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/lang/summernote-en-US.min.js"></script>
 @endsection
 
+@include('admin.product.partials.dropdowns')
+
 @section('js')
     <script>
+
+        function initProductDropdowns() {
+            $('.product-search-select, .variation-template-value').parent().addClass('product-dropdown');
+            $('.product-search-select').each(function() {
+                const select = $(this);
+                if (this.required) { select.data('product-required', true); this.required = false; }
+                select.select2({ width: '100%', minimumResultsForSearch: 0, dropdownCssClass: 'product-select-dropdown' });
+            });
+        }
+        function validateProductDropdowns(form) {
+            const missing = $(form).find('.product-search-select').filter(function() { return $(this).data('product-required') && !$(this).val(); }).first();
+            if (missing.length) { missing.select2('open'); return false; }
+            return true;
+        }
         $(document).ready(function() {
             // Initialize Summernote editor
             $('#productDescription').summernote({
@@ -357,9 +370,11 @@
                 fontSizes: ['8', '10', '12', '14', '16', '18', '20', '24', '28', '32']
             });
 
+            initProductDropdowns();
             $('.variation-template-value').select2({
                 placeholder: "Select values",
-                allowClear: true
+                allowClear: true,
+                dropdownCssClass: "product-select-dropdown"
             });
         });
 
@@ -389,7 +404,7 @@
                 dataType: "json",
                 success: function(response) {
                     $('#attributeValue').html(response.view);
-                    $('.variation-template-value').select2();
+                    $('.variation-template-value').trigger('change');
                 },
                 error: function(xhr, status, error) {
                     console.log(error);
@@ -782,6 +797,7 @@
             $(document).on("submit", "#productForm", function(e) {
                 e.preventDefault();
 
+                if (!validateProductDropdowns(this)) return;
                 var formData = new FormData($(this)[0]);
                 var url = $(this).attr('action');
 

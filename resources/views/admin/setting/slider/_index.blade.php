@@ -1,73 +1,20 @@
-<div class="">
-    <table class="table table-centered table-hover dt-responsive nowrap table-card-list">
-        <thead>
-            <tr>
-                <th>Sl</th>
-                <th>Title</th>
-                <th>SubTitle</th>
-                <th>Button Text</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody class="mb-4">
-            @foreach ($sliders as $key=>$slider)
-                <tr>                                                
-                    <td>{{ $key+1 }}</td>
-                    <td>
-                        <img src="{{ $slider->show_image }}" alt="" class="avatar-xs rounded-circle me-2 border border-1 border-secondary">
-                        <span>{{ $slider->title }}</span>
-                    </td>
-                    <td>
-                        <span>{{ $slider->subtitle }}</span>
-                    </td>
-                    <td>
-                        <span>{{ $slider->button_text }}</span>
-                    </td>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="form-check form-switch mb-0">
-                                <input class="form-check-input"
-                                    type="checkbox"
-                                    role="switch"
-                                    id="sliderStatus{{ $slider->id }}"
-                                    onchange="toggleStatus({{ $slider->id }}, this)"
-                                    @checked($slider->status == $slider::STATUS_ACTIVE)>
-                            </div>
-                            @if ($slider->status == $slider::STATUS_ACTIVE)
-                                <div class="badge bg-success-subtle text-success font-size-12">Active</div>
-                            @else
-                                <div class="badge bg-warning-subtle text-warning font-size-12">Inactive</div>
-                            @endif
-                        </div>
-                    </td>
-                    <td class="text-end">
-                        <div class="dropdown">
-                            <button class="dropdown-toggle bg-white border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu p-0">
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-primary dropdown-item"
-                                        onclick="editItem({{ $slider->id }})">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" 
-                                        class="text-danger dropdown-item"
-                                        onclick="deleteItem({{ $slider->id }})">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
+<div class="table-responsive">
+    <table class="slider-table">
+        <thead><tr><th>Image</th><th>Title</th><th>Subtitle</th><th>Button text</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+            @forelse ($sliders as $slider)
+                <tr>
+                    <td><img src="{{ $slider->show_image }}" alt="" class="slider-thumb"></td>
+                    <td><span class="slider-name">{{ $slider->title ?: 'Untitled slider' }}</span></td>
+                    <td class="slider-muted">{{ $slider->subtitle ?: '—' }}</td>
+                    <td>{{ $slider->button_text ?: '—' }}</td>
+                    <td><div class="d-flex align-items-center gap-2"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="sliderStatus{{ $slider->id }}" aria-label="Toggle status for {{ $slider->title ?: 'slider' }}" onchange="toggleStatus({{ $slider->id }}, this)" @checked($slider->status == $slider::STATUS_ACTIVE)></div><span class="slider-status {{ $slider->status == $slider::STATUS_ACTIVE ? '' : 'inactive' }}">{{ $slider->status == $slider::STATUS_ACTIVE ? 'Active' : 'Inactive' }}</span></div></td>
+                    <td class="text-end"><button type="button" class="slider-action" onclick="editItem({{ $slider->id }})" aria-label="Edit {{ $slider->title ?: 'slider' }}"><i class="fa-regular fa-pen-to-square"></i></button> <button type="button" class="slider-action delete" onclick="deleteItem({{ $slider->id }})" aria-label="Delete {{ $slider->title ?: 'slider' }}"><i class="fa-regular fa-trash-can"></i></button></td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="6" class="slider-empty"><i class="fa-regular fa-image"></i>No sliders found. Add a slider or try another search.</td></tr>
+            @endforelse
         </tbody>
     </table>
-</div>   
+</div>
+<div class="slider-footer"><span>Showing {{ $sliders->firstItem() ?? 0 }}–{{ $sliders->lastItem() ?? 0 }} of {{ $sliders->total() }} sliders</span><div class="slider-pages"><button type="button" aria-label="Previous page" data-href="{{ $sliders->previousPageUrl() }}" onclick="getPaginatedData(this)" {{ $sliders->onFirstPage() ? 'disabled' : '' }}>‹</button><span class="align-self-center px-2">{{ $sliders->currentPage() }} / {{ $sliders->lastPage() }}</span><button type="button" aria-label="Next page" data-href="{{ $sliders->nextPageUrl() }}" onclick="getPaginatedData(this)" {{ $sliders->hasMorePages() ? '' : 'disabled' }}>›</button></div></div>

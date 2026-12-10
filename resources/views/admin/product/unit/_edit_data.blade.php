@@ -1,18 +1,6 @@
-<!-- _edit.blade.php -->
-<form  id="unitUpdateForm" action="{{ route('backend.unit.update', $item->id) }}" method="POST" enctype="multipart/form-data">
+<form id="unitUpdateForm" action="{{ route('backend.unit.update', $item->id) }}" method="POST">
     @csrf
-    <div class="row mb-3">
-        <div class="col-12">
-            <label for="name" class="form-label">
-                Unit Name <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="name" class="form-control" name="name" value="{{ $item->name }}" required>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-12 unit-modal-actions">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" id="addSubmit" class="btn btn-primary">Update</button>
-        </div>
-    </div>
+    <div class="modal-header"><h5 class="modal-title" id="editUnitModalLabel">Edit Unit</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="unit-field"><label for="editUnitName"><i class="fa fa-tag" aria-hidden="true"></i>Unit Name <span class="text-danger">*</span></label><input type="text" id="editUnitName" class="form-control" name="name" placeholder="Enter unit name" value="{{ $item->name }}" required></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Changes</button></div>
 </form>

@@ -15,6 +15,7 @@ class UserController extends BaseController {
 
     public function index(Request $request) {
         $this->addBreadcrumbs('User List');
+        $this->setPageTitle('User List');
         $this->setActiveMenu('backend.users.index');
         $data = $this->service->indexFilteredData($request);
         return $this->view('admin.user.index')->with($data);

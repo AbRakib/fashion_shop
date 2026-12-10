@@ -1,28 +1,23 @@
-<!-- Create unit Modal -->
-<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
-	<div class="modal-dialog">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h1 class="modal-title fs-5" id="addPaymentMethodModalLabel">Add Payment Method</h1>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-
-			<div class="modal-body">
-				<form id="paymentMethodStoreForm" method="POST" action="{{ route('backend.payment.method.store') }}" enctype="multipart/form-data">
-					@csrf
-					<div class="row mb-3">
-						<div class="col-12">
-							<label for="paymentMethodName" class="form-label">Payment Method Name</label>
-							<input type="text" id="paymentMethodName" class="form-control" name="name" placeholder="Bkash" required>
-						</div>
-					</div>
-					<div class="row">
-						<div class="col-12 text-end">
-							<button type="submit" class="btn btn-primary">Submit</button>
-						</div>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
+<div class="modal fade store-settings-modal" id="createModal" tabindex="-1" aria-labelledby="addPaymentMethodModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content cash-in-modal">
+            <form id="paymentMethodStoreForm" method="POST" action="{{ route('backend.payment.method.store') }}" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addPaymentMethodModalLabel">Add Payment Method</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="payment-method-field">
+                        <label for="paymentMethodName"><i class="fa fa-credit-card" aria-hidden="true"></i>Payment Method Name</label>
+                        <input type="text" id="paymentMethodName" class="form-control" name="name" placeholder="Bkash" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="payment-method-close" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="cash-in-primary">Add Payment Method</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
