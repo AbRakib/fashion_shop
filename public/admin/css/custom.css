@@ -1179,8 +1179,16 @@ body { background: #f8f8fb; color: #171726; }
 #page-topbar .admin-profile-menu .dropdown-item:hover, #page-topbar .admin-profile-menu .dropdown-item:focus { color: #6330be; background: #f5f0fd; }
 #page-topbar .header-item:focus-visible { outline: 2px solid #9250ef; outline-offset: 3px; }
 @media (max-width: 991.98px) {
-    #page-topbar .navbar-header { padding: 0 16px; }
-    .admin-header-heading h1 { font-size: 18px; }
+    #page-topbar .navbar-header { position: relative; padding: 0 16px; }
+    #page-topbar .navbar-header .navbar-brand-box {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0;
+        background: transparent;
+    }
+    #page-topbar .navbar-header .vertical-menu-btn { margin-left: 0; }
+    .admin-header-heading { display: none; }
 }
 @media (max-width: 575.98px) {
     #page-topbar .navbar-header { gap: 8px; padding: 0 10px; }
