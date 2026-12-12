@@ -62,14 +62,16 @@
     }
 @endphp
 @section('content')
-    <div class="row" id="app">
+    <div class="product-create-page" id="app">
         <div class="col-lg-12">
             <form id="editProductForm" action="{{ route('backend.product.update', $product->id) }}" method="POST"
                 enctype="multipart/form-data" @submit.prevent="submitForm">
                 @csrf
+                <div class="card product-form-card">
                 <div class="row">
                     <div class="col-md-8">
-                        <div class="card p-3">
+                        <div class="product-section">
+                            <div class="section-heading heading-details"><span class="section-icon"><i class="fa-solid fa-bag-shopping"></i></span><div><span class="section-kicker">01 / DETAILS</span><h4>Product information</h4></div></div>
                             <div class="mb-3">
                                 <label for="productName" class="form-label required-label">Product Name</label>
                                 <input type="text" class="form-control" name="name" id="productName"
@@ -130,86 +132,29 @@
                             </div>
                         </div>
 
-                        <div class="card p-3">
-                            <h4>Pricing</h4>
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <label for="costPrice" class="form-label required-label">Cost Price (৳)</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">৳</span>
-                                        <input type="number" name="cost_price" value="{{ $product->cost_price }}"
-                                            class="form-control" id="costPrice" placeholder="0.00" step="0.01" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label for="sellPrice" class="form-label required-label">Sell Price (৳)</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">৳</span>
-                                        <input type="number" value="{{ $product->sell_price + $product->discount_amount }}"
-                                            name="sell_price" class="form-control" id="sellPrice" placeholder="0.00"
-                                            step="0.01" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label for="productDiscount" class="form-label required-label">Product Discount
-                                        (%)</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">%</span>
-                                        <input type="number" name="discount" value="{{ $product->discount_value }}"
-                                            class="form-control" id="productDiscount" placeholder="0.00" step="0.01">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="col-md-4">
-                        <div class="card">
-                            <div class="card-body p-4">
-                                <div class="mb-4">
-                                    <label class="form-label fw-semibold">Select Images</label>
-                                    <div class="image-preview" @click="triggerFileInput">
-                                        <div class="text-center" v-if="totalImages === 0">
-                                            <i class="bi bi-cloud-arrow-up upload-icon"></i>
-                                            <p class="text-muted mb-2 fs-6">Click to select images</p>
-                                            <span class="badge bg-primary">Multiple selection allowed</span>
-                                        </div>
-                                        <div class="text-center" v-else>
-                                            <i class="bi bi-check-circle-fill text-success fs-1"></i>
-                                            <p class="text-muted mb-1 mt-2">@{{ totalImages }} image(s)</p>
-                                            <span class="badge bg-success">Click to add more</span>
-                                        </div>
-                                    </div>
-                                    <input type="file" class="form-control" name="images[]" id="productImages"
-                                        accept="image/*" multiple hidden @change="handleFileChange">
-                                        
-                                    <input type="hidden" name="cropped_images" :value="croppedImagesJson">
-                                    <input type="hidden" name="deleted_images" :value="deletedImagesJson">
-                                    
-                                    <div class="status-text text-success" v-if="newImages.length > 0">
-                                        Successfully added @{{ newImages.length }} new image(s)
-                                    </div>
+                        <div class="product-section">
+                            <div class="section-heading heading-media"><span class="section-icon"><i class="fa-regular fa-image"></i></span><div><span class="section-kicker">02 / MEDIA</span><h4>Product images</h4></div></div>
+                            <div id="previewContainer" class="preview-container">
+                                <button type="button" class="image-preview" aria-label="Add product images" @click="triggerFileInput"><span aria-hidden="true">+</span><span class="add-image-label">Add image</span></button>
+                                <div v-for="(img, index) in existingImages" :key="'existing-'+img.id" class="preview-item">
+                                    <img :src="'{{ asset('storage') }}/' + img.image" alt="Product image">
+                                    <button type="button" class="remove-btn" aria-label="Remove image" @click="removeExistingImage(img.id)"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
-
-                                <div id="previewContainer" class="preview-container">
-                                    <div v-for="(img, index) in existingImages" :key="'existing-'+img.id" class="preview-item">
-                                        <img :src="'{{ asset('storage') }}/' + img.image" alt="Preview">
-                                        <button type="button" class="remove-btn" @click="removeExistingImage(img.id)">
-                                            <i class="fa-solid fa-xmark"></i>
-                                        </button>
-                                    </div>
-                                    <div v-for="(img, index) in newImages" :key="'new-'+index" class="preview-item">
-                                        <img :src="img.dataUrl" alt="Preview">
-                                        <button type="button" class="remove-btn" @click="removeNewImage(index)">
-                                            <i class="fa-solid fa-xmark"></i>
-                                        </button>
-                                        <div class="image-counter">New</div>
-                                    </div>
+                                <div v-for="(img, index) in newImages" :key="'new-'+index" class="preview-item">
+                                    <img :src="img.dataUrl" alt="New product image">
+                                    <button type="button" class="remove-btn" aria-label="Remove image" @click="removeNewImage(index)"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
                             </div>
+                            <input type="file" class="form-control" name="images[]" id="productImages" accept="image/*" multiple hidden @change="handleFileChange">
+                            <input type="hidden" name="cropped_images" :value="croppedImagesJson">
+                            <input type="hidden" name="deleted_images" :value="deletedImagesJson">
                         </div>
 
-                        <div class="card p-3">
+                        <div class="product-section">
+                            <div class="section-heading heading-category"><span class="section-icon"><i class="fa-solid fa-tag"></i></span><div><span class="section-kicker">03 / ORGANIZATION</span><h4>Category</h4></div></div>
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="productCategory" class="form-label required-label">Category</label>
@@ -234,11 +179,40 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="product-section">
+                            <div class="section-heading heading-pricing"><span class="section-icon"><i class="fa-solid fa-coins"></i></span><div><span class="section-kicker">04 / PRICING</span><h4>Pricing</h4></div></div>
+                            <div class="row">
+                                <div class="col-12 mb-3">
+                                    <label for="costPrice" class="form-label required-label">Cost Price (৳)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="cost_price" value="{{ $product->cost_price }}"
+                                            class="form-control" id="costPrice" placeholder="0.00" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="sellPrice" class="form-label required-label">Sell Price (৳)</label>
+                                    <div class="input-group">
+                                        <input type="number" value="{{ $product->sell_price + $product->discount_amount }}"
+                                            name="sell_price" class="form-control" id="sellPrice" placeholder="0.00"
+                                            step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="productDiscount" class="form-label required-label">Product Discount
+                                        (%)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="discount" value="{{ $product->discount_value }}"
+                                            class="form-control" id="productDiscount" placeholder="0.00" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-12">
-                        <div class="card p-3 mt-3" id="variationSection" style="display: none;">
-                            <h4>Product Variations</h4>
+                        <div class="product-section" id="variationSection" style="display: none;">
+                            <div class="section-heading heading-variations"><span class="section-icon"><i class="fa-solid fa-layer-group"></i></span><div><span class="section-kicker">05 / VARIATIONS</span><h4>Product variations</h4></div></div>
+                            <div class="variation-step"><span class="variation-step-number">1</span><div><strong>Add options</strong><p>Choose an option and select its values.</p></div></div>
                             <div class="mb-3">
                                 <div class="row mb-3 d-flex align-items-center">
                                     <div class="col-md-5">
@@ -285,13 +259,15 @@
                     </div>
 
                     <div class="col-12">
-                        <div class="card p-3">
+                        <div class="product-form-actions">
+                            <div class="action-copy"><i class="fa-solid fa-check"></i><div><strong>Ready to update this product?</strong><span>Review the details before saving.</span></div></div>
                             <div class="d-flex justify-content-end gap-2">
-                                <button type="button" class="btn btn-secondary">Cancel</button>
-                                <button type="submit" id="addSubmit" class="btn btn-primary">Update</button>
+                                <a href="{{ route('backend.product.index') }}" class="btn btn-secondary">Cancel</a>
+                                <button type="submit" id="addSubmit" class="btn btn-primary"><i class="fa-regular fa-floppy-disk me-2"></i>Update Product</button>
                             </div>
                         </div>
                     </div>
+                </div>
                 </div>
             </form>
         </div>
@@ -308,136 +284,125 @@
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.css" rel="stylesheet">
     <style>
-        .card {
-            border: none;
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-            border-radius: 12px;
-            overflow: hidden;
-            transition: transform 0.3s ease;
-        }
-
-        .image-preview {
-            border: 2px dashed #adb5bd;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            min-height: 200px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #f8f9fa;
-            flex-direction: column;
-            padding: 25px;
-        }
-
-        .image-preview:hover {
-            border-color: #6c757d;
-            background-color: #e9ecef;
-        }
-
-        .preview-container {
-            display: flex;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .preview-item {
-            position: relative;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            aspect-ratio: 1;
-        }
-
-        .preview-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
-        }
-
-        .preview-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .preview-item .remove-btn {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background: rgba(255, 255, 255, 0.9);
-            border: none;
-            border-radius: 50%;
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 14px;
-            color: #dc3545;
-            opacity: 0;
-            transition: opacity 0.3s ease, transform 0.2s ease;
-        }
-
-        .preview-item:hover .remove-btn {
-            opacity: 1;
-        }
-
-        .remove-btn:hover {
-            transform: scale(1.1);
-        }
-
-        .upload-icon {
-            color: #6c757d;
-            font-size: 3.5rem;
-            margin-bottom: 15px;
-            transition: color 0.3s ease;
-        }
-
-        .image-preview:hover .upload-icon {
-            color: #495057;
-        }
-
-        .image-counter {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            background: rgba(0, 0, 0, 0.7);
-            color: white;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .form-text {
-            font-size: 0.85rem;
-            color: #6c757d;
-            margin-top: 8px;
-        }
-
-        .status-text {
-            font-size: 0.9rem;
-            font-weight: 500;
-            margin-top: 5px;
-        }
-
-        .attribute-pill {
-            display: inline-block;
-            background: #e9ecef;
-            padding: 8px 15px;
-            border-radius: 20px;
-            margin: 5px;
-            font-size: 14px;
-        }
-
-        .attribute-pill i {
-            margin-left: 8px;
-            cursor: pointer;
-            color: #dc3545;
-        }
+        .product-create-page { color:#202b27; max-width:1440px; margin:0 auto; padding:12px 4px 40px; }
+        .product-page-header { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:28px; }
+        .product-back-link { display:inline-flex; align-items:center; gap:8px; color:#718078; font-size:13px; font-weight:600; text-decoration:none; margin-bottom:16px; }
+        .product-back-link:hover { color:#315d49; }
+        .product-page-header h1 { font-size:30px; font-weight:700; letter-spacing:-.04em; margin:0 0 6px; color:#1d2923; }
+        .product-page-header p { color:#829087; margin:0; font-size:14px; }
+        .product-header-badge { color:#496b59; background:#eaf2ec; border:1px solid #dcebe0; border-radius:99px; padding:8px 13px; font-size:12px; font-weight:700; white-space:nowrap; }
+        .product-header-badge i { font-size:10px; margin-right:5px; }
+        .product-create-page .product-form-card { background:transparent; border:0; box-shadow:none; padding:0; }
+        .product-section { background:#fff; border:1px solid #e8ede9; border-radius:14px; padding:24px; margin-bottom:20px; box-shadow:0 4px 20px rgba(30,55,40,.035); }
+        .section-heading { display:flex; align-items:center; justify-content:space-between; padding:0 0 19px; margin:0 0 22px; border-bottom:1px solid #eef1ee; }
+        .section-kicker { display:block; color:#8b9d90; font-size:10px; font-weight:700; letter-spacing:.12em; margin-bottom:8px; }
+        .section-heading h4 { color:#202d25; font-size:17px; font-weight:700; letter-spacing:-.02em; margin:0 0 4px; }
+        .section-heading p { color:#8a978e; font-size:13px; margin:0; }
+        .product-create-page .form-label { color:#405047; font-size:12px; font-weight:700; margin-bottom:8px; }
+        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { border-color:#e1e8e2; border-radius:8px; color:#34443a; min-height:44px; font-size:13px; }
+        .product-create-page .form-control::placeholder { color:#aab5ad; }
+        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#80a78c; box-shadow:0 0 0 3px rgba(84,135,100,.12); }
+        .product-create-page .input-group-text { background:#f7f9f7; color:#84948a; }
+        .product-create-page .input-group > :not(:first-child) { border-top-left-radius:0; border-bottom-left-radius:0; }
+        .product-create-page .input-group > :not(:last-child) { border-top-right-radius:0; border-bottom-right-radius:0; }
+        .product-create-page .btn { border-radius:8px; font-weight:600; font-size:13px; padding:11px 18px; }
+        .product-create-page .btn-primary, .product-create-page .btn-success { background:#315e46; border-color:#315e46; }
+        .product-create-page .btn-primary:hover, .product-create-page .btn-success:hover { background:#244b36; border-color:#244b36; }
+        .product-create-page .btn-secondary { background:#fff; border-color:#dfe7e1; color:#53645a; }
+        .product-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; background:#fff; border:1px solid #e8ede9; border-radius:14px; padding:18px 24px; }
+        .action-copy strong, .action-copy span { display:block; }
+        .action-copy strong { color:#34443a; font-size:13px; }
+        .action-copy span { color:#94a198; font-size:12px; margin-top:3px; }
+        .preview-container { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; }
+        .image-preview, .preview-item { width:82px; height:82px; border-radius:8px; }
+        .product-create-page .image-preview { min-height:82px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1.5px dashed #c7a6f5; background:#faf7ff; color:#803ddb; cursor:pointer; padding:0; }
+        .image-preview:hover, .image-preview.drag-over { border-color:#803ddb; background:#f3ebff; }
+        .image-preview:focus-visible { outline:2px solid #803ddb; outline-offset:3px; }
+        .image-preview > span:first-child { font-size:30px; line-height:1; font-weight:300; }
+        .add-image-label { font-size:10px; font-weight:600; margin-top:4px; }
+        .upload-hint { color:#86849b; font-size:11px; margin:10px 0 0; }
+        .preview-item { position:relative; border:1px solid #e3dfeb; padding:3px; }
+        .preview-item img { width:100%; height:100%; object-fit:cover; border-radius:5px; }
+        .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; z-index:1; background:#fff; color:#d64c5b; border:1px solid #f1cbd0; border-radius:50%; width:24px; height:24px; padding:0; display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 5px rgba(38,28,49,.12); }
+        .preview-item .remove-btn:hover, .preview-item .remove-btn:focus-visible { background:#d64c5b; color:#fff; border-color:#d64c5b; }
+        .preview-item .remove-btn svg { width:12px; height:12px; }
+        .image-counter { display:none; }
+        .status-text { font-size:12px; margin-top:5px; }
+        .attribute-pill { display:inline-block; background:#eaf3ec; padding:8px 15px; border-radius:20px; margin:5px; }
+        .attribute-pill i { margin-left:8px; cursor:pointer; color:#dc3545; }
+        .product-create-page .note-editor.note-frame { border:1px solid #e1e8e2; border-radius:8px; overflow:hidden; }
+        .product-create-page .note-toolbar { background:#f8faf8; border-bottom:1px solid #e8ede9; }
+        /* Product creation layout */
+        .product-create-page { color:#19162b; max-width:1440px; padding:12px 4px 30px; }
+        .product-page-header { margin-bottom:20px; }
+        .product-back-link { color:#777b91; margin-bottom:12px; }
+        .product-back-link:hover { color:#7838d8; }
+        .product-page-header h1 { color:#151424; font-size:28px; }
+        .product-page-header p { color:#7b8097; }
+        .product-header-badge { color:#7132ce; background:#eee3ff; border:0; padding:10px 17px; }
+        .product-section { border-color:#e7e5ef; border-radius:12px; padding:12px 16px 16px; margin-bottom:16px; box-shadow:0 4px 18px rgba(37,26,70,.04); }
+        .section-heading { justify-content:flex-start; gap:14px; padding:10px 12px; margin:0 0 16px; border:0; border-radius:9px; background:#f1eafa; }
+        .section-icon { flex:0 0 44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#e9dcff; color:#813bea; font-size:19px; }
+        .section-kicker { color:#8242e2; font-size:10px; margin-bottom:2px; }
+        .section-heading h4 { color:#171528; font-size:16px; margin:0 0 2px; }
+        .section-heading p { color:#777b94; font-size:12px; }
+        .heading-pricing { background:#fbedf4; }.heading-pricing .section-icon { color:#d42b8b; background:#f9dded; }
+        .heading-variations { background:#edf3fd; }.heading-variations .section-icon { background:#e0eafd; }
+        .product-create-page .form-label { color:#242135; margin-bottom:5px; }
+        .product-create-page .form-control, .product-create-page .form-select, .product-create-page .input-group-text { min-height:44px; border-color:#dedee9; color:#302d46; border-radius:6px; }
+        .product-create-page .form-control::placeholder { color:#a0a2b4; }
+        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#a26be9; box-shadow:0 0 0 3px rgba(130,65,220,.12); }
+        .product-create-page .input-group-text { background:#f5f4f8; color:#74748a; }
+        .product-create-page .btn { padding:8px 16px; }
+        .product-create-page .btn-primary { background:#803ddb; border-color:#803ddb; }
+        .product-create-page .btn-primary:hover { background:#6c2cc5; border-color:#6c2cc5; }
+        .product-create-page .btn-success { color:#7834da; background:#f5efff; border-color:#d9c4f8; }
+        .product-create-page .btn-success:hover { color:#fff; background:#7834da; border-color:#7834da; }
+        .product-create-page .btn-secondary { color:#37334f; border-color:#dddce8; }
+        .product-form-actions { border-color:#e7e5ef; border-radius:10px; padding:14px 16px; }
+        .action-copy { display:flex; align-items:center; gap:12px; }.action-copy > i { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:#e6f6ea; color:#249443; }
+        .action-copy strong { color:#28243b; }.action-copy span { color:#9698aa; }
+        .attribute-pill { color:#6330ac; background:#f0e6fd; font-size:12px; padding:5px 10px; margin:3px; }.attribute-pill i { color:#7834d4; }
+        .product-create-page .note-editor.note-frame { border-color:#dedee9; border-radius:10px; transition:border-color .2s, box-shadow .2s; }
+        .product-create-page .note-editor.note-frame:focus-within { border-color:#a879e8; box-shadow:0 0 0 3px rgba(128,61,219,.1); }
+        .product-create-page .note-toolbar { display:flex; flex-wrap:wrap; gap:6px; padding:10px; background:#f8f7fb; border-color:#e7e5ef; }
+        .product-create-page .note-toolbar > .note-btn-group { margin:0; }
+        .product-create-page .note-toolbar .note-btn { min-height:34px; padding:5px 10px; color:#514b64; background:#fff; border-color:#e4e1ed; box-shadow:none; }
+        .product-create-page .note-toolbar .note-btn:hover, .product-create-page .note-toolbar .note-btn:focus, .product-create-page .note-toolbar .note-btn.active { color:#7834da; background:#f2eafd; border-color:#d7c2f3; }
+        .product-create-page .note-editing-area .note-editable { padding:16px; color:#28243b; line-height:1.6; }
+        .product-create-page .note-placeholder { padding:16px; color:#a0a1b3; }
+        .product-create-page .note-statusbar { background:#f8f7fb; border-color:#e7e5ef; }
+        .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:44px; }
+        /* Match the floating labels and controls used in company settings. */
+        .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) { position:relative; }
+        .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) > .form-label { position:absolute; z-index:2; top:-8px; left:12px; padding:0 6px; margin:0; background:#fff; color:#263449; font-size:11px; font-weight:600; line-height:16px; }
+        .product-create-page .variation-option-box .form-label { background:#faf9fc !important; }
+        .product-create-page .form-control:not(.form-control-sm), .product-create-page .form-select { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; background-color:#fff; color:#263449; box-shadow:none; }
+        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+        .product-create-page .form-control::placeholder { color:#8998aa; opacity:1; }
+        .product-create-page textarea.form-control:not(.summernote) { min-height:88px; resize:vertical; }
+        .product-create-page .select2-container--default .select2-selection--single, .product-create-page .select2-container--default .select2-selection--multiple { min-height:44px; border:1px solid #c7d1dd; border-radius:8px; background:#fff; }
+        .product-create-page .select2-container--default.select2-container--focus .select2-selection--multiple, .product-create-page .select2-container--default.select2-container--open .select2-selection { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+        .variation-table { font-size:12px; }.variation-table th { background:#f5f4f8; }.variation-table td, .variation-table th { vertical-align:middle; border-color:#e9e7ef; }.variation-table .form-control { min-height:32px; }
+        .variation-step { display:flex; gap:12px; align-items:flex-start; margin:20px 0 12px; }
+        .variation-step-number { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:#eee5fc; color:#7834da; font-size:12px; font-weight:700; }
+        .variation-step strong { display:block; color:#28243b; font-size:14px; }
+        .variation-step p { margin:3px 0 0; color:#77758a; font-size:12px; line-height:1.5; }
+        .variation-option-box { padding:16px; border:1px solid #e9e5f0; border-radius:9px; background:#faf9fc; }
+        .variation-options:not(:empty) { margin-top:12px; }
+        .attribute-remove { border:0; background:transparent; color:#7834d4; font-size:16px; line-height:1; margin-left:6px; padding:0 2px; cursor:pointer; }
+        .variation-empty { margin:12px 0 0; color:#89869a; font-size:12px; }
+        .variation-generate { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-bottom:14px; }
+        .variation-generate span { color:#89869a; font-size:12px; }
+        .variation-table .variation-table-empty { padding:24px; color:#89869a; text-align:center; }
+        .variation-image-input { max-width:150px; font-size:11px; }
+        .variation-image-picker { display:flex; align-items:center; gap:7px; }
+        .variation-image-preview { width:38px; height:38px; object-fit:cover; border-radius:6px; border:1px solid #e4e1ed; }
+        .variation-image-button { display:inline-block; padding:6px 8px; border:1px solid #e2d8ef; border-radius:6px; background:#f8f4ff; color:#7834da; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        .product-create-page .variation-remove { display:inline-grid; place-items:center; width:34px; height:34px; padding:0; border:1px solid #f5d4d8; border-radius:8px; background:#fff1f2; color:#d64c5b; transition:background .2s, border-color .2s, color .2s; }
+        .product-create-page .variation-remove:hover, .product-create-page .variation-remove:focus-visible { background:#d64c5b; border-color:#d64c5b; color:#fff; }
+        .variation-remove svg { width:16px; height:16px; }
+        @media (max-width:767px) { .product-create-page { padding:4px 0 24px; } .product-page-header { align-items:flex-start; } .product-page-header h1 { font-size:25px; } .product-header-badge { display:none; } .product-section { padding:12px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } .product-form-actions { align-items:flex-start; flex-direction:column; } .product-form-actions > div:last-child { width:100%; } #variationSection .col-md-5, #variationSection .col-md-2 { margin-bottom:10px; } }
     </style>
 @endsection
 

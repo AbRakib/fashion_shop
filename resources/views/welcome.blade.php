@@ -1,4 +1,6 @@
 @include('partials.head')
 @include('partials.header')
-@yield('content')
+<main class="storefront-content">
+    @yield('content')
+</main>
 @include('partials.footer')

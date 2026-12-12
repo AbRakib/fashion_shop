@@ -1,45 +1,23 @@
 @extends('welcome')
 @section('content')
-    <section class="py-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <p class="text-muted mb-0" id="shopResultsSummary">Loading products...</p>
-                        <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="offcanvas"
-                            data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
-                            <i class="fas fa-filter me-1"></i> Filter
-                        </button>
-                    </div>
-                    <div class="row g-4" id="ajax_load_data" aria-live="polite">
-                        <div class="col-12">
-                            <div class="border rounded-3 p-5 text-center text-muted">
-                                Loading shop items...
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-@endsection
-
-@section('modal')
-    @include('pages.filter_canvas')
-@endsection
-
-@section('css')
-    <style>
-        .shop-product-image {
-            aspect-ratio: 1 / 1;
-            object-fit: cover;
-            transition: transform 0.35s ease;
-        }
-
-        .shop-product-image.is-hovered {
-            transform: scale(1.05);
-        }
-    </style>
+<div class="shop-page container">
+    <div class="shop-breadcrumb"><a href="{{ route('frontend.home') }}">Home</a> / Shop</div>
+    <section class="shop-hero"><div><p>THE SHOP</p><h1>Find your next favourite.</h1><span>Explore everyday essentials and standout styles.</span></div></section>
+    <div class="shop-category-pills"><button type="button" class="shop-category-pill active" data-category="">All products</button>@foreach($categories as $category)<button type="button" class="shop-category-pill" data-category="{{ $category->id }}">{{ $category->name }}</button>@endforeach</div>
+    <div class="shop-layout">
+        <aside class="shop-sidebar">
+            <div class="shop-filter-heading"><h2><i class="fa-solid fa-sliders"></i> Filters</h2><button type="button" id="resetShopFilters">Reset</button></div>
+            <form id="shopFilterForm">
+                <input type="hidden" name="sub_category_id" value="{{ request('sub_category_id') }}">
+                <div class="shop-filter-group"><h3>Categories <i class="fa-solid fa-angle-down"></i></h3><label><input type="radio" name="category_id" value="" checked> All products</label>@foreach($categories as $category)<label><input type="radio" name="category_id" value="{{ $category->id }}"> {{ $category->name }}</label>@endforeach</div>
+                <div class="shop-filter-group"><h3>Price range <i class="fa-solid fa-angle-down"></i></h3><input type="range" min="0" max="{{ max(100, (int) ceil($maxShopPrice)) }}" step="10" id="priceRange" name="max_amount" value="{{ max(100, (int) ceil($maxShopPrice)) }}"><div class="shop-price-labels"><span>Min<br><b>Tk 0</b></span><span>Max<br><b class="price-display"></b></span></div></div>
+                <div class="shop-help"><strong>Need a hand?</strong><a href="{{ route('frontend.contact') }}">Contact support ↗</a></div>
+            </form>
+        </aside>
+        <div class="shop-main"><div class="shop-results-heading"><div><h2>All products</h2><small id="shopResultsSummary">Loading products...</small></div><label class="shop-sort">Sort by: <select name="sort" form="shopFilterForm" id="shopSortFilter"><option value="">Featured</option><option value="price_low_to_high">Price: Low to High</option><option value="price_high_to_low">Price: High to Low</option></select></label></div><div class="row g-3" id="ajax_load_data" aria-live="polite"><div class="col-12">Loading shop items...</div></div></div>
+    </div>
+    <section class="home-newsletter"><div><h2>Good style. In your inbox.</h2><p>New arrivals, collections and updates.</p></div><form onsubmit="return false"><label for="shop-newsletter-email">Email address</label><div><input id="shop-newsletter-email" type="email" placeholder="Enter your email" disabled><button type="button" disabled title="Newsletter subscriptions are not configured">Subscribe ↗</button></div></form></section>
+</div>
 @endsection
 
 @section('js')
@@ -50,7 +28,7 @@
             const $results = $('#ajax_load_data');
             const $summary = $('#shopResultsSummary');
             const $filterForm = $('#shopFilterForm');
-            const $filterCanvas = $('#offcanvasRight');
+
 
             syncFiltersFromUrl();
             loadShopData();
@@ -60,18 +38,24 @@
                 event.preventDefault();
                 loadShopData();
 
-                const canvasInstance = bootstrap.Offcanvas.getInstance($filterCanvas[0]);
-                if (canvasInstance) {
-                    canvasInstance.hide();
-                }
             });
 
+            $filterForm.on('change', 'input, select', function() { loadShopData(); });
+            $('#shopSortFilter').on('change', function() { loadShopData(); });
+            $('.shop-category-pill').on('click', function() {
+                $filterForm.find('[name=sub_category_id]').val('');
+                $filterForm.find('[name=category_id]').prop('checked', false).filter('[value="' + $(this).data('category') + '"]').prop('checked', true);
+                $('.shop-category-pill').removeClass('active'); $(this).addClass('active'); loadShopData();
+            });
             $('#resetShopFilters').on('click', function() {
                 if ($filterForm.length === 0) {
                     return;
                 }
 
                 $filterForm[0].reset();
+                $filterForm.find('[name=sub_category_id]').val('');
+                $('.shop-category-pill').removeClass('active').first().addClass('active');
+                $('#shopSortFilter').val('');
                 initializePriceRange();
                 loadShopData();
             });
@@ -139,6 +123,8 @@
             function buildRequestUrl(url) {
                 const requestUrl = new URL(url, window.location.origin);
                 const formData = new FormData($filterForm[0]);
+                const search = new URLSearchParams(window.location.search).get('search');
+                if (search) requestUrl.searchParams.set('search', search);
 
                 requestUrl.searchParams.delete('category_id');
                 requestUrl.searchParams.delete('sub_category_id');
@@ -173,7 +159,10 @@
                 ['category_id', 'sub_category_id', 'max_amount', 'sort'].forEach(function(field) {
                     const value = searchParams.get(field);
                     if (value !== null) {
-                        $filterForm.find(`[name="${field}"]`).val(value);
+                        const input = $filterForm.find(`[name="${field}"]`);
+                        if (input.is(':radio')) input.filter(`[value="${value}"]`).prop('checked', true);
+                        else if (field === 'sort') $('#shopSortFilter').val(value);
+                        else input.val(value);
                     }
                 });
             }
@@ -213,7 +202,7 @@
             }
 
             const renderPrice = value => {
-                priceDisplay.textContent = `Selected: ${value} TK`;
+                priceDisplay.textContent = `Tk ${Number(value).toLocaleString()}`;
             };
 
             renderPrice(priceRange.value);

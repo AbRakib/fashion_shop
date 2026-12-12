@@ -1,14 +1,16 @@
 @once
     <style>
         .hero-slider {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
             background: transparent;
         }
 
         .hero-slider .carousel-inner,
         .hero-slider .carousel-item {
-            aspect-ratio: 11 / 6;
-            height: auto;
-            min-height: auto;
+            height: min(45vw, 560px);
+            min-height: 0;
         }
 
         .hero-slide-image {
@@ -20,15 +22,10 @@
         }
 
         @media (max-width: 767.98px) {
+            .hero-slider .carousel-inner,
             .hero-slider .carousel-item {
-                aspect-ratio: 11 / 6;
                 height: auto;
-                min-height: auto;
-            }
-
-            .hero-slide-image {
-                width: 100%;
-                height: 100%;
+                aspect-ratio: 11 / 6;
             }
         }
     </style>

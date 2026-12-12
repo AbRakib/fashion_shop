@@ -8,7 +8,7 @@
                 <div class="row">
                     <div class="col-md-8">
                         <div class="product-section">
-                            <div class="section-heading heading-details"><span class="section-icon"><i class="fa-solid fa-bag-shopping"></i></span><div><span class="section-kicker">01 / DETAILS</span><h4>Product information</h4><p>The essentials your customers will see.</p></div></div>
+                            <div class="section-heading heading-details"><span class="section-icon"><i class="fa-solid fa-bag-shopping"></i></span><div><span class="section-kicker">01 / DETAILS</span><h4>Product information</h4></div></div>
                             <div class="mb-3">
                                 <label for="productName" class="form-label required-label">Product Name</label>
                                 <input type="text" class="form-control" name="name" id="productName"
@@ -68,52 +68,13 @@
                             </div>
                         </div>
 
-                        <div class="product-section">
-                            <div class="section-heading heading-pricing"><span class="section-icon"><i class="fa-solid fa-coins"></i></span><div><span class="section-kicker">02 / PRICING</span><h4>Pricing</h4><p>Set your prices and any applicable discount.</p></div></div>
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <label for="costPrice" class="form-label required-label">
-                                        Cost Price (৳)
-                                    </label>
-                                    <div class="input-group">
-                                        <input type="number" 
-                                            name="cost_price" 
-                                            value="0" 
-                                            class="form-control"
-                                            id="costPrice" 
-                                            placeholder="0.00" 
-                                            step="0.01" 
-                                            required>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label for="sellPrice" class="form-label required-label">Sell Price (৳)</label>
-                                    <div class="input-group">
-                                        <input type="number" 
-                                            value="0" 
-                                            name="sell_price" 
-                                            class="form-control"
-                                            id="sellPrice" 
-                                            placeholder="0.00" 
-                                            step="0.01" 
-                                            required>
-                                    </div>
-                                </div>
-                                <div class="col-md-4 mb-3">
-                                    <label for="productDiscount" class="form-label required-label">Product Discount
-                                        (%)</label>
-                                    <div class="input-group">
-                                        <input type="number" name="discount" value="0" class="form-control"
-                                            id="productDiscount" placeholder="0.00" step="0.01">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                         <div class="product-section" id="variationSection" style="display: none;">
-                            <div class="section-heading heading-variations"><span class="section-icon"><i class="fa-solid fa-layer-group"></i></span><div><span class="section-kicker">05 / VARIATIONS</span><h4>Product variations</h4><p>Add options such as size or color, then generate variations.</p></div></div>
-                            <div class="mb-3">
-                                <div class="row mb-3 d-flex align-items-center">
+                            <div class="section-heading heading-variations"><span class="section-icon"><i class="fa-solid fa-layer-group"></i></span><div><span class="section-kicker">05 / VARIATIONS</span><h4>Product variations</h4></div></div>
+                            <div class="variation-step"><span class="variation-step-number">1</span><div><strong>Add options</strong><p>Choose an option, such as size or color, and select its values. Add each option separately.</p></div></div>
+                            <div class="variation-option-box">
+                                <div class="row g-3 align-items-end">
                                     <div class="col-md-5">
+                                        <label for="attributeSelect" class="form-label">Option</label>
                                         <select class="form-select product-search-select" id="attributeSelect">
                                             <option value="">Select Attribute</option>
                                             @foreach ($variationTemplates as $template)
@@ -123,23 +84,25 @@
                                         </select>
                                     </div>
                                     <div class="col-md-5">
+                                        <label for="attributeValue" class="form-label">Values</label>
                                         <select class="variation-template-value form-control" name="states[]"
                                             multiple="multiple" id="attributeValue">
                                         </select>
                                     </div>
                                     <div class="col-md-2">
                                         <button type="button" class="btn btn-primary w-100"
-                                            onclick="addAttribute()">Add</button>
+                                            onclick="addAttribute()">Add option</button>
                                     </div>
                                 </div>
 
-                                <div id="attributeList" class="mb-3">
-                                </div>
+                                <div id="attributeList" class="variation-options" aria-live="polite"></div>
+                                <p id="variationOptionsEmpty" class="variation-empty">No options added yet.</p>
                             </div>
 
-                            <div class="mb-3">
-                                <button type="button" class="btn btn-success" onclick="generateVariations()">Generate
-                                    Variations</button>
+                            <div class="variation-step"><span class="variation-step-number">2</span><div><strong>Generate and review</strong><p>Create combinations from your options, then review their prices, costs and SKUs.</p></div></div>
+                            <div class="variation-generate">
+                                <button type="button" class="btn btn-success" onclick="generateVariations()"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate variations</button>
+                                <span>Generating again replaces the current rows.</span>
                             </div>
 
                             <div class="table-responsive">
@@ -147,6 +110,7 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>Variation</th>
+                                            <th width="150">Image</th>
                                             <th width="120">Price (৳)</th>
                                             <th width="120">Cost (৳)</th>
                                             <th width="100">SKU</th>
@@ -154,6 +118,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        <tr id="variationEmptyRow"><td colspan="6" class="variation-table-empty">Generated variations will appear here.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -162,7 +127,7 @@
 
                     <div class="col-md-4">
                         <div class="product-section">
-                            <div class="section-heading heading-media"><span class="section-icon"><i class="fa-regular fa-image"></i></span><div><span class="section-kicker">03 / MEDIA</span><h4>Product images</h4><p>Add images to show off your product.</p></div></div>
+                            <div class="section-heading heading-media"><span class="section-icon"><i class="fa-regular fa-image"></i></span><div><span class="section-kicker">02 / MEDIA</span><h4>Product images</h4></div></div>
                             <div class="product-gallery-body">
                                 <div class="mb-4">
 
@@ -181,7 +146,7 @@
                         </div>
 
                         <div class="product-section">
-                            <div class="section-heading heading-category"><span class="section-icon"><i class="fa-solid fa-tag"></i></span><div><span class="section-kicker">04 / ORGANIZATION</span><h4>Category</h4><p>Keep your catalog easy to navigate.</p></div></div>
+                            <div class="section-heading heading-category"><span class="section-icon"><i class="fa-solid fa-tag"></i></span><div><span class="section-kicker">03 / ORGANIZATION</span><h4>Category</h4></div></div>
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="productCategory" class="form-label required-label">Category</label>
@@ -200,9 +165,46 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="product-section product-tips">
-                            <div class="tips-heading"><span><i class="fa-regular fa-lightbulb"></i></span><h4>Product tips</h4></div>
-                            <ul><li>Use a clear and descriptive product name.</li><li>Add high-quality product images.</li><li>Write a detailed description with key features.</li><li>Set the right category and pricing.</li></ul>
+                        <div class="product-section">
+                            <div class="section-heading heading-pricing"><span class="section-icon"><i class="fa-solid fa-coins"></i></span><div><span class="section-kicker">04 / PRICING</span><h4>Pricing</h4></div></div>
+                            <div class="row">
+                                <div class="col-12 mb-3">
+                                    <label for="costPrice" class="form-label required-label">
+                                        Cost Price (৳)
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number"
+                                            name="cost_price"
+                                            value="0"
+                                            class="form-control"
+                                            id="costPrice"
+                                            placeholder="0.00"
+                                            step="0.01"
+                                            required>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="sellPrice" class="form-label required-label">Sell Price (৳)</label>
+                                    <div class="input-group">
+                                        <input type="number"
+                                            value="0"
+                                            name="sell_price"
+                                            class="form-control"
+                                            id="sellPrice"
+                                            placeholder="0.00"
+                                            step="0.01"
+                                            required>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="productDiscount" class="form-label required-label">Product Discount
+                                        (%)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="discount" value="0" class="form-control"
+                                            id="productDiscount" placeholder="0.00" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -275,7 +277,9 @@
         .upload-hint { color:#86849b; font-size:11px; margin:10px 0 0; }
         .preview-item { position:relative; border:1px solid #e3dfeb; padding:3px; }
         .preview-item img { width:100%; height:100%; object-fit:cover; border-radius:5px; }
-        .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; background:#fff; border:1px solid #e1e8e2; border-radius:50%; width:23px; height:23px; display:grid; place-items:center; cursor:pointer; font-size:10px; }
+        .preview-item .remove-btn { position:absolute; top:-8px; right:-8px; z-index:1; background:#fff; color:#d64c5b; border:1px solid #f1cbd0; border-radius:50%; width:24px; height:24px; padding:0; display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 5px rgba(38,28,49,.12); }
+        .preview-item .remove-btn:hover, .preview-item .remove-btn:focus-visible { background:#d64c5b; color:#fff; border-color:#d64c5b; }
+        .preview-item .remove-btn svg { width:12px; height:12px; }
         .image-counter { display:none; }
         .status-text { font-size:12px; margin-top:5px; }
         .attribute-pill { display:inline-block; background:#eaf3ec; padding:8px 15px; border-radius:20px; margin:5px; }
@@ -313,11 +317,45 @@
         .action-copy { display:flex; align-items:center; gap:12px; }.action-copy > i { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:#e6f6ea; color:#249443; }
         .action-copy strong { color:#28243b; }.action-copy span { color:#9698aa; }
         .attribute-pill { color:#6330ac; background:#f0e6fd; font-size:12px; padding:5px 10px; margin:3px; }.attribute-pill i { color:#7834d4; }
-        .product-create-page .note-editor.note-frame { border-color:#dedee9; }.product-create-page .note-toolbar { background:#f7f7fa; border-color:#e7e5ef; }
+        .product-create-page .note-editor.note-frame { border-color:#dedee9; border-radius:10px; transition:border-color .2s, box-shadow .2s; }
+        .product-create-page .note-editor.note-frame:focus-within { border-color:#a879e8; box-shadow:0 0 0 3px rgba(128,61,219,.1); }
+        .product-create-page .note-toolbar { display:flex; flex-wrap:wrap; gap:6px; padding:10px; background:#f8f7fb; border-color:#e7e5ef; }
+        .product-create-page .note-toolbar > .note-btn-group { margin:0; }
+        .product-create-page .note-toolbar .note-btn { min-height:34px; padding:5px 10px; color:#514b64; background:#fff; border-color:#e4e1ed; box-shadow:none; }
+        .product-create-page .note-toolbar .note-btn:hover, .product-create-page .note-toolbar .note-btn:focus, .product-create-page .note-toolbar .note-btn.active { color:#7834da; background:#f2eafd; border-color:#d7c2f3; }
+        .product-create-page .note-editing-area .note-editable { padding:16px; color:#28243b; line-height:1.6; }
+        .product-create-page .note-placeholder { padding:16px; color:#a0a1b3; }
+        .product-create-page .note-statusbar { background:#f8f7fb; border-color:#e7e5ef; }
         .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:44px; }
+        /* Match the floating labels and controls used in company settings. */
+        .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) { position:relative; }
+        .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) > .form-label { position:absolute; z-index:2; top:-8px; left:12px; padding:0 6px; margin:0; background:#fff; color:#263449; font-size:11px; font-weight:600; line-height:16px; }
+        .product-create-page .variation-option-box .form-label { background:#faf9fc !important; }
+        .product-create-page .form-control:not(.form-control-sm), .product-create-page .form-select { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; background-color:#fff; color:#263449; box-shadow:none; }
+        .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+        .product-create-page .form-control::placeholder { color:#8998aa; opacity:1; }
+        .product-create-page textarea.form-control:not(.summernote) { min-height:88px; resize:vertical; }
+        .product-create-page .select2-container--default .select2-selection--single, .product-create-page .select2-container--default .select2-selection--multiple { min-height:44px; border:1px solid #c7d1dd; border-radius:8px; background:#fff; }
+        .product-create-page .select2-container--default.select2-container--focus .select2-selection--multiple, .product-create-page .select2-container--default.select2-container--open .select2-selection { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
         .variation-table { font-size:12px; }.variation-table th { background:#f5f4f8; }.variation-table td, .variation-table th { vertical-align:middle; border-color:#e9e7ef; }.variation-table .form-control { min-height:32px; }
-        .tips-heading { display:flex; align-items:center; gap:14px; background:#fcf1f1; border-radius:9px; padding:8px 10px; }.tips-heading span { display:grid; place-items:center; width:42px; height:42px; border-radius:10px; background:#ffeadb; color:#e78628; font-size:20px; }.tips-heading h4 { font-size:16px; font-weight:700; margin:0; color:#211b2e; }
-        .product-tips ul { list-style:none; padding:4px 4px 0; margin:0; }.product-tips li { position:relative; padding:9px 0 3px 34px; color:#45405b; font-size:12px; }.product-tips li:before { content:'✓'; position:absolute; left:0; top:6px; width:22px; height:22px; display:grid; place-items:center; border-radius:50%; background:#eee2ff; color:#803ddb; font-weight:bold; }
+        .variation-step { display:flex; gap:12px; align-items:flex-start; margin:20px 0 12px; }
+        .variation-step-number { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:#eee5fc; color:#7834da; font-size:12px; font-weight:700; }
+        .variation-step strong { display:block; color:#28243b; font-size:14px; }
+        .variation-step p { margin:3px 0 0; color:#77758a; font-size:12px; line-height:1.5; }
+        .variation-option-box { padding:16px; border:1px solid #e9e5f0; border-radius:9px; background:#faf9fc; }
+        .variation-options:not(:empty) { margin-top:12px; }
+        .attribute-remove { border:0; background:transparent; color:#7834d4; font-size:16px; line-height:1; margin-left:6px; padding:0 2px; cursor:pointer; }
+        .variation-empty { margin:12px 0 0; color:#89869a; font-size:12px; }
+        .variation-generate { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-bottom:14px; }
+        .variation-generate span { color:#89869a; font-size:12px; }
+        .variation-table .variation-table-empty { padding:24px; color:#89869a; text-align:center; }
+        .variation-image-input { max-width:150px; font-size:11px; }
+        .variation-image-picker { display:flex; align-items:center; gap:7px; }
+        .variation-image-preview { width:38px; height:38px; object-fit:cover; border-radius:6px; border:1px solid #e4e1ed; }
+        .variation-image-button { display:inline-block; padding:6px 8px; border:1px solid #e2d8ef; border-radius:6px; background:#f8f4ff; color:#7834da; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        .product-create-page .variation-remove { display:inline-grid; place-items:center; width:34px; height:34px; padding:0; border:1px solid #f5d4d8; border-radius:8px; background:#fff1f2; color:#d64c5b; transition:background .2s, border-color .2s, color .2s; }
+        .product-create-page .variation-remove:hover, .product-create-page .variation-remove:focus-visible { background:#d64c5b; border-color:#d64c5b; color:#fff; }
+        .variation-remove svg { width:16px; height:16px; }
         @media (max-width:767px) { .product-create-page { padding:4px 0 24px; } .product-page-header { align-items:flex-start; } .product-page-header h1 { font-size:25px; } .product-header-badge { display:none; } .product-section { padding:12px; } .product-create-page .col-md-6 + .col-md-6 { margin-top:14px; } .product-form-actions { align-items:flex-start; flex-direction:column; } .product-form-actions > div:last-child { width:100%; } #variationSection .col-md-5, #variationSection .col-md-2 { margin-bottom:10px; } }
     </style>
 @endsection
@@ -350,8 +388,9 @@
         $(document).ready(function() {
             // Initialize Summernote editor
             $('#productDescription').summernote({
-                height: 140,
-                minHeight: 140,
+                placeholder: 'Describe your product...',
+                height: 180,
+                minHeight: 180,
                 maxHeight: 500,
                 focus: false,
                 lang: 'en-US',
@@ -425,6 +464,11 @@
             const attributeName = attributeSelect.options[attributeSelect.selectedIndex].getAttribute('data-name');
             const attributeId = attributeSelect.value;
 
+            if (Array.from(attributeList.querySelectorAll('input[name="attributes[]"]')).some(input => JSON.parse(input.value).id === attributeId)) {
+                showWarningAlert('Option already added', 'Remove the existing option before adding it again with different values.');
+                return;
+            }
+
             const selectedOptions = attributeValue.select2('data');
             const valueNames = selectedOptions.map(option => option.text);
             const valueIds = selectedOptions.map(option => option.id);
@@ -433,7 +477,7 @@
             pill.className = 'attribute-pill';
             pill.innerHTML = `
             <strong>${attributeName}:</strong> ${valueNames.join(', ')}
-            <i class="bi bi-x" onclick="removeAttribute(this)"></i>
+            <button type="button" class="attribute-remove" aria-label="Remove ${attributeName} option" onclick="removeAttribute(this)">&times;</button>
             <input type="hidden" name="attributes[]" value='{
                 "id":"${attributeId}",
                 "name":"${attributeName}",
@@ -443,13 +487,20 @@
         `;
 
             attributeList.appendChild(pill);
+            document.getElementById('variationOptionsEmpty').hidden = true;
 
-            attributeSelect.value = '';
-            attributeValue.val(null).trigger('change');
+            $(attributeSelect).val(null).trigger('change');
+            attributeSelect.querySelector(`option[value="${CSS.escape(attributeId)}"]`).disabled = true;
+            $(attributeSelect).trigger('change.select2');
         }
 
         function removeAttribute(element) {
+            const attributeId = JSON.parse(element.parentElement.querySelector('input[name="attributes[]"]').value).id;
             element.parentElement.remove();
+            const option = document.querySelector(`#attributeSelect option[value="${CSS.escape(attributeId)}"]`);
+            if (option) option.disabled = false;
+            $('#attributeSelect').trigger('change.select2');
+            document.getElementById('variationOptionsEmpty').hidden = !!document.querySelector('#attributeList .attribute-pill');
         }
 
         function generateCombinations(attributes) {
@@ -522,18 +573,19 @@
 
                 row.innerHTML = `
                 <td>${variationName}</td>
+                <td><div class="variation-image-picker"><img class="variation-image-preview" alt="" hidden><label class="variation-image-button">Choose image<input type="file" class="variation-image-input" accept="image/jpeg,image/png,image/webp" aria-label="Choose variation image" hidden onchange="cropVariationImage(this)"></label><input type="file" name="variation_images[${index}]" hidden></div></td>
                 <td>
                     <input type="number" name="variation_prices[${index}][sell]" class="form-control form-control-sm" value="${basePrice}" step="0.01" required>
                     <input type="hidden" name="variation_prices[${index}][base]" value="${basePrice}">
                 </td>
                 <td><input type="number" name="variation_prices[${index}][cost]" class="form-control form-control-sm" value="${costPrice}" step="0.01" required></td>
                 <td><input type="text" name="variation_prices[${index}][sku]" class="form-control form-control-sm" value="${variationSku}" required></td>
-                <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="removeVariation(this)"><i class="bi bi-trash"></i></button></td>
+                <td class="text-center"><button type="button" class="variation-remove" onclick="removeVariation(this)" aria-label="Remove variation" title="Remove variation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 10v7M14 10v7"/></svg></button></td>
             `;
 
                 const variationData = document.createElement('input');
                 variationData.type = 'hidden';
-                variationData.name = 'variations[]';
+                variationData.name = `variations[${index}]`;
                 variationData.value = JSON.stringify({
                     combination: combination,
                     attributeData: Array.from(attributeInputs).map(input => JSON.parse(input.value))
@@ -552,6 +604,55 @@
         let imageQueue = [];
         let currentProcessingIndex = 0;
         let croppedProductImages = [];
+
+        function cropVariationImage(input) {
+            const file = input.files[0];
+            if (!file) return;
+            input.value = '';
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+                showWarningAlert('Invalid image', 'Choose a JPEG, PNG or WebP image no larger than 2 MB.');
+                return;
+            }
+            const picker = input.closest('.variation-image-picker');
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const modalElement = document.getElementById('cropperModal');
+                const image = document.getElementById('cropperImage');
+                const cropButton = document.getElementById('cropAndSave');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                let cropper;
+                image.src = event.target.result;
+                const shown = () => { cropper = new Cropper(image, { aspectRatio: 1, viewMode: 1, autoCropArea: 1, responsive: true }); };
+                const save = () => {
+                    if (!cropper) return;
+                    cropButton.disabled = true;
+                    cropper.getCroppedCanvas({ width: 500, height: 500, imageSmoothingQuality: 'high' }).toBlob(blob => {
+                        cropButton.disabled = false;
+                        if (!blob) { showWarningAlert('Image error', 'Could not crop this image. Please try again.'); return; }
+                        const files = new DataTransfer();
+                        files.items.add(new File([blob], 'variation.jpg', { type: 'image/jpeg' }));
+                        picker.querySelector('input[name^="variation_images"]').files = files.files;
+                        const preview = picker.querySelector('.variation-image-preview');
+                        const previewReader = new FileReader();
+                        previewReader.onload = () => { preview.src = previewReader.result; preview.hidden = false; };
+                        previewReader.readAsDataURL(blob);
+                        picker.querySelector('.variation-image-button').firstChild.textContent = 'Change';
+                        modal.hide();
+                    }, 'image/jpeg', 0.9);
+                };
+                const hidden = () => {
+                    modalElement.removeEventListener('shown.bs.modal', shown);
+                    modalElement.removeEventListener('hidden.bs.modal', hidden);
+                    cropButton.removeEventListener('click', save);
+                    if (cropper) cropper.destroy();
+                };
+                modalElement.addEventListener('shown.bs.modal', shown);
+                modalElement.addEventListener('hidden.bs.modal', hidden);
+                cropButton.addEventListener('click', save);
+                modal.show();
+            };
+            reader.readAsDataURL(file);
+        }
 
         document.getElementById('productImages').addEventListener('change', function(e) {
             if (this.files && this.files.length > 0) {
@@ -737,7 +838,7 @@
                     previewItem.innerHTML = `
                     <img src="${img.dataUrl}" alt="Preview">
                     <button type="button" class="remove-btn" aria-label="Remove image ${index + 1}" onclick="removeProductImage(${index})">
-                        <i class="bi bi-x-lg"></i>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                     </button>
                     <div class="image-counter">${index + 1}</div>
                 `;

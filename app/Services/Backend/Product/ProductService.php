@@ -77,10 +77,13 @@ class ProductService {
             'warranty_days'     => 'nullable|integer|min:0',
             'expiry_days'       => 'nullable|integer|min:0',
             'images.*'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'variation_images'  => 'nullable|array',
+            'variation_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'variations'        => 'required_if:type,variable|array',
             'variations.*'      => 'nullable|string',
         ]);
 
+        $variationImagePaths = [];
         try {
             DB::beginTransaction();
             // check duplicate name 
@@ -245,6 +248,26 @@ class ProductService {
                     $variation->deleted    = ProductVariation::DELETED_NO;
                     $variation->save();
 
+                    if ($request->hasFile("variation_images.$variationIndex")) {
+                        $path = $request->file("variation_images.$variationIndex")->store('products/' . $product->id, 'public');
+                        if ($path === false) {
+                            throw new \RuntimeException('Could not store variation image');
+                        }
+                        $variationImagePaths[] = $path;
+                        $image = new ProductImage();
+                        $image->product_id = $product->id;
+                        $image->product_variation_id = $variation->id;
+                        $image->type = ProductImage::IMAGE_TYPE_VARIATION;
+                        $image->image = $path;
+                        $image->status = ProductImage::STATUS_ACTIVE;
+                        $image->created_by = Auth::id();
+                        $image->updated_by = Auth::id();
+                        $image->created_at = now();
+                        $image->updated_at = now();
+                        $image->deleted = ProductImage::DELETED_NO;
+                        $image->save();
+                    }
+
                     // Create variation details for each attribute combination
                     foreach ($variationData['attributeData'] as $attribute) {
                         $templateId = $attribute['id'];
@@ -319,6 +342,7 @@ class ProductService {
 
         } catch (\Exception $e) {
             DB::rollBack();
+            Storage::disk('public')->delete($variationImagePaths);
 
             return response()->json([
                 'status'  => 500,

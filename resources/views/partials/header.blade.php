@@ -1,92 +1,10 @@
-@php
-    $cartCount = count(session('cart', []));
-    $isHomePage = Route::currentRouteName() === 'frontend.home';
-@endphp
-<header class="site-header">
-    <div class="header-topbar py-2">
-        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span>New season arrivals live now. Free delivery on selected orders.</span>
-            <div class="d-flex align-items-center gap-3">
-                <a href="{{ route('frontend.collections') }}">Collections</a>
-                <a href="{{ route('frontend.contact') }}">Support</a>
-                <a href="{{ route('frontend.conditions') }}">Policies</a>
-            </div>
-        </div>
+@php $cartCount = count(session('cart', [])); @endphp
+<div class="atelier-announcement"><span>THE EVERYDAY EDIT</span><span>Thoughtful style for every day <b>✳</b></span><a href="{{ route('frontend.shop') }}">DISCOVER MORE ↗</a></div>
+<header class="site-header storefront-navbar atelier-header" id="storefrontNavbar">
+    <div class="atelier-nav">
+        <button class="atelier-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#frontendNavbar" aria-controls="frontendNavbar" aria-expanded="false" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+        <a class="atelier-brand" href="{{ route('frontend.home') }}"><img src="{{ $global_company?->show_image ?: asset('images/logo/logo.png') }}" alt="{{ $global_company?->name ?? 'Fashion store' }}"></a>
+        <nav class="navbar-expand-lg atelier-menu" aria-label="Main navigation"><div class="collapse navbar-collapse" id="frontendNavbar"><ul class="navbar-nav"><li><a class="{{ Route::is('frontend.home') ? 'active' : '' }}" href="{{ route('frontend.home') }}">Home</a></li><li><a class="{{ Route::is('frontend.shop') ? 'active' : '' }}" href="{{ route('frontend.shop') }}">Shop</a></li><li><a href="{{ route('frontend.home') }}#shop-categories">Categories</a></li><li><a href="{{ route('frontend.collections') }}">Collections</a></li><li><a href="{{ route('frontend.contact') }}">Contact</a></li></ul><form class="atelier-mobile-search" action="{{ route('frontend.shop') }}" method="get"><input type="search" name="search" placeholder="Search products" aria-label="Search products"><button aria-label="Search"><i class="fa-solid fa-arrow-right"></i></button></form></div></nav>
+        <div class="atelier-actions"><form class="atelier-search" action="{{ route('frontend.shop') }}" method="get"><button aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button><input type="search" name="search" value="{{ request('search') }}" placeholder="Search" aria-label="Search products"></form><a href="{{ route('frontend.wishlist') }}" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></a>@if(Auth::guard('customer')->check())<a href="{{ route('frontend.customer.account') }}" aria-label="Account"><i class="fa-regular fa-user"></i></a>@else<a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" aria-label="Sign in"><i class="fa-regular fa-user"></i></a>@endif<a class="atelier-cart" href="{{ route('frontend.cart.index') }}" aria-label="Shopping bag"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count">{{ $cartCount }}</span></a></div>
     </div>
-
-    <nav class="navbar navbar-expand-lg storefront-navbar" id="storefrontNavbar">
-        <div class="container">
-            <a class="navbar-brand storefront-brand" href="{{ route('frontend.home') }}">
-                <img class="storefront-brand-logo" src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}"
-                    alt="{{ $global_company?->name }}">
-                <span class="storefront-brand-copy">
-                    <small class="storefront-brand-kicker">Ecommerce Store</small>
-                    <span class="storefront-brand-title">{{ $global_company?->name ?? config('app.name') }}</span>
-                </span>
-            </a>
-
-            <button class="navbar-toggler storefront-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#frontendNavbar" aria-controls="frontendNavbar" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="frontendNavbar">
-                <ul class="navbar-nav mx-auto align-items-lg-center mb-3 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('frontend.home') ? 'active' : '' }}"
-                            href="{{ route('frontend.home') }}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('frontend.shop') ? 'active' : '' }}"
-                            href="{{ route('frontend.shop') }}">Shop</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            Categories
-                        </a>
-                        <ul class="dropdown-menu storefront-dropdown">
-                            @foreach ($global_categories as $category)
-                                <li>
-                                    <a class="dropdown-item"
-                                        href="{{ route('frontend.shop', ['category_id' => $category->id]) }}">
-                                        {{ $category->name }}
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::currentRouteName() == 'frontend.collections' ? 'active' : '' }}"
-                            href="{{ route('frontend.collections') }}">Collections</a>
-                    </li>
-                </ul>
-
-                <div class="storefront-actions">
-                    <a href="{{ route('frontend.wishlist') }}" class="storefront-action-btn" aria-label="Wishlist">
-                        <i class="fa-regular fa-heart"></i>
-                    </a>
-
-                    @if (Auth::guard('customer')->check())
-                        <a href="{{ route('frontend.customer.account') }}" class="storefront-action-btn" aria-label="Account">
-                            <i class="fa-regular fa-user"></i>
-                        </a>
-                    @else
-                        <a href="javascript:void(0)" class="storefront-action-btn" aria-label="Sign In"
-                            data-bs-toggle="modal" data-bs-target="#loginModal">
-                            <i class="fa-regular fa-user"></i>
-                        </a>
-                    @endif
-
-                    <a href="{{ route('frontend.checkout') }}" class="storefront-action-btn storefront-cart-btn"
-                        aria-label="Cart">
-                        <i class="fa-solid fa-bag-shopping"></i>
-                        <span class="storefront-badge">{{ $cartCount }}</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </nav>
 </header>
-<div class="storefront-header-spacer"></div>

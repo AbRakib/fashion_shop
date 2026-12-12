@@ -16,61 +16,12 @@ use Illuminate\Support\Facades\Auth;
 
 class FrontendController extends Controller {
     public function index() {
-        $sliders = Slider::where('deleted', Slider::DELETED_NO)
-            ->where('status', Slider::STATUS_ACTIVE)
-            ->get();
+        $featured = $this->publishedProductsQuery()->where('is_featured', Product::IS_FEATURED_YES)->take(8)->get();
+        if ($featured->isEmpty()) {
+            $featured = $this->publishedProductsQuery()->take(8)->get();
+        }
 
-        $categories = Category::where('deleted', Category::DELETED_NO)
-            ->where('status', Category::STATUS_ACTIVE)
-            ->get();
-
-        $subCategories = SubCategory::where('deleted', Category::DELETED_NO)
-            ->where('status', SubCategory::STATUS_ACTIVE)
-            ->take(16)
-            ->get();
-
-        $homeCategorySections = Category::where('deleted', Category::DELETED_NO)
-            ->where('status', Category::STATUS_ACTIVE)
-            ->whereHas('products', function ($query) {
-                $query->where('status', Product::STATUS_ACTIVE)
-                    ->where('is_published', Product::IS_PUBLISHED_YES);
-            })
-            ->orderBy('name')
-            ->get()
-            ->map(function ($category) {
-                $category->latestProducts = Product::with('productImages')
-                    ->where('deleted', Product::DELETED_NO)
-                    ->where('status', Product::STATUS_ACTIVE)
-                    ->where('is_published', Product::IS_PUBLISHED_YES)
-                    ->where('product_category_id', $category->id)
-                    ->latest('created_at')
-                    ->take(12)
-                    ->get();
-
-                return $category;
-            })
-            ->filter(function ($category) {
-                return $category->latestProducts->isNotEmpty();
-            })
-            ->values();
-
-        $bestSellers = Product::where('deleted', Category::DELETED_NO)
-            ->where('status', SubCategory::STATUS_ACTIVE)
-            ->where('is_best_sell', Product::IS_BEST_SELL_YES)
-            ->where('is_published', Product::IS_PUBLISHED_YES)
-            ->orderBy('created_at', 'desc')
-            ->take(4)
-            ->get();
-
-        $featured = Product::where('deleted', Category::DELETED_NO)
-            ->where('status', SubCategory::STATUS_ACTIVE)
-            ->where('is_featured', Product::IS_FEATURED_YES)
-            ->where('is_published', Product::IS_PUBLISHED_YES)
-            ->orderBy('created_at', 'desc')
-            ->take(4)
-            ->get();
-
-        return view('home', compact('categories', 'subCategories', 'homeCategorySections', 'bestSellers', 'featured', 'sliders'));
+        return view('home', compact('featured'));
     }
 
     public function shop() {
@@ -253,6 +204,10 @@ class FrontendController extends Controller {
             ->where('deleted', Product::DELETED_NO)
             ->where('status', Product::STATUS_ACTIVE)
             ->where('is_published', Product::IS_PUBLISHED_YES);
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . trim($request->search) . '%');
+        }
 
         if ($request->filled('category_id')) {
             $query->where('product_category_id', $request->category_id);

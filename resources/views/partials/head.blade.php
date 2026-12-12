@@ -35,6 +35,8 @@
     <link rel="stylesheet" href="{{ asset('admin/libs/owl.carousel/assets/owl.theme.default.min.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/style.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/reference-home.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/storefront-chrome.css') }}">
     @yield('css')
 </head>
 <body class="bg-white text-dark">

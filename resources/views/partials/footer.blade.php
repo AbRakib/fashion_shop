@@ -28,135 +28,21 @@
     }
 @endphp
 
-<!-- Footer -->
-<footer class="site-footer pt-5 pb-3">
-    <div class="container footer-wrap">
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-
-            <!-- Logo & Description -->
-            <div class="col">
-                <div class="footer-column footer-brand">
-                    <div class="d-flex align-items-center mb-3">
-                        <img src="{{ $global_company?->show_image ?: asset('admin/images/default_logo.webp') }}" alt="" class="img-fluid">
-                    </div>
-                    <p class="footer-text">
-                        {{$global_company?->overview}}
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        @if ($global_company?->facebook)
-                            <a href="{{ $global_company->facebook }}" class="social-link" target="_blank" rel="noopener noreferrer">
-                                <i class="fab fa-facebook-f"></i>
-                            </a>
-                        @endif
-                        @if ($global_company?->instagram)
-                            <a href="{{ $global_company->instagram }}" class="social-link" target="_blank" rel="noopener noreferrer">
-                                <i class="fab fa-instagram"></i>
-                            </a>
-                        @endif
-                        @if ($global_company?->tiktok)
-                            <a href="{{ $global_company->tiktok }}" class="social-link" target="_blank" rel="noopener noreferrer">
-                                <i class="fab fa-tiktok"></i>
-                            </a>
-                        @endif
-                        @if ($whatsappNumber !== '')
-                            <a href="https://wa.me/{{ $whatsappNumber }}" class="social-link" target="_blank" rel="noopener noreferrer">
-                                <i class="fab fa-whatsapp"></i>
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            <!-- Category Links -->
-            <div class="col">
-                <div class="footer-column">
-                    <h5 class="footer-title">Categories</h5>
-                    <ul class="list-unstyled footer-links mb-0">
-                        @forelse ($global_categories as $category)
-                            <li>
-                                <a href="{{ route('frontend.shop', ['category_id' => $category->id]) }}"
-                                    class="footer-link">
-                                    {{ $category->name }}
-                                </a>
-                            </li>
-                        @empty
-                            <li>
-                                <span class="footer-link">No categories found</span>
-                            </li>
-                        @endforelse
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Help Links -->
-            <div class="col">
-                <div class="footer-column">
-                    <h5 class="footer-title">Help</h5>
-                    <ul class="list-unstyled footer-links mb-0">
-                        <li>
-                            <a href="#" class="footer-link">Customer Service</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('frontend.customer.account') }}" class="footer-link">My Account</a>
-                        </li>
-                        <li>
-                            <a href="#" class="footer-link">Find a Store</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('frontend.conditions') }}" class="footer-link">Legal & Privacy</a>
-                        </li>
-                        <li>
-                            <a href="{{ route('frontend.contact') }}" class="footer-link">Contact</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Contact -->
-            <div class="col">
-                <div class="footer-column">
-                    <h5 class="footer-title">Contact</h5>
-                    <ul class="list-unstyled footer-contact mb-0">
-                        <li class="d-flex align-items-start gap-3">
-                            <span class="contact-icon">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </span>
-                            <a href="https://www.google.com/maps/search/{{ urlencode($global_company->address ?? '') }}" target="_blank" rel="noopener noreferrer" class="footer-link">
-                                {{ $global_company->address ?? '' }}
-                            </a>
-                        </li>
-                        <li class="d-flex align-items-center gap-3">
-                            <span class="contact-icon">
-                                <i class="fas fa-phone"></i>
-                            </span>
-                            @if ($whatsappNumber !== '')
-                                <a href="https://wa.me/{{ $whatsappNumber }}?text={{ urlencode('Hello, I would like to know more about your products.') }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="footer-link">
-                                    {{ $global_company->phone ?? '' }}
-                                </a>
-                            @else
-                                <span class="footer-link">{{ $global_company->phone ?? '' }}</span>
-                            @endif
-                        </li>
-                        <li class="d-flex align-items-center gap-3">
-                            <span class="contact-icon">
-                                <i class="fas fa-envelope"></i>
-                            </span>
-                            <a href="mailto:{{ $global_company->email ?? '' }}" class="footer-link">
-                                {{ $global_company->email ?? '' }}
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
+<footer class="site-footer atelier-footer">
+    <div class="atelier-footer-inner">
+        <div class="atelier-footer-intro"><div><span class="atelier-footer-kicker">A LITTLE MORE YOU, EVERY DAY</span><h2>Good style.<br><em>Good days.</em></h2></div><a href="{{ route('frontend.shop') }}" class="atelier-footer-cta">EXPLORE THE COLLECTION <span>↗</span></a></div>
+        <div class="atelier-footer-grid">
+            <div class="atelier-footer-about"><a href="{{ route('frontend.home') }}" class="atelier-footer-logo"><img src="{{ $global_company?->show_image ?: asset('images/logo/logo.png') }}" alt="{{ $global_company?->name ?? 'Fashion store' }}"></a><p>{{ $global_company?->overview ?: 'Thoughtful pieces for the moments that make every day yours.' }}</p><div class="atelier-socials">
+                @if ($global_company?->facebook)<a href="{{ $global_company->facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>@endif
+                @if ($global_company?->instagram)<a href="{{ $global_company->instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>@endif
+                @if ($global_company?->tiktok)<a href="{{ $global_company->tiktok }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>@endif
+                @if ($whatsappNumber !== '')<a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>@endif
+            </div></div>
+            <div><h3>EXPLORE</h3><ul><li><a href="{{ route('frontend.shop') }}">Shop all</a></li><li><a href="{{ route('frontend.collections') }}">Collections</a></li><li><a href="{{ route('frontend.home') }}#shop-categories">Categories</a></li><li><a href="{{ route('frontend.wishlist') }}">Wishlist</a></li></ul></div>
+            <div><h3>HERE TO HELP</h3><ul><li><a href="{{ route('frontend.contact') }}">Contact us</a></li><li><a href="{{ route('frontend.customer.account') }}">My account</a></li><li><a href="{{ route('frontend.conditions') }}">Terms & privacy</a></li></ul></div>
+            <div><h3>GET IN TOUCH</h3><p class="atelier-contact-copy">We'd love to hear from you.</p><ul>@if($global_company?->email)<li><a href="mailto:{{ $global_company->email }}">{{ $global_company->email }}</a></li>@endif @if($global_company?->phone)<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $global_company->phone) }}">{{ $global_company->phone }}</a></li>@endif @if($global_company?->address)<li><a href="https://www.google.com/maps/search/{{ urlencode($global_company->address) }}" target="_blank" rel="noopener noreferrer">{{ $global_company->address }}</a></li>@endif</ul></div>
         </div>
-
-        <div class="footer-bottom d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start fw-semibold">
-            <p class="m-0">{{ $global_company?->name }} &copy; {{ date('Y') }} Fashion Store. All rights reserved.</p>
-        </div>
+        <div class="atelier-footer-bottom"><span>© {{ date('Y') }} {{ $global_company?->name ?: 'Fashion Store' }}. All rights reserved.</span><span>MADE FOR YOUR EVERYDAY <b>✳</b></span><a href="{{ route('frontend.conditions') }}">TERMS & PRIVACY</a></div>
     </div>
 </footer>
 
