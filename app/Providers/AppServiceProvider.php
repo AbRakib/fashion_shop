@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Products\Category;
+use App\Models\Products\Product;
 use App\Models\Settings\Setting;
 use App\Models\Settings\ShippingDelivery;
 use Illuminate\Support\ServiceProvider;
@@ -26,15 +27,19 @@ class AppServiceProvider extends ServiceProvider {
                 return;
             }
 
-           $view->with('global_categories', $this->global_categories());
+           $view->with('global_categories', $this->global_categories(in_array($view->name(), ['home', 'partials.home-header'], true)));
            $view->with('global_company', $this->global_company());
            $view->with('global_shipping_delivery', $this->global_shipping_delivery());
         });
     }
 
-    public function global_categories() {
+    public function global_categories(bool $withSubcategories = false) {
         $global_categories = Category::where('deleted', Category::DELETED_NO)
             ->where('status', Category::STATUS_ACTIVE)
+            ->when($withSubcategories, fn ($query) => $query->with('subcategories'))
+            ->when($withSubcategories, fn ($query) => $query->withCount(['products' => fn ($products) => $products
+                ->where('status', Product::STATUS_ACTIVE)
+                ->where('is_published', Product::IS_PUBLISHED_YES)]))
             ->get();
         return $global_categories;
     }

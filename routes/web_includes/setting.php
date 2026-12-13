@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Setting\BannerController;
 use App\Http\Controllers\Setting\CurrierController;
 use App\Http\Controllers\Setting\DeliveryChargeController;
 use App\Http\Controllers\Setting\PaymentMethodController;
@@ -41,6 +42,16 @@ Route::prefix('/admin')->middleware('auth')->group(function () {
         Route::get('/{id}/delete', [SliderController::class, 'delete'])->name('backend.slider.delete');
     });
     
+    Route::prefix('banners')->group(function () {
+        Route::get('/', [BannerController::class, 'index'])->name('backend.banner.index');
+        Route::post('/filtered', [BannerController::class, 'filtered'])->name('backend.banner.filtered');
+        Route::post('/store', [BannerController::class, 'store'])->name('backend.banner.store');
+        Route::get('/{id}/edit', [BannerController::class, 'edit'])->name('backend.banner.edit');
+        Route::post('/{id}/update', [BannerController::class, 'update'])->name('backend.banner.update');
+        Route::get('/{id}/toggle-status', [BannerController::class, 'toggleStatus'])->name('backend.banner.toggle.status');
+        Route::get('/{id}/delete', [BannerController::class, 'delete'])->name('backend.banner.delete');
+    });
+
     //Route payment method settings
     Route::prefix('payment-method')->group(function () {
         Route::get('/', [PaymentMethodController::class, 'index'])->name('backend.payment.method.index');

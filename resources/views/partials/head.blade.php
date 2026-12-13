@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="{{ asset('frontend/custom.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/reference-home.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/storefront-chrome.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/shop-home.css') }}">
     @yield('css')
 </head>
 <body class="bg-white text-dark">

@@ -92,7 +92,10 @@
                             <a href="{{ route('backend.currier.index') }}"><i class="fa-solid fa-truck submenu-icon" aria-hidden="true"></i><span>Currier Setup</span></a>
                         </li>
                         <li>
-                            <a href="{{ route('backend.slider.index') }}"><i class="fa-solid fa-image submenu-icon" aria-hidden="true"></i><span>Slider & Banners</span></a>
+                            <a href="{{ route('backend.slider.index') }}"><i class="fa-solid fa-image submenu-icon" aria-hidden="true"></i><span>Slider</span></a>
+                        </li>
+                        <li>
+                            <a href="{{ route('backend.banner.index') }}"><i class="fa-solid fa-images submenu-icon" aria-hidden="true"></i><span>Banners</span></a>
                         </li>
                         <li>
                             <a href="{{ route('backend.payment.method.index') }}"><i class="fa-solid fa-credit-card submenu-icon" aria-hidden="true"></i><span>Payment Method</span></a>
@@ -114,5 +117,5 @@
             </ul>
         </div>
     </div>
-    <div class="sidebar-promo"><strong>Grow Your Fashion<br>Brand</strong><a href="{{ route('backend.slider.index') }}">Manage Banners <span>→</span></a></div>
+    <div class="sidebar-promo"><strong>Grow Your Fashion<br>Brand</strong><a href="{{ route('backend.banner.index') }}">Manage Banners <span>→</span></a></div>
 </div>

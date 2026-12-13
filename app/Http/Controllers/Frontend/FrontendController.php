@@ -11,6 +11,7 @@ use App\Models\Sales\Wishlist;
 use App\Models\Settings\DeliveryCharge;
 use App\Models\Settings\PaymentMethod;
 use App\Models\Settings\Slider;
+use App\Models\Settings\Banner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,7 +22,10 @@ class FrontendController extends Controller {
             $featured = $this->publishedProductsQuery()->take(8)->get();
         }
 
-        return view('home', compact('featured'));
+        $sliders = Slider::where('deleted', Slider::DELETED_NO)->where('status', Slider::STATUS_ACTIVE)->get();
+        $banners = Banner::where('deleted', Banner::DELETED_NO)->where('status', Banner::STATUS_ACTIVE)->orderBy('id')->take(2)->get();
+
+        return view('home', compact('featured', 'sliders', 'banners'));
     }
 
     public function shop() {
@@ -52,6 +56,22 @@ class FrontendController extends Controller {
             'status' => 200,
             'view'   => $view,
         ]);
+    }
+
+    public function searchSuggestions(Request $request) {
+        if (trim((string) $request->query('search')) === '') {
+            return response()->json([]);
+        }
+
+        return response()->json($this->shopProductsQuery($request)->take(6)->get()->map(function ($product) {
+            return [
+                'name' => $product->name,
+                'url' => route('frontend.details', $product->slug),
+                'image' => $product->productImages->first()?->show_image ?? asset('images/default.png'),
+                'base_price' => (float) $product->base_price,
+                'sell_price' => (float) $product->sell_price,
+            ];
+        }));
     }
 
     public function homeProductsData(Request $request) {
@@ -167,7 +187,7 @@ class FrontendController extends Controller {
             ->values();
 
         $wishlistProductIds = $wishlistProducts->pluck('id')->filter()->all();
-        $recommendedProducts = Product::with('productImages')
+        $recommendedProducts = Product::with(['productImages', 'variations'])
             ->where('deleted', Product::DELETED_NO)
             ->where('status', Product::STATUS_ACTIVE)
             ->when(!empty($wishlistProductIds), function ($query) use ($wishlistProductIds) {
@@ -192,7 +212,7 @@ class FrontendController extends Controller {
     }
 
     private function publishedProductsQuery() {
-        return Product::with('productImages')
+        return Product::with(['productImages', 'variations'])
             ->where('deleted', Category::DELETED_NO)
             ->where('status', SubCategory::STATUS_ACTIVE)
             ->where('is_published', Product::IS_PUBLISHED_YES)
@@ -200,7 +220,7 @@ class FrontendController extends Controller {
     }
 
     private function shopProductsQuery(Request $request) {
-        $query = Product::with(['productImages', 'category'])
+        $query = Product::with(['productImages', 'category', 'variations'])
             ->where('deleted', Product::DELETED_NO)
             ->where('status', Product::STATUS_ACTIVE)
             ->where('is_published', Product::IS_PUBLISHED_YES);
