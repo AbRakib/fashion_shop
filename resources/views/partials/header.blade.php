@@ -44,7 +44,7 @@
             @endif
             <a href="{{ route('frontend.wishlist') }}">
                 <i class="fa-regular fa-heart"></i><span><small>Favorites</small>Wishlist</span></a><a
-                href="{{ route('frontend.cart.index') }}"><i
+                href="{{ route('frontend.checkout') }}" class="cart-drawer-trigger" aria-haspopup="dialog" aria-controls="cart-drawer"><i
                     class="fa-solid fa-bag-shopping"></i><span><small>Cart</small><span
                         class="cart-count">{{ $cartCount }}</span></span></a>
         </div>
@@ -93,10 +93,83 @@
                 </div>
             </div>
         </div><a href="{{ route('frontend.home') }}">Home</a><a href="{{ route('frontend.shop') }}">Shop</a><a
-            href="{{ route('frontend.collections') }}">Collections</a><a
             href="{{ route('frontend.contact') }}">Contact</a>
     </div>
 </nav>
+
+
+<div class="cart-drawer-backdrop" hidden></div>
+<aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-hidden="true" inert>
+    <div class="cart-drawer-header"><h2 id="cart-drawer-title"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Shopping Cart <span class="cart-drawer-count">{{ $cartCount }}</span></h2><button type="button" class="cart-drawer-close" aria-label="Close cart">&times;</button></div>
+    <div class="cart-drawer-items" aria-live="polite"><p>Loading cart…</p></div>
+    <div class="cart-drawer-footer">
+        <div class="cart-drawer-summary"><span>Subtotal</span><strong class="cart-drawer-subtotal">৳0</strong></div>
+        <div class="cart-drawer-summary cart-drawer-total"><span>Total</span><strong class="cart-drawer-total-value">৳0</strong></div>
+        <div class="cart-drawer-actions"><a href="{{ route('frontend.checkout') }}" class="cart-drawer-view"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> View Cart</a><a href="{{ route('frontend.checkout') }}" class="cart-drawer-checkout">Checkout <span aria-hidden="true">→</span></a></div>
+        <div class="cart-drawer-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure Checkout</div>
+    </div>
+</aside>
+<style>
+.cart-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1090}.cart-drawer-backdrop[hidden]{display:none}.cart-drawer{position:fixed;z-index:1091;right:0;top:0;height:100dvh;width:min(448px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;box-shadow:0 0 24px #0002;color:#111827}.cart-drawer.is-open{transform:translateX(0)}.cart-drawer-header{background:#ff6000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:20px;height:70px;flex-shrink:0}.cart-drawer-header h2{font-size:20px;font-weight:700;margin:0;color:inherit}.cart-drawer-header h2 i{font-size:17px;margin-right:8px}.cart-drawer-count{font-size:13px;background:#ffffff45;border-radius:20px;padding:3px 9px;margin-left:5px}.cart-drawer-close{border:0;background:none;color:white;font-size:27px;line-height:1;cursor:pointer}.cart-drawer-items{flex:1;overflow:auto;padding:16px 20px}.cart-drawer-item{display:flex;gap:12px;margin-bottom:20px}.cart-drawer-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.cart-drawer-item-main{flex:1;min-width:0}.cart-drawer-item-name{font-size:15px;font-weight:600;margin:0}.cart-drawer-item-meta{font-size:13px;color:#94a3b8}.cart-drawer-item-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.cart-drawer-quantity{display:flex;border:1px solid #e1e5eb;border-radius:6px;overflow:hidden}.cart-drawer-quantity button,.cart-drawer-quantity span{height:32px;min-width:32px;border:0;background:#fff;text-align:center;line-height:32px}.cart-drawer-quantity button{cursor:pointer;color:#64748b;font-size:18px}.cart-drawer-quantity button:disabled{opacity:.4}.cart-drawer-quantity span{border-left:1px solid #e1e5eb;border-right:1px solid #e1e5eb}.cart-drawer-remove{border:0;background:none;color:#64748b;cursor:pointer;font-size:12px;padding:5px 0}.cart-drawer-footer{background:#f8f9fa;border-top:1px solid #e5e7eb;padding:20px;flex-shrink:0}.cart-drawer-summary{display:flex;justify-content:space-between;padding:10px 0;color:#64748b;border-bottom:1px solid #eee}.cart-drawer-summary strong,.cart-drawer-total{color:#111827}.cart-drawer-total{font-weight:700;border:0}.cart-drawer-total strong{font-size:20px}.cart-drawer-actions{display:flex;gap:12px;margin-top:10px}.cart-drawer-actions a{flex:1;text-align:center;padding:12px 5px;border-radius:10px;font-weight:700;text-decoration:none}.cart-drawer-view{border:2px solid #e2e5e9;color:#334155}.cart-drawer-checkout{background:#ff6000;color:white}.cart-drawer-secure{text-align:center;color:#94a3b8;font-size:12px;margin-top:18px}.cart-drawer-secure i{margin-right:6px}.cart-drawer-error{color:#b91c1c;font-size:14px}@media(prefers-reduced-motion:reduce){.cart-drawer{transition:none}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const trigger = document.querySelector('.cart-drawer-trigger'), drawer = document.getElementById('cart-drawer'), backdrop = document.querySelector('.cart-drawer-backdrop');
+    const items = drawer.querySelector('.cart-drawer-items'), close = drawer.querySelector('.cart-drawer-close');
+    const money = value => '৳' + Number(value || 0).toLocaleString(undefined, {maximumFractionDigits: 2});
+    let previousOverflow = '', previousFocus = null;
+    function setOpen(open) {
+        if (open && !drawer.classList.contains('is-open')) {
+            previousOverflow = document.body.style.overflow;
+            previousFocus = document.activeElement;
+        }
+        drawer.classList.toggle('is-open', open); drawer.setAttribute('aria-hidden', String(!open)); drawer.inert = !open; backdrop.hidden = !open;
+        document.body.style.overflow = open ? 'hidden' : previousOverflow;
+        if (open) { loadCart(); close.focus({preventScroll: true}); }
+        else if (previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll: true});
+    }
+    async function loadCart() {
+        try {
+            const response = await fetch(@json(route('frontend.cart.index')), {headers: {'Accept': 'application/json'}});
+            if (!response.ok) throw new Error();
+            const data = await response.json(); items.replaceChildren(); let total = 0;
+            document.querySelectorAll('.cart-count, .cart-drawer-count').forEach(el => el.textContent = data.cart_count);
+            if (!data.items.length) { const empty = document.createElement('p'); empty.textContent = 'Your cart is empty.'; items.append(empty); }
+            data.items.forEach(product => {
+                const price = Number(product.price), quantity = Number(product.quantity); total += price * quantity;
+                const row = document.createElement('div'); row.className = 'cart-drawer-item';
+                const image = document.createElement('img'); image.src = product.image; image.alt = '';
+                const main = document.createElement('div'); main.className = 'cart-drawer-item-main';
+                const name = document.createElement('p'); name.className = 'cart-drawer-item-name'; name.textContent = product.name;
+                const meta = document.createElement('div'); meta.className = 'cart-drawer-item-meta'; meta.textContent = money(price) + ' × ' + quantity + (product.variation_item ? ' · ' + product.variation_item : '');
+                const bottom = document.createElement('div'); bottom.className = 'cart-drawer-item-bottom';
+                const controls = document.createElement('div'); controls.className = 'cart-drawer-quantity';
+                const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'Decrease quantity of ' + product.name); minus.disabled = quantity <= 1;
+                const count = document.createElement('span'); count.textContent = quantity;
+                const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'Increase quantity of ' + product.name);
+                minus.onclick = () => update(product.id, quantity - 1); plus.onclick = () => update(product.id, quantity + 1);
+                controls.append(minus, count, plus); const line = document.createElement('strong'); line.textContent = money(price * quantity); bottom.append(controls, line);
+                const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'cart-drawer-remove'; remove.textContent = 'Remove'; remove.onclick = () => update(product.id, 0);
+                main.append(name, meta, bottom, remove); row.append(image, main); items.append(row);
+            });
+            drawer.querySelector('.cart-drawer-subtotal').textContent = money(total); drawer.querySelector('.cart-drawer-total-value').textContent = money(total);
+        } catch (_) { items.textContent = 'Unable to load your cart. Please try again.'; }
+    }
+    async function update(id, quantity) {
+        items.style.pointerEvents = 'none';
+        try {
+            const url = quantity ? @json(route('frontend.cart.update')) : @json(route('frontend.cart.remove')) + '?' + new URLSearchParams({id});
+            const options = quantity ? {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token())}, body: JSON.stringify({id, quantity})} : {headers: {'Accept': 'application/json'}};
+            const response = await fetch(url, options); if (!response.ok) throw new Error();
+            await loadCart(); if (typeof getData === 'function') getData();
+        } catch (_) { const error = document.createElement('p'); error.className = 'cart-drawer-error'; error.textContent = 'Unable to update your cart. Please try again.'; items.prepend(error); }
+        finally { items.style.pointerEvents = ''; }
+    }
+    document.addEventListener('cart:open', () => setOpen(true));
+    trigger.addEventListener('click', event => { event.preventDefault(); setOpen(true); }); close.addEventListener('click', () => setOpen(false)); backdrop.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', event => { if (!drawer.classList.contains('is-open')) return; if (event.key === 'Escape') setOpen(false); if (event.key === 'Tab') { const focusable = [...drawer.querySelectorAll('button:not(:disabled), a[href]')]; const first = focusable[0], last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } });
+});
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {

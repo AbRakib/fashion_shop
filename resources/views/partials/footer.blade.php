@@ -38,7 +38,7 @@
                 @if ($global_company?->tiktok)<a href="{{ $global_company->tiktok }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>@endif
                 @if ($whatsappNumber !== '')<a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>@endif
             </div></div>
-            <div><h3>Quick Links</h3><ul><li><a href="{{ route('frontend.shop') }}">Shop all</a></li><li><a href="{{ route('frontend.collections') }}">Collections</a></li><li><a href="{{ route('frontend.home') }}#shop-categories">Categories</a></li><li><a href="{{ route('frontend.wishlist') }}">Wishlist</a></li></ul></div>
+            <div><h3>Quick Links</h3><ul><li><a href="{{ route('frontend.shop') }}">Shop all</a></li><li><a href="{{ route('frontend.home') }}#shop-categories">Categories</a></li><li><a href="{{ route('frontend.wishlist') }}">Wishlist</a></li></ul></div>
             <div><h3>Customer Care</h3><ul><li><a href="{{ route('frontend.contact') }}">Contact us</a></li><li><a href="{{ route('frontend.customer.account') }}">My account</a></li><li><a href="{{ route('frontend.conditions') }}">Terms & privacy</a></li></ul></div>
             <div><h3>Let’s Connect</h3><ul class="atelier-contact-list">@if($global_company?->email)<li><i class="fa-regular fa-envelope" aria-hidden="true"></i><a href="mailto:{{ $global_company->email }}">{{ $global_company->email }}</a></li>@endif @if($global_company?->phone)<li><i class="fa-solid fa-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^0-9+]/', '', $global_company->phone) }}">{{ $global_company->phone }}</a></li>@endif @if($global_company?->address)<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><a href="https://www.google.com/maps/search/{{ urlencode($global_company->address) }}" target="_blank" rel="noopener noreferrer">{{ $global_company->address }}</a></li>@endif</ul></div>
         </div>
@@ -257,6 +257,12 @@
     });
 </script>
 
+<style>
+    .cart-adding-spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; vertical-align:middle; margin-right:5px; animation:cart-adding-spin .7s linear infinite; }
+    @keyframes cart-adding-spin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .cart-adding-spinner { animation:none; } }
+    button[aria-busy="true"] { cursor:wait; opacity:.8; }
+</style>
 <!-- add to cart item/product -->
 <script>
     function refreshCartState() {
@@ -283,8 +289,14 @@
         });
     }
 
-    function addToCart(id, quantity = 1) {
-        console.log(id + ' ' + quantity);
+    function addToCart(id, quantity = 1, button = null) {
+        if (button && button.disabled) return;
+        const originalContent = button?.innerHTML;
+        if (button) {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            button.innerHTML = '<span class="cart-adding-spinner" aria-hidden="true"></span> Adding...';
+        }
 
         let url = "{{ route('frontend.add.to.cart') }}";
         $.ajax({
@@ -297,8 +309,8 @@
             dataType: "json",
             success: function(response) {
                 if (response.status == 200) {
-                    successMessage(response.message, 'success');
                     refreshCartState();
+                    document.dispatchEvent(new Event('cart:open'));
                     trackFacebookEvent('AddToCart', response.facebook_event || {});
                 } else {
                     successMessage(response.message, 'error');
@@ -307,6 +319,13 @@
             error: function(xhr) {
                 const message = xhr.responseJSON?.message || 'Unable to add product to cart.';
                 successMessage(message, 'error');
+            },
+            complete: function() {
+                if (button) {
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                    button.innerHTML = originalContent;
+                }
             }
         });
     }

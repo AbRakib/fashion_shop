@@ -93,7 +93,7 @@ body:has(.shop-home){font-family:Arial,sans-serif;color:#152137}.shop-home a,.ma
 .atelier-footer-bottom{padding:9px 15px;justify-content:center;text-align:center;background:#f65a00;border:0}
 .atelier-footer-bottom span{color:#fff!important}
 @media(max-width:900px){.atelier-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}}
-@media(max-width:575px){.atelier-footer-grid{gap:30px 20px;padding:38px 0}.atelier-footer-about{grid-column:span 2}.atelier-footer-grid h3{font-size:16px;margin-bottom:18px}.atelier-footer-grid a,.atelier-footer-grid p{font-size:14px}}
+@media(max-width:575px){.atelier-footer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 10px;padding:38px 0}.atelier-footer-about{grid-column:1 / -1;text-align:center}.atelier-footer-about p{margin-left:auto;margin-right:auto}.atelier-footer-about .atelier-socials{justify-content:center}.atelier-footer-grid h3{font-size:13px;margin-bottom:18px}.atelier-footer-grid a{font-size:11px}.atelier-footer-grid p{font-size:14px}.atelier-contact-list li{gap:5px}.atelier-contact-list i{width:12px;font-size:11px}}
 .atelier-footer-grid li{margin-bottom:5px}
 
 

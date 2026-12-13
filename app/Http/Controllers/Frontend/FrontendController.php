@@ -93,10 +93,6 @@ class FrontendController extends Controller {
         ]);
     }
 
-    public function collections() {
-        return view('pages.collections');
-    }
-
     public function details($slug) {
         $product = Product::with([
             'category',
@@ -165,7 +161,7 @@ class FrontendController extends Controller {
     }
 
     public function conditions() {
-        return view('pages.conditions');
+        return view('pages.conditions', ['pages' => \Illuminate\Support\Facades\DB::table('pages')->whereRaw("TRIM(title) <> ''")->whereRaw("TRIM(description) <> ''")->orderBy('id')->get()]);
     }
 
     public function wishlist() {

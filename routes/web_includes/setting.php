@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Setting\BannerController;
+use App\Http\Controllers\Setting\PageController;
 use App\Http\Controllers\Setting\CurrierController;
 use App\Http\Controllers\Setting\DeliveryChargeController;
 use App\Http\Controllers\Setting\PaymentMethodController;
@@ -51,6 +52,9 @@ Route::prefix('/admin')->middleware('auth')->group(function () {
         Route::get('/{id}/toggle-status', [BannerController::class, 'toggleStatus'])->name('backend.banner.toggle.status');
         Route::get('/{id}/delete', [BannerController::class, 'delete'])->name('backend.banner.delete');
     });
+
+    Route::get('/pages', [PageController::class, 'index'])->name('backend.page.index');
+    Route::post('/pages/{id}', [PageController::class, 'update'])->name('backend.page.update');
 
     //Route payment method settings
     Route::prefix('payment-method')->group(function () {

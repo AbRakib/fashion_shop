@@ -82,7 +82,7 @@
         </div>
         <section class="shop-section" id="shop-categories">
             <div class="shop-section-heading">
-                <h2>Featured Categories</h2><a href="{{ route('frontend.shop') }}">View all →</a>
+                <h2>Categories</h2><a href="{{ route('frontend.shop') }}">View all →</a>
             </div>
             <div class="shop-categories {{ $global_categories->isNotEmpty() ? 'owl-carousel' : '' }}">
                 @forelse($global_categories as $category)
@@ -99,7 +99,7 @@
         </section>
         <section class="shop-section shop-featured">
             <div class="shop-section-heading">
-                <h2>Featured Products</h2><a href="{{ route('frontend.shop') }}">View all →</a>
+                <h2>Products</h2><a href="{{ route('frontend.shop') }}">View all →</a>
             </div>
             <div class="shop-products">
                 @forelse($featured as $product)

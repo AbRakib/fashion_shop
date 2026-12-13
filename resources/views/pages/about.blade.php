@@ -232,7 +232,6 @@
             <p class="lead mb-3">Discover our collections and become part of our story.</p>
             <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
                 <a href="#" class="btn btn-light mb-2 mb-sm-0">Shop Now</a>
-                <a href="#" class="btn btn-outline-light">Explore Collections</a>
             </div>
         </div>
     </section>

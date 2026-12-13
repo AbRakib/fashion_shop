@@ -1151,7 +1151,7 @@
                 successMessage('Please select all required options', 'warning');
                 return;
             }
-            addToCart(variationId, quantity);
+            addToCart(variationId, quantity, document.getElementById('add-to-cart-btn'));
         }
 
         // Buy now function

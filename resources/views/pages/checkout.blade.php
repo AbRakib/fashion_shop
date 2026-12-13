@@ -1,506 +1,49 @@
 @extends('welcome')
 @section('content')
-    @php
-        $loggedInCustomer = Auth::guard('customer')->user();
-    @endphp
-    <!-- Breadcrumb -->
-    <section class="py-2 bg-light">
-        <div class="container">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('frontend.home') }}"
-                            class="text-secondary text-decoration-none">Home</a></li>
-                    <li class="breadcrumb-item"><a href="#" class="text-secondary text-decoration-none">Cart</a></li>
-                    <li class="breadcrumb-item active text-dark" aria-current="page">Checkout</li>
-                </ol>
-            </nav>
-        </div>
-    </section>
-
-    <form id="checkout-form" class="needs-validation" method="POST" action="{{ route('frontend.order.store') }}">
-            @csrf
-            <section class="py-4">
-                <div class="container">
-                    <div class="row g-4">
-                        <div class="col-lg-8 order-2 order-lg-1">
-                            <div class="d-flex align-items-center justify-content-between mb-4">
-                                <h2 class="h4 fw-bold mb-0">Shipping Information</h2>
-                                @if ($loggedInCustomer)
-                                    <span class="badge text-bg-light border text-success border-success">Logged in as {{ $loggedInCustomer->name }}</span>
-                                @endif
+    @php $loggedInCustomer = Auth::guard('customer')->user(); @endphp
+    <div class="checkout-page">
+        <div class="container checkout-container">
+            <nav class="checkout-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('frontend.home') }}"><i class="fa-solid fa-house"></i> Home</a><span>›</span><a href="{{ route('frontend.shop') }}">Shop</a><span>›</span><strong>Checkout</strong></nav>
+            <div class="checkout-heading"><div><h1>Checkout</h1><p>You're just a few details away from something lovely.</p></div><div class="checkout-progress" aria-label="Checkout sections"><span class="active"><b>1</b>Details</span><span><b>2</b>Delivery</span><span><b>3</b>Payment</span></div></div>
+            <form id="checkout-form" class="needs-validation" method="POST" action="{{ route('frontend.order.store') }}">
+                @csrf
+                <div class="checkout-layout">
+                    <div class="checkout-form-column">
+                        <section class="checkout-panel">
+                            <div class="checkout-section-heading"><span class="checkout-step">1</span><i class="fa-solid fa-user checkout-section-icon" aria-hidden="true"></i><div><h2>Shipping details</h2><p>Where should we send your order?</p></div></div>
+                            @if ($loggedInCustomer)<div class="checkout-account">Signed in as <strong>{{ $loggedInCustomer->name }}</strong></div>@endif
+                            <div class="checkout-fields">
+                                <div><label for="full-name">Full name <span>*</span></label><input type="text" id="full-name" name="name" value="{{ old('name', $loggedInCustomer?->name) }}" placeholder="Your full name" required><div class="text-danger small mt-1" id="full-name-error"></div></div>
+                                <div><label for="phone">Phone number <span>*</span></label><input type="tel" id="phone" name="phone" value="{{ old('phone', $loggedInCustomer?->phone) }}" placeholder="Your phone number" required><div class="text-danger small mt-1" id="phone-error"></div></div>
+                                <div class="checkout-field-wide"><label for="email">Email address <small>Optional</small></label><input type="email" id="email" name="email" value="{{ old('email', $loggedInCustomer?->email) }}" placeholder="you@example.com"><div class="text-danger small mt-1" id="email-error"></div></div>
+                                <div class="checkout-field-wide"><label for="address">Delivery address <span>*</span></label><input type="text" id="address" name="address" value="{{ old('address', $loggedInCustomer?->address) }}" placeholder="House, street, area" required><div class="text-danger small mt-1" id="address-error"></div></div>
+                                <div class="checkout-field-wide"><label for="notes">Order notes <small>Optional</small></label><textarea id="notes" name="notes" rows="3" placeholder="Anything else we should know?">{{ old('notes') }}</textarea></div>
                             </div>
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <label for="full-name" class="form-label">Full Name <span
-                                                    class="text-danger">*</span></label>
-                                            <input type="text" id="full-name" name="name" class="form-control"
-                                                value="{{ old('name', $loggedInCustomer?->name) }}"
-                                                placeholder="John Cutter" required>
-                                            <div class="text-danger small mt-1" id="full-name-error"></div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="phone" class="form-label">Phone Number <span
-                                                    class="text-danger">*</span></label>
-                                            <input type="text" id="phone" name="phone" class="form-control"
-                                                value="{{ old('phone', $loggedInCustomer?->phone) }}"
-                                                placeholder="+1 (555) 123-4567" required>
-                                            <div class="text-danger small mt-1" id="phone-error"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="mb-3 mt-3">
-                                        <label for="email" class="form-label">Email Address</label>
-                                        <input type="email" id="email" name="email" class="form-control"
-                                            value="{{ old('email', $loggedInCustomer?->email) }}"
-                                            placeholder="john@example.com">
-                                        <div class="text-danger small mt-1" id="email-error"></div>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label for="address" class="form-label">Address <span
-                                                class="text-danger">*</span></label>
-                                        <input type="text" id="address" name="address" class="form-control"
-                                            value="{{ old('address', $loggedInCustomer?->address) }}"
-                                            placeholder="123 Main Street" required>
-                                        <div class="text-danger small mt-1" id="address-error"></div>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label for="notes" class="form-label">Order Notes (optional)</label>
-                                        <textarea id="notes" name="notes" class="form-control" placeholder="Any special instructions..." rows="3"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <h5 class="card-title mb-3">Delivery Charge</h5>
-                                    <div class="row g-3">
-                                        @forelse ($delivery_charges as $item)
-                                            <input type="hidden" name="delivery_charge_id" value="{{ $item->id }}">
-                                            <div class="col-md-4">
-                                                <div class="form-check p-2 border rounded d-flex align-items-center gap-2">
-                                                    <input class="delivery-charge-radio" type="radio"
-                                                        id="delivery_charge_{{ $item->id }}" name="amount"
-                                                        value="{{ $item->amount }}" data-amount="{{ $item->amount }}"
-                                                        {{ $loop->first ? 'checked' : '' }}>
-                                                    <label class="form-check-label" for="delivery_charge_{{ $item->id }}">
-                                                        <small>
-                                                            {{ $item->name }} ({{ number_format($item->amount, 2) }} TK)
-                                                        </small>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        @empty
-                                            <p class="text-secondary">No delivery charges available</p>
-                                        @endforelse
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <h5 class="card-title mb-3">Payment Method</h5>
-                                    <div class="row g-3">
-                                        @foreach ($payment_methods as $method)
-                                            <div class="col-md-4">
-                                                <div class="form-check p-2 border rounded d-flex align-items-center gap-2">
-                                                    <input class="" type="radio"
-                                                        id="payment_method_id-{{ $method->id }}" name="payment_method_id"
-                                                        value="{{ $method->id }}" checked>
-                                                    <label class="form-check-label"
-                                                        for="payment_method_id-{{ $method->id }}">
-                                                        <small>{{ $method->name }}</small>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-between pt-3">
-                                <a href="{{ route('frontend.shop') }}" class="btn btn-outline-secondary">
-                                    <i class="fas fa-arrow-left me-2"></i> 
-                                    Return to Shop
-                                </a>
-                                <button type="submit" id="submit-btn" class="btn btn-dark">
-                                    Complete Order
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4 order-1 order-lg-2">
-                            <div class="card sticky-top" style="top: 2rem;">
-                                <div class="card-body">
-                                    <h2 class="h4 fw-bold mb-4">Order Summary</h2>
-                                    <div class="mb-3" id="ajax-data-load"></div>
-                                </div>
-                            </div>
-                        </div>
-
+                        </section>
+                        <section class="checkout-panel"><div class="checkout-section-heading"><span class="checkout-step">2</span><i class="fa-solid fa-truck checkout-section-icon" aria-hidden="true"></i><div><h2>Delivery</h2></div></div><div class="checkout-options checkout-delivery-options">
+                            @forelse ($delivery_charges as $item)
+                                <label class="checkout-option" for="delivery_charge_{{ $item->id }}"><input class="delivery-charge-radio" type="radio" id="delivery_charge_{{ $item->id }}" name="amount" value="{{ $item->amount }}" data-id="{{ $item->id }}" data-amount="{{ $item->amount }}" {{ $loop->first ? 'checked' : '' }}><i class="fa-solid fa-truck checkout-option-icon" aria-hidden="true"></i><span class="checkout-option-name">{{ $item->name }}</span><strong>{{ number_format($item->amount, 2) }} TK</strong></label>
+                            @empty <p class="text-secondary mb-0">No delivery charges available.</p> @endforelse
+                            <input type="hidden" name="delivery_charge_id" id="delivery-charge-id" value="{{ $delivery_charges->first()?->id }}">
+                        </div></section>
+                        <section class="checkout-panel"><div class="checkout-section-heading"><span class="checkout-step">3</span><i class="fa-solid fa-credit-card checkout-section-icon" aria-hidden="true"></i><div><h2>Payment</h2></div></div><div class="checkout-options checkout-delivery-options">
+                            @foreach ($payment_methods as $method)
+                                <label class="checkout-option" for="payment_method_id-{{ $method->id }}"><input type="radio" id="payment_method_id-{{ $method->id }}" name="payment_method_id" value="{{ $method->id }}" {{ $loop->first ? 'checked' : '' }}><i class="fa-regular fa-money-bill-1 checkout-option-icon" aria-hidden="true"></i><span class="checkout-option-name">{{ $method->name }}</span></label>
+                            @endforeach
+                        </div></section>
+                        <div class="checkout-actions"><a href="{{ route('frontend.shop') }}"><i class="fas fa-arrow-left"></i> Continue shopping</a><button type="submit" id="submit-btn">Place order <i class="fas fa-arrow-right"></i></button></div>
                     </div>
+                    <aside class="checkout-summary"><div class="checkout-summary-heading"><span class="checkout-summary-icon"><i class="fa-solid fa-cart-shopping"></i></span><div><h2>Order summary</h2><p>Review your items and total.</p></div><span class="checkout-item-count">0 items</span></div><div id="ajax-data-load"></div><div class="checkout-summary-note"><i class="fa-solid fa-lock"></i><span>Your order details are handled securely.</span></div></aside>
                 </div>
-            </section>
-        </form>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @section('css')
-    <style>
-        #ajax-data-load {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .cart-item-wrapper:hover .checkout-item-remove-btn {
-            opacity: 1;
-        }
-
-        .cart-item-wrapper {
-            position: relative;
-            border: 1px dashed #d9dde3;
-            border-radius: 1rem !important;
-        }
-
-        .checkout-cart-item {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 2px;
-        }
-
-        .checkout-cart-item-main {
-            min-width: 0;
-            flex: 1 1 auto;
-            display: flex;
-            align-items: flex-start;
-            gap: 3px;
-        }
-
-        .checkout-cart-item-image {
-            width: 48px;
-            height: 48px;
-            border: 1px solid #e9ecef;
-            border-radius: 0.75rem;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
-
-        .checkout-cart-item-details {
-            min-width: 0;
-        }
-
-        .checkout-cart-item-title {
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.1;
-            overflow-wrap: anywhere;
-        }
-
-        .checkout-quantity-group {
-            width: 108px;
-            min-width: 108px;
-            max-width: 108px;
-            height: 34px;
-            border: 1px solid #e9ecef;
-            border-radius: 0.75rem;
-            overflow: hidden;
-        }
-
-        .checkout-quantity-group .btn,
-        .checkout-quantity-group .form-control {
-            height: 34px;
-            box-shadow: none;
-        }
-
-        .checkout-quantity-group .btn {
-            width: 32px;
-            min-width: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .checkout-quantity-group .form-control {
-            min-width: 42px;
-            line-height: 34px;
-            font-size: 0.95rem;
-        }
-
-        .checkout-cart-item-pricing {
-            flex: 0 0 110px;
-            min-width: 110px;
-            text-align: right;
-            line-height: 1.35;
-        }
-
-        .checkout-summary-totals {
-            padding-top: 1.25rem !important;
-        }
-
-        .checkout-summary-label {
-            font-size: 0.95rem;
-        }
-
-        .checkout-item-remove {
-            position: absolute;
-            top: 0.7rem;
-            right: 0.7rem;
-        }
-
-        .checkout-item-remove button {
-            width: 26px;
-            height: 26px;
-            border: 1px solid #ff8484;
-            color: red;
-            background-color: #fff;
-        }
-
-        .checkout-item-remove-btn {
-            border: none;
-            background-color: transparent;
-            border-radius: 50%;
-            opacity: 0;
-        }
-
-        /* Improved Delivery Charge & Payment Method Styles */
-        .payment-option-card {
-            border: 2px solid #e9ecef;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            background: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .payment-option-card:hover {
-            border-color: #6c757d;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        .payment-option-card.selected {
-            border-color: #198754;
-            background-color: rgba(25, 135, 84, 0.02);
-        }
-
-        .delivery-option-card {
-            border: 2px solid #e9ecef;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            background: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .delivery-option-card:hover {
-            border-color: #0d6efd;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.1);
-        }
-
-        .delivery-option-card.selected {
-            border-color: #0d6efd;
-            background-color: rgba(13, 110, 253, 0.02);
-        }
-
-        .option-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 12px;
-            flex-shrink: 0;
-        }
-
-        .delivery-icon {
-            background-color: rgba(13, 110, 253, 0.1);
-            color: #0d6efd;
-        }
-
-        .payment-icon {
-            background-color: rgba(25, 135, 84, 0.1);
-            color: #198754;
-        }
-
-        .option-badge {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            font-size: 0.75rem;
-            padding: 2px 8px;
-            border-radius: 20px;
-        }
-
-        .delivery-badge {
-            background-color: #0d6efd;
-            color: white;
-        }
-
-        .payment-badge {
-            background-color: #198754;
-            color: white;
-        }
-
-        .form-check-input {
-            margin-top: 0.5rem;
-            margin-right: 0.5rem;
-        }
-
-        .option-description {
-            font-size: 0.85rem;
-            color: #6c757d;
-            margin-top: 4px;
-        }
-
-        .option-price {
-            font-weight: 600;
-            color: #198754;
-            font-size: 1.1rem;
-        }
-
-        /* Radio button customization */
-        .form-check-input:checked {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-        }
-
-        .form-check-input:checked+.form-check-label {
-            font-weight: 600;
-        }
-
-        @media (max-width: 575.98px) {
-            .col-lg-4.order-1.order-lg-2 .card {
-                border-radius: 1rem;
-                overflow: hidden;
-            }
-
-            .col-lg-4.order-1.order-lg-2 .card-body {
-                padding: 1rem;
-            }
-
-            .col-lg-4.order-1.order-lg-2 .h4 {
-                font-size: 1.5rem;
-                margin-bottom: 1rem !important;
-            }
-
-            .cart-item-wrapper {
-                border-radius: 1.1rem !important;
-                padding: 1rem !important;
-            }
-
-            .checkout-cart-item {
-                flex-direction: column;
-                gap: 0.85rem;
-                padding-right: 0;
-            }
-
-            .checkout-cart-item-main {
-                width: 100%;
-                gap: 0.75rem;
-                padding-right: 1.75rem;
-            }
-
-            .checkout-cart-item-image {
-                width: 52px;
-                height: 52px;
-            }
-
-            .checkout-cart-item-details {
-                flex: 1 1 auto;
-                min-width: 0;
-            }
-
-            .checkout-cart-item-title {
-                font-size: 0.85rem;
-                line-height: 1.3;
-                margin-bottom: 0.35rem !important;
-                display: -webkit-box;
-                -webkit-line-clamp: 2;
-                -webkit-box-orient: vertical;
-                overflow: hidden;
-            }
-
-            .checkout-quantity-group {
-                width: 92px;
-                min-width: 92px;
-                max-width: 92px;
-                height: 30px;
-                border-radius: 0.65rem;
-            }
-
-            .checkout-quantity-group .btn,
-            .checkout-quantity-group .form-control {
-                height: 30px;
-            }
-
-            .checkout-quantity-group .btn {
-                width: 28px;
-                min-width: 28px;
-            }
-
-            .checkout-quantity-group .form-control {
-                min-width: 36px;
-                line-height: 30px;
-                font-size: 0.88rem;
-            }
-
-            .checkout-cart-item-pricing {
-                width: 100%;
-                min-width: 0;
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.75rem;
-                text-align: left;
-            }
-
-            .checkout-cart-item-pricing p:first-child {
-                font-size: 1.1rem;
-                margin-bottom: 0 !important;
-            }
-
-            .checkout-cart-item-pricing p:last-child {
-                font-size: 0.82rem;
-                text-align: right;
-            }
-
-            .checkout-item-remove {
-                top: 0.45rem;
-                right: 0.45rem;
-            }
-
-            .checkout-item-remove-btn {
-                opacity: 1;
-            }
-
-            .checkout-summary-totals {
-                margin-top: 0.25rem !important;
-                padding-top: 1rem !important;
-            }
-
-            .checkout-summary-label {
-                font-size: 0.92rem;
-            }
-
-            #subtotal_field,
-            #shipping_field {
-                font-size: 0.95rem;
-            }
-
-            #total_field {
-                font-size: 1.2rem;
-            }
-        }
-    </style>
+<style>
+.checkout-page{background:#fffafa;color:#11182d;padding:16px 0 22px}.checkout-container{max-width:1440px}.checkout-breadcrumb{display:flex;gap:8px;align-items:center;font-size:11px;color:#8c96a7;margin-bottom:14px}.checkout-breadcrumb a{color:#687386;text-decoration:none}.checkout-breadcrumb strong{color:#11182d}.checkout-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.checkout-heading h1{font-family:inherit;font-size:34px;font-weight:750;line-height:1.1;margin:0 0 3px;color:#222b41}.checkout-heading p{color:#667085;margin:0;font-size:13px}.checkout-progress{display:flex;width:260px;justify-content:space-between;margin-right:410px}.checkout-progress span{position:relative;display:flex;align-items:center;flex-direction:column;gap:4px;font-size:11px;color:#5d687d}.checkout-progress span:not(:last-child):after{content:'';position:absolute;top:12px;left:32px;width:68px;height:1px;background:#ccd2db}.checkout-progress .active:after{background:#ff5000}.checkout-progress b{display:grid;place-items:center;width:25px;height:25px;border:1px solid #cbd2dd;border-radius:50%;font-size:11px;background:#fff;font-weight:500}.checkout-progress .active{font-weight:700;color:#11182d}.checkout-progress .active b{background:#ff5000;color:#fff;border-color:#ff5000}.checkout-layout{display:grid;grid-template-columns:minmax(0,1fr) 385px;gap:22px;align-items:start}.checkout-form-column{display:grid;gap:10px}.checkout-panel,.checkout-summary{background:#fff;border:1px solid #ececf0;border-radius:11px;padding:20px;box-shadow:0 3px 10px #1b24330a}.checkout-section-heading{display:flex;gap:18px;align-items:center;margin-bottom:15px}.checkout-step{display:grid;place-items:center;width:27px;height:27px;border:1px solid #ff5000;border-radius:50%;font-size:13px;color:#ff5000;flex:none}.checkout-section-icon{font-size:21px;color:#ff5000;width:26px;text-align:center}.checkout-section-heading h2,.checkout-summary h2{font-family:inherit;font-size:16px;font-weight:750;margin:0 0 3px;letter-spacing:-.02em;color:#11182d}.checkout-section-heading p,.checkout-summary-heading p{font-size:11px;color:#667085;margin:0}.checkout-account{background:#fff3ec;padding:8px 12px;font-size:12px;color:#667085;margin-bottom:12px;border-radius:6px}.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;padding:0 6px}.checkout-field-wide{grid-column:1/-1}.checkout-fields>div{position:relative}.checkout-fields label{position:relative;display:table;z-index:1;font-size:12px;font-weight:500;line-height:1;background:#fff;padding:0 5px;margin:0 0 -6px 12px;color:#273b60}.checkout-fields label span{color:#ff5000}.checkout-fields label small{font-weight:400;color:#8992a3;margin-left:5px}.checkout-fields input,.checkout-fields textarea{width:100%;border:1px solid #d6dbe4;border-radius:6px;background:#fff;padding:14px 12px 10px;font-size:12px;outline:none;transition:border-color .2s}.checkout-fields input:focus,.checkout-fields textarea:focus{border-color:#ff5000;box-shadow:0 0 0 3px #ff500019}.checkout-fields input::placeholder,.checkout-fields textarea::placeholder{color:#8792a3}.checkout-fields textarea{resize:vertical;min-height:70px}.checkout-fields .text-danger:empty{display:none}.checkout-options{display:grid;gap:4px}.checkout-delivery-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.checkout-delivery-options .checkout-option{min-width:0;gap:8px}.checkout-delivery-options .checkout-option strong{white-space:nowrap}.checkout-option{display:flex;align-items:center;gap:13px;border:1px solid #dce0e7;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:12px;margin:0}.checkout-option:has(input:checked){border-color:#ff5000;background:#fff3ec}.checkout-option input{accent-color:#ff5000}.checkout-option-name{flex:1;font-weight:700}.checkout-option strong{font-size:12px}.checkout-option-icon{color:#ff5000;font-size:16px}.checkout-actions{display:flex;justify-content:space-between;align-items:center;padding:2px 0}.checkout-actions a{color:#667085;text-decoration:none;font-size:12px}.checkout-actions a i{margin-right:8px}.checkout-actions button{border:0;border-radius:8px;background:#ff5000;color:#fff;padding:10px 25px;min-width:198px;font-size:13px;font-weight:700}.checkout-actions button i{margin-left:12px}.checkout-actions button:hover{background:#df4600}.checkout-summary{position:sticky;top:24px;padding:16px 20px}.checkout-summary-heading{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid #eceef2;margin-bottom:10px}.checkout-summary-heading>div{flex:1}.checkout-summary-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff0e8;color:#ff5000;font-size:18px}.checkout-item-count{border-radius:20px;background:#fff0e8;color:#e64a00;padding:5px 10px;font-size:11px;white-space:nowrap}#ajax-data-load{display:flex;flex-direction:column}.cart-item-wrapper{position:relative;border:0!important;border-bottom:1px solid #f0f1f4!important;border-radius:0!important;padding:0 0 8px!important;margin-bottom:8px!important}.checkout-cart-item,.checkout-cart-item-main{display:flex;align-items:flex-start;gap:12px}.checkout-cart-item-main{min-width:0;flex:1}.checkout-cart-item-image{width:58px;height:58px;object-fit:cover;background:#f7f7f7;border-radius:6px}.checkout-cart-item-details{min-width:0}.checkout-cart-item-title{font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;padding-right:5px}.checkout-cart-item-pricing{min-width:90px;text-align:right;font-size:12px;padding-top:19px}.checkout-cart-item-pricing .small{font-size:10px}.checkout-quantity-group{width:80px;height:24px;border:1px solid #e1e5ec;border-radius:5px;overflow:hidden}.checkout-quantity-group .btn,.checkout-quantity-group .form-control{height:22px;font-size:11px;box-shadow:none}.checkout-quantity-group .btn{width:25px;display:flex;align-items:center;justify-content:center}.checkout-item-remove{position:absolute;right:0;top:0}.checkout-item-remove-btn{border:0;background:transparent;color:#8994a5;font-size:12px}.checkout-summary-totals{border:0!important;padding-top:0!important;margin-top:0!important;font-size:13px}.checkout-summary-totals>div{margin-bottom:8px!important}.checkout-summary-totals .checkout-summary-label{color:#273247!important}.checkout-summary-totals>div:last-child{font-size:17px!important;border:0!important;border-radius:7px;background:#fff0e8;padding:9px 12px!important;margin:10px -4px 0!important}.checkout-summary-totals #total_field{color:#f45100!important}.checkout-summary-note{display:flex;gap:10px;align-items:center;background:#fff3ed;color:#765849;font-size:11px;padding:9px 12px;margin-top:10px;border-radius:7px}.checkout-summary-note i{color:#ff5000}@media(max-width:1199px){.checkout-delivery-options{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:991px){.checkout-layout{grid-template-columns:minmax(0,1fr) 340px;gap:16px}.checkout-progress{margin-right:345px;width:220px}.checkout-progress span:not(:last-child):after{width:48px}}@media(max-width:480px){.checkout-delivery-options{grid-template-columns:1fr}}@media(max-width:767px){.checkout-page{padding:20px 0 35px}.checkout-heading{align-items:flex-start;gap:16px;flex-direction:column}.checkout-heading h1{font-size:32px}.checkout-progress{margin:0;width:min(260px,100%)}.checkout-layout{display:flex;flex-direction:column}.checkout-form-column,.checkout-summary{width:100%}.checkout-summary{position:static}.checkout-fields{grid-template-columns:1fr;gap:10px}.checkout-field-wide{grid-column:auto}.checkout-actions button{min-width:150px}.checkout-panel,.checkout-summary{padding:18px}}
+</style>
 @endsection
 
 @section('js')
@@ -529,6 +72,7 @@
         $(document).ready(function() {
             getData();
             $(document).on('click', 'input[name="amount"]', function() {
+                $("#delivery-charge-id").val($(this).data("id"));
                 calculateTotals();
             });
             $(document).on('cartUpdated', function() {
@@ -545,6 +89,8 @@
                 success: function(response) {
                     if (response.status == 200) {
                         $('#ajax-data-load').html(response.view);
+                        const itemCount = $('#ajax-data-load .cart-item-wrapper').length;
+                        $('.checkout-item-count').text(itemCount + (itemCount === 1 ? ' item' : ' items'));
                         calculateTotals();
                         trackCheckoutInitiated(response);
                     } else {

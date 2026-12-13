@@ -17,7 +17,6 @@ Route::get('/shop', [FrontendController::class, 'shop'])->name('frontend.shop');
 Route::get('/shop-data', [FrontendController::class, 'shopData'])->name('frontend.shop.data');
 Route::get('/search-suggestions', [FrontendController::class, 'searchSuggestions'])->name('frontend.search.suggestions');
 Route::get('/home-products-data', [FrontendController::class, 'homeProductsData'])->name('frontend.home.products.data');
-Route::get('/collections', [FrontendController::class, 'collections'])->name('frontend.collections');
 Route::get('/details/{slug}', [FrontendController::class, 'details'])->name('frontend.details');
 Route::get('/checkout', [FrontendController::class, 'checkout'])->name('frontend.checkout');
 Route::get('/about', [FrontendController::class, 'about'])->name('frontend.about');

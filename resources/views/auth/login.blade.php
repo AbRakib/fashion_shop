@@ -14,7 +14,7 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" integrity="sha512-vKMx8UnXk60zUwyUnUPM3HbQo8QfmNx7+ltw8Pm5zLusl1XIfwcxo8DbWCqMGKaWeNxWA8yrx5v3SaVpMvR3CA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
         <style>
             * { box-sizing: border-box; }
-            body.login-page { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; color: #242333; background: #f3f4f8; }
+            body.login-page { margin: 0; min-height: 100vh; font-family: 'Manrope', sans-serif; color: #242333; background: #f3f4f8; }
             .login-main { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
             .login-card { width: 100%; max-width: 360px; padding: 32px; border-radius: 12px; background: #fff; box-shadow: 0 5px 22px rgba(35,30,52,.08); }
             .login-card h1 { text-align: center; margin: 0 0 4px; font-size: 22px; font-weight: 700; }
@@ -34,7 +34,11 @@
             .login-submit:hover { background: #7128c8; }
             @media (max-width: 400px) { .login-card { padding: 26px; } }
         </style>
-    </head>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/manrope.css') }}">
+</head>
     <body class="login-page">
         <main class="login-main">
             <div class="login-card">

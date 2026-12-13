@@ -1,0 +1,13 @@
+/* Manrope is loaded from Google Fonts by the page layouts. */
+body,
+body h1, body h2, body h3, body h4, body h5, body h6,
+body p, body a, body button, body input, body select, body textarea,
+body label, body table {
+    font-family: 'Manrope', sans-serif;
+}
+
+body:has(.shop-home),
+.atelier-announcement, .atelier-header, .atelier-footer,
+footer.atelier-footer, .atelier-footer-intro h2 {
+    font-family: 'Manrope', sans-serif;
+}

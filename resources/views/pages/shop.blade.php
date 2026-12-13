@@ -1,22 +1,20 @@
 @extends('welcome')
 @section('content')
 <div class="shop-page container">
-    <div class="shop-breadcrumb"><a href="{{ route('frontend.home') }}">Home</a> / Shop</div>
-    <section class="shop-hero"><div><p>THE SHOP</p><h1>Find your next favourite.</h1><span>Explore everyday essentials and standout styles.</span></div></section>
-    <div class="shop-category-pills"><button type="button" class="shop-category-pill active" data-category="">All products</button>@foreach($categories as $category)<button type="button" class="shop-category-pill" data-category="{{ $category->id }}">{{ $category->name }}</button>@endforeach</div>
+    
     <div class="shop-layout">
         <aside class="shop-sidebar">
-            <div class="shop-filter-heading"><h2><i class="fa-solid fa-sliders"></i> Filters</h2><button type="button" id="resetShopFilters">Reset</button></div>
+            <div class="shop-filter-heading"><h2><i class="fa-solid fa-sliders"></i> Filters</h2><button type="button" id="resetShopFilters">Reset All</button></div>
             <form id="shopFilterForm">
                 <input type="hidden" name="sub_category_id" value="{{ request('sub_category_id') }}">
                 <div class="shop-filter-group"><h3>Categories <i class="fa-solid fa-angle-down"></i></h3><label><input type="radio" name="category_id" value="" checked> All products</label>@foreach($categories as $category)<label><input type="radio" name="category_id" value="{{ $category->id }}"> {{ $category->name }}</label>@endforeach</div>
                 <div class="shop-filter-group"><h3>Price range <i class="fa-solid fa-angle-down"></i></h3><input type="range" min="0" max="{{ max(100, (int) ceil($maxShopPrice)) }}" step="10" id="priceRange" name="max_amount" value="{{ max(100, (int) ceil($maxShopPrice)) }}"><div class="shop-price-labels"><span>Min<br><b>Tk 0</b></span><span>Max<br><b class="price-display"></b></span></div></div>
-                <div class="shop-help"><strong>Need a hand?</strong><a href="{{ route('frontend.contact') }}">Contact support ↗</a></div>
+                
             </form>
         </aside>
-        <div class="shop-main"><div class="shop-results-heading"><div><h2>All products</h2><small id="shopResultsSummary">Loading products...</small></div><label class="shop-sort">Sort by: <select name="sort" form="shopFilterForm" id="shopSortFilter"><option value="">Featured</option><option value="price_low_to_high">Price: Low to High</option><option value="price_high_to_low">Price: High to Low</option></select></label></div><div class="row g-3" id="ajax_load_data" aria-live="polite"><div class="col-12">Loading shop items...</div></div></div>
+        <div class="shop-main"><div class="shop-results-heading"><div><h2>All products</h2><small id="shopResultsSummary">Loading products...</small></div><div class="shop-sort"><span>Sort by:</span><select name="sort" form="shopFilterForm" id="shopSortFilter" aria-label="Sort products"><option value="">Featured</option><option value="price_low_to_high">Price: Low to High</option><option value="price_high_to_low">Price: High to Low</option></select><i class="fa-solid fa-angle-down" aria-hidden="true"></i></div></div><div class="row g-3" id="ajax_load_data" aria-live="polite"><div class="col-12">Loading shop items...</div></div></div>
     </div>
-    <section class="home-newsletter"><div><h2>Good style. In your inbox.</h2><p>New arrivals, collections and updates.</p></div><form onsubmit="return false"><label for="shop-newsletter-email">Email address</label><div><input id="shop-newsletter-email" type="email" placeholder="Enter your email" disabled><button type="button" disabled title="Newsletter subscriptions are not configured">Subscribe ↗</button></div></form></section>
+
 </div>
 @endsection
 
@@ -33,6 +31,7 @@
             syncFiltersFromUrl();
             loadShopData();
             initializePriceRange();
+            $('.shop-category-pill').removeClass('active').filter('[data-category="' + ($filterForm.find('[name=category_id]:checked').val() || '') + '"]').addClass('active');
 
             $filterForm.on('submit', function(event) {
                 event.preventDefault();
@@ -40,7 +39,10 @@
 
             });
 
-            $filterForm.on('change', 'input, select', function() { loadShopData(); });
+            $filterForm.on('change', 'input, select', function() {
+                if (this.name === 'category_id') $('.shop-category-pill').removeClass('active').filter('[data-category="' + this.value + '"]').addClass('active');
+                loadShopData();
+            });
             $('#shopSortFilter').on('change', function() { loadShopData(); });
             $('.shop-category-pill').on('click', function() {
                 $filterForm.find('[name=sub_category_id]').val('');

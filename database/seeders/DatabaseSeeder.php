@@ -17,5 +17,6 @@ class DatabaseSeeder extends Seeder {
         $this->call(SupplierTableSeeder::class);
         $this->call(DeliveryChargeTableSeeder::class);
         $this->call(PaymentMethodTableSeeder::class);
+        $this->call(PageSeeder::class);
     }
 }

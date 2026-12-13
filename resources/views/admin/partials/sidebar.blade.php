@@ -79,6 +79,7 @@
                 </li>
 
                 
+                <li><a href="{{ route('backend.page.index') }}" class="waves-effect"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></svg><span>Pages</span></a></li>
                 <li>
                     <a href="javascript: void(0);" class="has-arrow waves-effect">
                         <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2-.6-.6-1.4 1-1.9-2.1-2.1-1.9 1L12 4l-1.4.5-1.9-1-2.1 2.1 1 1.9L7 9.9l-2 .6v3l2 .6.6 1.4-1 1.9 2.1 2.1 1.9-1 1.4.5 1.4-.5 1.9 1 2.1-2.1-1-1.9.6-1.4 2-.6Z"/></svg>

@@ -49,6 +49,7 @@ class CartController extends Controller {
         return response()->json([
             'status' => 200,
             'view' => $view,
+            'items' => array_values($products),
             'cart_count' => count($products),
             'facebook_event' => $this->buildFacebookCartPayload($products),
         ]);

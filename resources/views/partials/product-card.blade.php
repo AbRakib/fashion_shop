@@ -20,7 +20,7 @@
         @if($needsOptions || !$variation)
             <a class="store-product-action" href="{{ $productUrl }}"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ $needsOptions ? 'Select Options' : 'View Product' }}</a>
         @else
-            <button class="store-product-action" type="button" onclick="addToCart({{ $variation->id }})"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Add to Cart</button>
+            <button class="store-product-action" type="button" onclick="addToCart({{ $variation->id }}, 1, this)"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Add to Cart</button>
         @endif
     </div>
 </article>
