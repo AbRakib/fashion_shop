@@ -212,10 +212,11 @@
                     <div class="col-12">
                         <div class="product-section" id="variationSection" style="display: none;">
                             <div class="section-heading heading-variations"><span class="section-icon"><i class="fa-solid fa-layer-group"></i></span><div><span class="section-kicker">05 / VARIATIONS</span><h4>Product variations</h4></div></div>
-                            <div class="variation-step"><span class="variation-step-number">1</span><div><strong>Add options</strong><p>Choose an option and select its values.</p></div></div>
-                            <div class="mb-3">
-                                <div class="row mb-3 d-flex align-items-center">
+                            <div class="variation-step"><span class="variation-step-number">1</span><div><strong>Add options</strong><p>Choose an option, such as size or color, and select its values. Add each option separately.</p></div></div>
+                            <div class="variation-option-box">
+                                <div class="row g-3 align-items-end">
                                     <div class="col-md-5">
+                                        <label for="attributeSelect" class="form-label">Option</label>
                                         <select class="form-select product-search-select" id="attributeSelect">
                                             <option value="">Select Attribute</option>
                                             @foreach ($variationTemplates as $template)
@@ -226,20 +227,24 @@
                                         </select>
                                     </div>
                                     <div class="col-md-5">
+                                        <label for="attributeValue" class="form-label">Values</label>
                                         <select class="variation-template-value form-control" name="states[]"
                                             multiple="multiple" id="attributeValue">
                                         </select>
                                     </div>
                                     <div class="col-md-2">
-                                        <button type="button" class="btn btn-primary w-100" onclick="addAttribute()">Add</button>
+                                        <button type="button" class="btn btn-primary w-100" onclick="addAttribute()">Add option</button>
                                     </div>
                                 </div>
 
-                                <div id="attributeList" class="mb-3"></div>
+                                <div id="attributeList" class="variation-options" aria-live="polite"></div>
+                                <p id="variationOptionsEmpty" class="variation-empty">No options added yet.</p>
                             </div>
 
-                            <div class="mb-3">
-                                <button type="button" class="btn btn-success" onclick="generateVariations()">Generate Variations</button>
+                            <div class="variation-step"><span class="variation-step-number">2</span><div><strong>Generate and review</strong><p>Create combinations from your options, then review their prices, costs and SKUs.</p></div></div>
+                            <div class="variation-generate">
+                                <button type="button" class="btn btn-success" onclick="generateVariations()"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate variations</button>
+                                <span>Generating again replaces the current rows.</span>
                             </div>
 
                             <div class="table-responsive">
@@ -252,7 +257,7 @@
                                             <th width="100">SKU</th>
                                         </tr>
                                     </thead>
-                                    <tbody></tbody>
+                                    <tbody><tr><td colspan="4" class="variation-table-empty">Generated variations will appear here.</td></tr></tbody>
                                 </table>
                             </div>
                         </div>
@@ -462,12 +467,13 @@
             const attributeList = document.getElementById('attributeList');
             attributeList.innerHTML = '';
 
+            document.getElementById('variationOptionsEmpty').hidden = attributes.length > 0;
             attributes.forEach(attrData => {
                 const pill = document.createElement('div');
                 pill.className = 'attribute-pill';
                 pill.innerHTML = `
                     <strong>${attrData.name}:</strong> ${attrData.valueNames.join(', ')}
-                    <i class="bi bi-x" onclick="removeAttribute(this)"></i>
+                    <button type="button" class="attribute-remove" aria-label="Remove option" onclick="removeAttribute(this)">&times;</button>
                     <input type="hidden" name="attributes[]" value='${JSON.stringify(attrData)}'>
                 `;
                 attributeList.appendChild(pill);
@@ -489,6 +495,7 @@
 
         function removeAttribute(element) {
             element.parentElement.remove();
+            document.getElementById('variationOptionsEmpty').hidden = !!document.querySelector('#attributeList .attribute-pill');
         }
 
         function addAttribute() {
@@ -519,7 +526,7 @@
             pill.className = 'attribute-pill';
             pill.innerHTML = `
                 <strong>${attributeName}:</strong> ${valueNames.join(', ')}
-                <i class="bi bi-x" onclick="removeAttribute(this)"></i>
+                <button type="button" class="attribute-remove" aria-label="Remove option" onclick="removeAttribute(this)">&times;</button>
                 <input type="hidden" name="attributes[]" value='${JSON.stringify({
                     id: String(attributeId),
                     name: attributeName,
@@ -529,7 +536,8 @@
             `;
 
             attributeList.appendChild(pill);
-            attributeSelect.value = '';
+            document.getElementById('variationOptionsEmpty').hidden = true;
+            $(attributeSelect).val(null).trigger('change');
             attributeValue.val(null).trigger('change');
         }
 
@@ -565,7 +573,7 @@
 
             if (attributeInputs.length === 0) {
                 const row = document.createElement('tr');
-                row.innerHTML = '<td colspan="5" class="text-center">Please add at least one attribute</td>';
+                row.innerHTML = '<td colspan="4" class="variation-table-empty">Please add at least one attribute</td>';
                 tbody.appendChild(row);
                 return;
             }
@@ -583,7 +591,7 @@
             const combinations = generateCombinations(attributes);
             if (combinations.length === 0) {
                 const row = document.createElement('tr');
-                row.innerHTML = '<td colspan="5" class="text-center">No variations generated</td>';
+                row.innerHTML = '<td colspan="4" class="variation-table-empty">No variations generated</td>';
                 tbody.appendChild(row);
                 return;
             }

@@ -90,7 +90,7 @@
     </section>
 
     <!-- Product Section -->
-    <section class="py-3">
+    <section class="py-3 product-details-section">
         <div class="container">
             <div class="row g-4 g-lg-5 align-items-start">
 
@@ -134,11 +134,9 @@
                 <!-- Product Details -->
                 <div class="col-lg-6">
                     <div class="product-details-panel position-lg-sticky" style="top: 80px;">
-                        <span class="product-meta-chip">
-                            @if ($product->category)
-                                {{ $product->category->name }}
-                            @endif
-                        </span>
+                        @if ($product->category)
+                            <span class="product-meta-chip">{{ $product->category->name }}</span>
+                        @endif
                         <h1 class="product-details-title">{{ $product->name }}</h1>
                         <span class="product-details-sku">SKU: {{ $product->sku }}</span>
                         <input type="hidden" id="selected-variation-id" value="{{ $preselectedVariation->id ?? '' }}">
@@ -151,17 +149,14 @@
                         <div class="mb-3 product-price-block">
                             <span class="h4 fw-bold" id="display-price">{{ number_format($product->sell_price, 2) }}
                                 TK</span>
-                            @if ($product->base_price > $product->sell_price)
-                                <span class="text-muted text-decoration-line-through ms-2"
-                                    id="display-base-price">{{ number_format($product->base_price, 2) }} TK</span>
-                                <span class="badge bg-danger ms-2" id="display-discount">
+                            <span class="text-muted text-decoration-line-through ms-2" id="display-base-price" @if ($product->base_price <= $product->sell_price) style="display:none" @endif>{{ number_format($product->base_price, 2) }} TK</span>
+                                <span class="badge bg-danger ms-2" id="display-discount" @if ($product->base_price <= $product->sell_price) style="display:none" @endif>
                                     @if ($product->discount_type == 0)
                                         {{ number_format($product->discount_value, 0) }}% OFF
                                     @else
                                         Save {{ number_format($product->discount_amount, 2) }} TK
                                     @endif
                                 </span>
-                            @endif
                         </div>
 
                         <p class="text-muted mb-4 product-short-description">{{ $product->short_description }}</p>
@@ -207,12 +202,13 @@
 
                         <!-- Quantity and Buttons -->
                         <div class="product-purchase-actions d-flex flex-column gap-3 mb-4">
-                            <div class="input-group product-quantity-group">
+                            <div class="product-quantity-row"><span class="product-quantity-label">Quantity</span><div class="input-group product-quantity-group">
                                 <button class="btn btn-outline-secondary" onclick="updateQuantity('decrease')"><i
                                         class="fas fa-minus"></i></button>
                                 <span class="input-group-text" id="quantity-display">1</span>
                                 <button class="btn btn-outline-secondary" onclick="updateQuantity('increase')"><i
                                         class="fas fa-plus"></i></button>
+                            </div>
                             </div>
                             <div class="product-action-buttons d-grid gap-2">
                                 <button class="btn btn-dark flex-grow-1" id="add-to-cart-btn"
@@ -278,11 +274,13 @@
     </section>
 
     <!-- Related Products -->
-    <section class="py-5">
+    <section class="py-5 product-related-section">
         <div class="container">
-            <h2 class="text-center mb-4">You May Also Like</h2>
-            <div class="row g-3">
-                @include('partials.render._products', ['products' => $products])
+            <div class="product-related-heading"><div><span>DISCOVER MORE</span><h2>You May Also Like</h2></div><a href="{{ route('frontend.shop') }}">View all <span aria-hidden="true">→</span></a></div>
+            <div class="shop-products">
+                @foreach ($products as $relatedProduct)
+                    @include('partials.product-card', ['product' => $relatedProduct])
+                @endforeach
             </div>
         </div>
     </section>
@@ -776,6 +774,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('frontend/product-details.css') }}">
 @endsection
 
 @section('js')

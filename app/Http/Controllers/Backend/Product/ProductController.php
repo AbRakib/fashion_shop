@@ -65,7 +65,7 @@ class ProductController extends BaseController {
         }catch (\Exception $e) {
             return $this->returnAjaxError([],$e->getMessage());
         }
-        return $this->returnAjaxSuccess([], 'product updated successfully');
+        return $this->returnAjaxSuccess([], 'Product updated successfully');
     }
     public function publish(Request $request, $id) {
         try {

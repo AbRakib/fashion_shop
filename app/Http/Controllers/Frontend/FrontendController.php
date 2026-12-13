@@ -107,7 +107,8 @@ class FrontendController extends Controller {
             ->where('status', Product::STATUS_ACTIVE)
             ->where('deleted', Product::DELETED_NO)
             ->first();
-        $products = Product::where('deleted', Product::DELETED_NO)
+        $products = Product::with(['productImages', 'variations'])
+            ->where('deleted', Product::DELETED_NO)
             ->where('status', Product::STATUS_ACTIVE)
             ->where('id', '!=', $product->id)
             ->take(4)
