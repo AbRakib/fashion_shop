@@ -44,3 +44,22 @@ body{font-family:Inter,Arial,sans-serif;color:#0a0a0c}.container{max-width:1440p
 .legal-page{max-width:1432px;padding-top:24px;padding-bottom:70px}.legal-intro{text-align:center;max-width:650px;margin:38px auto 42px}.legal-intro h1{font-size:clamp(36px,4vw,52px);font-weight:700;letter-spacing:-.045em;margin:10px 0}.legal-intro h1 span{color:#f45100}.legal-intro p{color:#6b7280;line-height:1.7;font-size:15px;margin:0}.legal-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;max-width:1100px;margin:auto;align-items:start}.legal-sidebar,.legal-content{border:1px solid #ededed;border-radius:18px;background:#fff;box-shadow:0 5px 25px #17203208}.legal-sidebar{position:sticky;top:24px;padding:25px 16px}.legal-sidebar-label,.legal-number{font-size:10px;font-weight:700;letter-spacing:.13em;color:#f45100}.legal-sidebar-label{display:block;padding:0 12px 12px;color:#9299a3}.legal-sidebar nav{display:grid;gap:3px}.legal-sidebar a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;color:#505967;text-decoration:none;font-size:13px;font-weight:600}.legal-sidebar a i{width:17px;color:#f45100;text-align:center}.legal-sidebar a:hover,.legal-sidebar a:focus-visible{background:#fff3ed;color:#f45100}.legal-content{padding:8px 38px 38px}.legal-section{padding:34px 0;border-bottom:1px solid #f0f0f0;scroll-margin-top:24px}.legal-section h2,.legal-help h2{font-size:25px;font-weight:600;letter-spacing:-.035em;margin:9px 0 14px}.legal-section h3{font-size:15px;font-weight:600;margin:24px 0 8px}.legal-section p,.legal-help p{font-size:14px;line-height:1.8;color:#6b7280;margin:0}.legal-section a,.legal-inline-link{color:#e84e00}.legal-inline-link{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;font-weight:600;text-decoration:none}.legal-help{display:flex;justify-content:space-between;align-items:center;gap:20px;background:#fff5f0;border-radius:12px;padding:26px;margin-top:30px}.legal-help h2{margin:7px 0}.legal-help .contact-primary{margin:0;white-space:nowrap}@media(max-width:767px){.legal-page{padding:20px 20px 45px}.legal-intro{margin:30px auto}.legal-layout{grid-template-columns:1fr;gap:14px}.legal-sidebar{position:static;padding:20px}.legal-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.legal-sidebar a{padding:10px 5px;font-size:12px}.legal-content{padding:4px 24px 24px}.legal-section{padding:27px 0}.legal-help{align-items:flex-start;flex-direction:column}.legal-help .contact-primary{margin-top:4px}}
 
 .contact-map{max-width:1100px;margin:28px auto 0;overflow:hidden;border:1px solid #ededed;border-radius:18px;background:#f5f5f5}.contact-map iframe{display:block;width:100%;height:360px;border:0}@media(max-width:767px){.contact-map{margin-top:14px}.contact-map iframe{height:280px}}
+
+.shop-filter-group summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;font-size:14px;font-weight:500;margin-bottom:12px}
+.shop-filter-group summary::-webkit-details-marker{display:none}
+.shop-filter-group summary:focus-visible{outline:2px solid #f45100;outline-offset:3px}
+.shop-filter-group:not([open]) summary{margin-bottom:0}
+.shop-filter-group:not([open]) summary i{transform:rotate(-90deg)}
+
+.shop-page .shop-sort{padding:0;height:auto;min-width:200px;z-index:5}
+.shop-sort-menu{width:100%;position:relative}
+.shop-sort-menu summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;padding:0 14px;cursor:pointer;list-style:none}
+.shop-sort-menu summary::-webkit-details-marker{display:none}
+.shop-sort-menu summary:focus-visible,.shop-sort-options button:focus-visible{outline:2px solid #f45100;outline-offset:-2px;border-radius:8px}
+.shop-sort-label strong{color:#202632;font-weight:600;margin-left:4px}
+.shop-page .shop-sort-menu summary i{position:static;transition:transform .2s}
+.shop-sort-menu[open] summary i{transform:rotate(180deg)}
+.shop-sort-options{position:absolute;top:calc(100% + 6px);right:0;min-width:100%;padding:5px;background:#fff;border:1px solid #e2e4e8;border-radius:10px;box-shadow:0 8px 24px #1822301f}
+.shop-sort-options button{display:block;width:100%;border:0;border-radius:6px;background:transparent;padding:10px 12px;text-align:left;white-space:nowrap;color:#202632;font-size:12px;cursor:pointer}
+.shop-sort-options button:hover,.shop-sort-options button.is-selected{background:#fff1e9;color:#e84b00}
+@media(max-width:480px){.shop-page .shop-sort{min-width:0}.shop-sort-menu summary{padding:0 10px;gap:8px}.shop-sort-label strong{margin-left:2px}}

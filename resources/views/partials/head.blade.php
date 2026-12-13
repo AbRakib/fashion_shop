@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="{{ asset('frontend/reference-home.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/storefront-chrome.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/shop-home.css') }}">
+    <link rel="stylesheet" href="{{ asset('frontend/skeleton.css') }}">
     @yield('css')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

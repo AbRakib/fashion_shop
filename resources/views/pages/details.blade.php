@@ -216,18 +216,11 @@
                             </div>
                             <div class="product-action-buttons d-grid gap-2">
                                 <button class="btn btn-dark flex-grow-1" id="add-to-cart-btn"
-                                    onclick="addToCartFromDetails()"
-                                    {{ $product->available_qty <= 0 ? 'disabled' : '' }}>
-                                    <i class="fas fa-shopping-bag me-1"></i>
-                                    @if ($product->available_qty <= 0)
-                                        Out of Stock
-                                    @else
-                                        Add to Cart
-                                    @endif
+                                    onclick="addToCartFromDetails()">
+                                    <i class="fas fa-shopping-bag me-1"></i> Add to Cart
                                 </button>
                                 <button class="btn btn-dark flex-grow-1" id="buy-now-btn"
-                                    onclick="buyNowFromDetails()"
-                                    {{ $product->available_qty <= 0 ? 'disabled' : '' }}>
+                                    onclick="buyNowFromDetails()">
                                     <i class="fas fa-bolt me-1"></i> Buy Now
                                 </button>
                             </div>
@@ -1087,38 +1080,17 @@
                 return;
             }
 
-            const stock = typeof variation.stock === 'number' ? variation.stock : parseInt(variation.stock) || 0;
-
-            if (stock <= 0) {
-                addToCartBtn.disabled = true;
-                addToCartBtn.innerHTML = '<i class="fas fa-shopping-bag"></i> Out of Stock';
-                buyNowBtn.disabled = true;
-            } else {
-                addToCartBtn.disabled = false;
-                addToCartBtn.innerHTML = '<i class="fas fa-shopping-bag"></i> Add to Cart';
-                buyNowBtn.disabled = false;
-            }
+            addToCartBtn.disabled = false;
+            addToCartBtn.innerHTML = '<i class="fas fa-shopping-bag"></i> Add to Cart';
+            buyNowBtn.disabled = false;
         }
 
         // Update quantity
         function updateQuantity(action) {
-            const selectedVariationId = document.getElementById('selected-variation-id')?.value;
-            const selectedVariation = selectedVariationId ? window.productVariations[selectedVariationId] : null;
-            const stock = selectedVariation ? parseInt(selectedVariation.stock) || 0 : parseInt(@json($product->available_qty)) || 0;
-            const maxQty = stock;
-
-            if (action === 'increase' && currentQuantity < maxQty) {
+            if (action === 'increase') {
                 currentQuantity++;
             } else if (action === 'decrease' && currentQuantity > 1) {
                 currentQuantity--;
-            } else if (action === 'increase' && currentQuantity >= maxQty) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Stock limit reached',
-                    text: `Maximum ${maxQty} items available`,
-                    confirmButtonText: 'OK'
-                });
-                return;
             }
 
             document.getElementById('quantity-display').textContent = currentQuantity;

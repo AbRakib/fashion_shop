@@ -50,6 +50,7 @@
                                 onclick="showOrderDetails(this)">
                                 #ORD-{{ $order->order_no }}
                             </button>
+                            <small class="admin-order-date">{{ $order->order_date ? date('d M Y', strtotime($order->order_date)) : 'N/A' }}</small>
                             @if ($order->consignment_id)
                                 <span class="admin-order-chip">
                                    CID: {{ $order->consignment_id }}
@@ -93,10 +94,10 @@
                     </td>
                     <td class="text-end">
                         <div class="dropdown">
-                            <button class="admin-order-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <button class="admin-order-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Order actions">
                                 <i class="fa-solid fa-ellipsis-vertical"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end p-0">
+                            <ul class="dropdown-menu dropdown-menu-end admin-order-action-menu p-0">
                                 @if ($order->invoice_status == $order::INVOICE_STATUS_PENDING)
                                     <li>
                                         <a href="javascript:void(0);"

@@ -7,12 +7,12 @@
             <div class="shop-filter-heading"><h2><i class="fa-solid fa-sliders"></i> Filters</h2><button type="button" id="resetShopFilters">Reset All</button></div>
             <form id="shopFilterForm">
                 <input type="hidden" name="sub_category_id" value="{{ request('sub_category_id') }}">
-                <div class="shop-filter-group"><h3>Categories <i class="fa-solid fa-angle-down"></i></h3><label><input type="radio" name="category_id" value="" checked> All products</label>@foreach($categories as $category)<label><input type="radio" name="category_id" value="{{ $category->id }}"> {{ $category->name }}</label>@endforeach</div>
-                <div class="shop-filter-group"><h3>Price range <i class="fa-solid fa-angle-down"></i></h3><input type="range" min="0" max="{{ max(100, (int) ceil($maxShopPrice)) }}" step="10" id="priceRange" name="max_amount" value="{{ max(100, (int) ceil($maxShopPrice)) }}"><div class="shop-price-labels"><span>Min<br><b>Tk 0</b></span><span>Max<br><b class="price-display"></b></span></div></div>
+                <details class="shop-filter-group" open><summary>Categories <i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary><label><input type="radio" name="category_id" value="" checked> All products</label>@foreach($categories as $category)<label><input type="radio" name="category_id" value="{{ $category->id }}"> {{ $category->name }}</label>@endforeach</details>
+                <details class="shop-filter-group" open><summary>Price range <i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary><input type="range" min="0" max="{{ max(100, (int) ceil($maxShopPrice)) }}" step="10" id="priceRange" name="max_amount" value="{{ max(100, (int) ceil($maxShopPrice)) }}"><div class="shop-price-labels"><span>Min<br><b>Tk 0</b></span><span>Max<br><b class="price-display"></b></span></div></details>
                 
             </form>
         </aside>
-        <div class="shop-main"><div class="shop-results-heading"><div><h2>All products</h2><small id="shopResultsSummary">Loading products...</small></div><div class="shop-sort"><span>Sort by:</span><select name="sort" form="shopFilterForm" id="shopSortFilter" aria-label="Sort products"><option value="">Featured</option><option value="price_low_to_high">Price: Low to High</option><option value="price_high_to_low">Price: High to Low</option></select><i class="fa-solid fa-angle-down" aria-hidden="true"></i></div></div><div class="row g-3" id="ajax_load_data" aria-live="polite"><div class="col-12">Loading shop items...</div></div></div>
+        <div class="shop-main"><div class="shop-results-heading"><div><h2>All products</h2><small id="shopResultsSummary">Loading products...</small></div><div class="shop-sort"><select name="sort" form="shopFilterForm" id="shopSortFilter" hidden><option value="">Featured</option><option value="price_low_to_high">Price: Low to High</option><option value="price_high_to_low">Price: High to Low</option></select><details class="shop-sort-menu"><summary><span class="shop-sort-label">Sort by: <strong>Featured</strong></span><i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary><div class="shop-sort-options"><button type="button" data-sort="">Featured</button><button type="button" data-sort="price_low_to_high">Price: Low to High</button><button type="button" data-sort="price_high_to_low">Price: High to Low</button></div></details></div></div><div class="row g-3" id="ajax_load_data" aria-live="polite" aria-busy="true">@include('partials.product-skeleton')</div><template id="shop-skeleton">@include('partials.product-skeleton')</template></div>
     </div>
 
 </div>
@@ -26,9 +26,11 @@
             const $results = $('#ajax_load_data');
             const $summary = $('#shopResultsSummary');
             const $filterForm = $('#shopFilterForm');
+            let shopRequest;
 
 
             syncFiltersFromUrl();
+            updateSortMenu();
             loadShopData();
             initializePriceRange();
             $('.shop-category-pill').removeClass('active').filter('[data-category="' + ($filterForm.find('[name=category_id]:checked').val() || '') + '"]').addClass('active');
@@ -43,7 +45,21 @@
                 if (this.name === 'category_id') $('.shop-category-pill').removeClass('active').filter('[data-category="' + this.value + '"]').addClass('active');
                 loadShopData();
             });
-            $('#shopSortFilter').on('change', function() { loadShopData(); });
+            $('#shopSortFilter').on('change', function() { updateSortMenu(); loadShopData(); });
+            $('.shop-sort-options button').on('click', function() {
+                $('#shopSortFilter').val($(this).data('sort')).trigger('change');
+                $('.shop-sort-menu').removeAttr('open');
+            });
+            $(document).on('click', function(event) {
+                if (!$(event.target).closest('.shop-sort').length) $('.shop-sort-menu').removeAttr('open');
+            });
+            function updateSortMenu() {
+                const value = $('#shopSortFilter').val();
+                $('.shop-sort-label strong').text($('#shopSortFilter option:selected').text());
+                $('.shop-sort-options button').each(function() {
+                    $(this).toggleClass('is-selected', String($(this).data('sort')) === value);
+                });
+            }
             $('.shop-category-pill').on('click', function() {
                 $filterForm.find('[name=sub_category_id]').val('');
                 $filterForm.find('[name=category_id]').prop('checked', false).filter('[value="' + $(this).data('category') + '"]').prop('checked', true);
@@ -58,6 +74,7 @@
                 $filterForm.find('[name=sub_category_id]').val('');
                 $('.shop-category-pill').removeClass('active').first().addClass('active');
                 $('#shopSortFilter').val('');
+                updateSortMenu();
                 initializePriceRange();
                 loadShopData();
             });
@@ -91,25 +108,22 @@
 
             function loadShopData(url = shopDataUrl) {
                 const requestUrl = buildRequestUrl(url);
+                if (shopRequest) shopRequest.abort();
 
                 $summary.text('Loading products...');
-                $results.html(`
-                    <div class="col-12">
-                        <div class="border rounded-3 p-5 text-center text-muted">
-                            Loading shop items...
-                        </div>
-                    </div>
-                `);
+                $results.attr('aria-busy', 'true').html($('#shop-skeleton').html());
 
-                $.ajax({
+                shopRequest = $.ajax({
                     url: requestUrl,
                     method: 'GET',
                     success: function(response) {
-                        $results.html(response.view);
+                        $results.attr('aria-busy', 'false').html(response.view);
                         updateResultsSummary();
                         window.history.replaceState({}, '', buildHistoryUrl(requestUrl));
                     },
-                    error: function() {
+                    error: function(xhr, status) {
+                        if (status === 'abort') return;
+                        $results.attr('aria-busy', 'false');
                         $summary.text('Unable to load products.');
                         $results.html(`
                             <div class="col-12">

@@ -17,15 +17,19 @@ use Illuminate\Support\Facades\Auth;
 
 class FrontendController extends Controller {
     public function index() {
+        $sliders = Slider::where('deleted', Slider::DELETED_NO)->where('status', Slider::STATUS_ACTIVE)->get();
+        $banners = Banner::where('deleted', Banner::DELETED_NO)->where('status', Banner::STATUS_ACTIVE)->orderBy('id')->take(2)->get();
+
+        return view('home', compact('sliders', 'banners'));
+    }
+
+    public function featuredProducts() {
         $featured = $this->publishedProductsQuery()->where('is_featured', Product::IS_FEATURED_YES)->take(8)->get();
         if ($featured->isEmpty()) {
             $featured = $this->publishedProductsQuery()->take(8)->get();
         }
 
-        $sliders = Slider::where('deleted', Slider::DELETED_NO)->where('status', Slider::STATUS_ACTIVE)->get();
-        $banners = Banner::where('deleted', Banner::DELETED_NO)->where('status', Banner::STATUS_ACTIVE)->orderBy('id')->take(2)->get();
-
-        return view('home', compact('featured', 'sliders', 'banners'));
+        return response()->json(['view' => view('partials.home-products', compact('featured'))->render()]);
     }
 
     public function shop() {
@@ -170,7 +174,7 @@ class FrontendController extends Controller {
         }
 
         $customer = Auth::guard('customer')->user();
-        $wishlistItems = Wishlist::with(['product.productImages'])
+        $wishlistItems = Wishlist::with(['product.productImages', 'product.variations'])
             ->where('customer_id', $customer->id)
             ->where('status', Wishlist::STATUS_ACTIVE)
             ->where('deleted', Wishlist::DELETED_NO)

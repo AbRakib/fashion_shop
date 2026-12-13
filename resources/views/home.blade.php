@@ -30,8 +30,6 @@
                         @endif
                     </div>
                 @endforeach
-                <a href="{{ route('frontend.shop') }}"><i class="fa-solid fa-chevron-down"></i><span>See more
-                        categories</span></a>
             </aside>
             <section class="market-slider" aria-label="Featured offers">
                 @if ($sliders->isNotEmpty())
@@ -101,12 +99,12 @@
             <div class="shop-section-heading">
                 <h2>Products</h2><a href="{{ route('frontend.shop') }}">View all →</a>
             </div>
-            <div class="shop-products">
-                @forelse($featured as $product)
-                    @include('partials.product-card', ['product' => $product])@empty
-                    <p>Products are coming soon.</p>
-                @endforelse
+            <div class="shop-products" id="home-products" aria-live="polite" aria-busy="true" data-url="{{ route('frontend.home.featured') }}">
+                @for ($i = 0; $i < 8; $i++)
+                    <div class="skeleton-product" aria-hidden="true"><div class="skeleton skeleton-product-image"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line skeleton-line-short"></div></div>
+                @endfor
             </div>
+            <noscript><p>Visit <a href="{{ route('frontend.shop') }}">the shop</a> to browse products.</p></noscript>
         </section>
     </div>
 @endsection
@@ -114,6 +112,48 @@
 @push('scripts')
     <script src="{{ asset('admin/libs/owl.carousel/owl.carousel.min.js') }}"></script>
     <script>
+        const homeProducts = document.getElementById('home-products');
+        let productsRequested = false;
+
+        function loadHomeProducts() {
+            if (productsRequested) return;
+            productsRequested = true;
+            fetch(homeProducts.dataset.url, {headers: {'Accept': 'application/json'}})
+                .then(response => {
+                    if (!response.ok) throw new Error('Unable to load products');
+                    return response.json();
+                })
+                .then(data => { homeProducts.innerHTML = data.view; })
+                .catch(() => {
+                    homeProducts.innerHTML = '<p>Unable to load products. <button type="button" id="retry-home-products">Try again</button></p>';
+                    document.getElementById('retry-home-products').addEventListener('click', () => {
+                        homeProducts.innerHTML = skeletonMarkup;
+                        homeProducts.setAttribute('aria-busy', 'true');
+                        productsRequested = false;
+                        loadHomeProducts();
+                    });
+                })
+                .finally(() => homeProducts.setAttribute('aria-busy', 'false'));
+        }
+
+        const skeletonMarkup = homeProducts.innerHTML;
+        function startProductObserver() {
+            window.removeEventListener('scroll', startProductObserver);
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(entries => {
+                    if (entries.some(entry => entry.isIntersecting)) {
+                        observer.disconnect();
+                        loadHomeProducts();
+                    }
+                }, {rootMargin: '200px'});
+                observer.observe(homeProducts);
+            } else {
+                loadHomeProducts();
+            }
+        }
+        window.addEventListener('scroll', startProductObserver, {passive: true});
+        if (window.scrollY > 0) startProductObserver();
+
         $(function() {
             $('.shop-categories.owl-carousel').owlCarousel({
                 margin: 15,

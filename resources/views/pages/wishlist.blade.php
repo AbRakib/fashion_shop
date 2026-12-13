@@ -1,156 +1,48 @@
 @extends('welcome')
 
 @section('content')
-    <section class="py-3 bg-light">
-        <div class="container">
-            <nav class="d-flex text-muted small">
-                <a href="{{ route('frontend.home') }}" class="text-muted text-decoration-none">Home</a>
-                <span class="mx-2">/</span>
-                <a href="{{ route('frontend.customer.account') }}" class="text-muted text-decoration-none">My Account</a>
-                <span class="mx-2">/</span>
-                <span class="text-dark">Wishlist</span>
-            </nav>
-        </div>
-    </section>
+    <div class="wishlist-page container">
+        <nav class="wishlist-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('frontend.home') }}">Home</a><span>/</span>
+            <a href="{{ route('frontend.customer.account') }}">My Account</a><span>/</span>
+            <span aria-current="page">Wishlist</span>
+        </nav>
 
-    <section class="py-4">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-            <div>
-                <h1 class="h3 fw-bold mb-1">My Wishlist</h1>
-                <p class="text-muted mb-0">Saved products you want to keep for later.</p>
-            </div>
-            <div class="text-md-end">
-                <div class="fw-semibold" id="wishlist-count">{{ $wishlistCount }}
-                    {{ \Illuminate\Support\Str::plural('item', $wishlistCount) }}</div>
-                <div class="text-muted small" id="wishlist-total">Total value:
-                    Tk{{ number_format($wishlistTotalValue, 0) }}</div>
-            </div>
-        </div>
-    </section>
-
-    <section class="pb-5">
-        <div class="container">
+        <section class="wishlist-products" aria-label="Saved products">
             @if ($wishlistProducts->isEmpty())
-                <div class="rounded-4 border bg-light p-5 text-center" id="wishlist-empty-state">
-                    <h2 class="h5 fw-bold mb-2">Your wishlist is empty</h2>
-                    <p class="text-muted mb-4">Browse products and save your favorites to see them here.</p>
-                    <a href="{{ route('frontend.shop') }}" class="btn btn-dark px-4">Continue Shopping</a>
-                </div>
+                @include('partials.wishlist-empty')
             @else
-                <div class="row g-3" id="wishlist-grid">
+                <div class="wishlist-grid" id="wishlist-grid">
                     @foreach ($wishlistItems as $wishlistItem)
-                        @php
-                            $product = $wishlistItem->product;
-
-                            if (!$product) {
-                                continue;
-                            }
-
-                            $images = $product->productImages->take(2);
-                            $first = $images->first();
-                            $second = $images->skip(1)->first();
-
-                            $src = $first?->show_image ?? asset('images/default.png');
-                            $hoverSrc = $second?->show_image ?? $src;
-                            $basePrice = (float) ($product?->base_price ?? 0);
-                            $sellPrice = (float) ($product?->sell_price ?? 0);
-                            $discountPercent = ($basePrice > $sellPrice && $basePrice > 0)
-                                ? round((($basePrice - $sellPrice) / $basePrice) * 100)
-                                : (int) ($product?->discount_value ?? 0);
-                        @endphp
-
-                        <div class="col-6 col-md-4 col-lg-3 col-xl-2 wishlist-item-card"
-                            data-wishlist-id="{{ $wishlistItem->id }}"
-                            data-price="{{ $sellPrice }}">
-                            <div class="product-showcase-card h-100 position-relative">
-                                <button type="button"
-                                    class="wishlist-remove-btn"
-                                    onclick="removeWishlistItem({{ $wishlistItem->id }}, this)"
-                                    aria-label="Remove from wishlist">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-
-                                <a href="{{ route('frontend.details', $product?->slug) }}" class="product-showcase-media">
-                                    <img src="{{ $src }}"
-                                        data-hover="{{ $hoverSrc }}"
-                                        data-original="{{ $src }}"
-                                        alt="{{ $product?->name }}"
-                                        class="img-fluid w-100 product-showcase-image hover-swap"
-                                        onmouseover="this.src = this.dataset.hover"
-                                        onmouseout="this.src = this.dataset.original">
-                                </a>
-
-                                <div class="product-showcase-body">
-                                    <h3 class="product-showcase-title">
-                                        <a href="{{ route('frontend.details', $product?->slug) }}"
-                                            class="text-decoration-none text-dark line-clamp-2">
-                                            {{ $product?->name }}
-                                        </a>
-                                    </h3>
-
-                                    <div class="product-showcase-pricing">
-                                        <span class="product-showcase-price">Tk{{ number_format($sellPrice, 0) }}</span>
-
-                                        @if ($discountPercent > 0)
-                                            <span class="product-showcase-discount">-{{ $discountPercent }}%</span>
-                                        @endif
-                                    </div>
-
-                                    @if ($basePrice > $sellPrice)
-                                        <div class="product-showcase-base-price">Tk{{ number_format($basePrice, 0) }}</div>
-                                    @endif
-
-                                    <a href="{{ route('frontend.details', $product?->slug) }}"
-                                        class="product-showcase-link stretched-link"
-                                        aria-label="{{ $product?->name }}"></a>
-                                </div>
+                        @if ($wishlistItem->product)
+                            <div class="wishlist-item-card" data-wishlist-id="{{ $wishlistItem->id }}" data-price="{{ (float) $wishlistItem->product->sell_price }}">
+                                <button type="button" class="wishlist-remove-btn" onclick="removeWishlistItem({{ $wishlistItem->id }}, this)" aria-label="Remove {{ $wishlistItem->product->name }} from wishlist"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                @include('partials.product-card', ['product' => $wishlistItem->product])
                             </div>
-                        </div>
+                        @endif
                     @endforeach
                 </div>
             @endif
-        </div>
-    </section>
-
-    @if ($recommendedProducts->isNotEmpty())
-        <section class="py-5 bg-light">
-            <div class="container">
-                <div class="text-center mb-4">
-                    <h2 class="h4 fw-bold mb-2">You Might Also Like</h2>
-                    <p class="text-muted mb-0">A few more picks based on your shopping journey.</p>
-                </div>
-
-                <div class="row g-3">
-                    @include('partials.render._products', ['products' => $recommendedProducts])
-                </div>
-            </div>
         </section>
-    @endif
+        <template id="wishlist-empty-template">@include('partials.wishlist-empty')</template>
+
+        @if ($recommendedProducts->isNotEmpty())
+            <section class="wishlist-recommendations">
+                <div class="wishlist-section-heading"><div><p class="wishlist-eyebrow">DISCOVER MORE</p><h2>You Might Also Like</h2><p>More styles to fall in love with.</p></div><a href="{{ route('frontend.shop') }}">View all <span aria-hidden="true">→</span></a></div>
+                <div class="wishlist-grid">
+                    @foreach ($recommendedProducts as $product)
+                        @include('partials.product-card', ['product' => $product])
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
 @endsection
 
 @section('css')
-    <style>
-        .wishlist-remove-btn {
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-            z-index: 3;
-            width: 34px;
-            height: 34px;
-            border: 0;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.96);
-            color: #111827;
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
-            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
-        }
-
-        .wishlist-remove-btn:hover {
-            background: #111827;
-            color: #fff;
-            transform: scale(1.05);
-        }
-    </style>
+<style>
+    .wishlist-page{padding-top:24px;padding-bottom:64px}.wishlist-breadcrumb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#7b8493;font-size:12px;margin-bottom:32px}.wishlist-breadcrumb a{color:#7b8493;text-decoration:none}.wishlist-breadcrumb [aria-current]{color:#151922}.wishlist-heading,.wishlist-section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px}.wishlist-heading{padding-bottom:24px;border-bottom:1px solid #e8e9ed}.wishlist-eyebrow{color:#f45100!important;font-size:11px!important;font-weight:800;letter-spacing:.14em;margin:0 0 8px!important}.wishlist-heading h1,.wishlist-section-heading h2{font-weight:800;letter-spacing:-.04em;color:#151922;margin:0 0 8px}.wishlist-heading h1{font-size:clamp(30px,4vw,42px)}.wishlist-heading p,.wishlist-section-heading p{color:#77808e;font-size:14px;margin:0}.wishlist-summary{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}.wishlist-summary span{font-weight:700;font-size:14px}.wishlist-summary small{color:#77808e;font-size:12px}.wishlist-products{padding-top:24px}.wishlist-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.wishlist-item-card{position:relative;min-width:0}.wishlist-remove-btn{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#161b23;box-shadow:0 2px 10px #0002;transition:background .2s,color .2s}.wishlist-remove-btn:hover{background:#f45100;color:#fff}.wishlist-remove-btn:focus-visible{outline:3px solid #233e67;outline-offset:2px}.wishlist-empty{text-align:center;padding:64px 20px;background:#f7f8fa;border:1px solid #eceef1;border-radius:12px}.wishlist-empty-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fff0e9;color:#f45100;font-size:25px;margin:0 auto 18px}.wishlist-empty h2{font-size:22px;font-weight:800;margin:0 0 8px}.wishlist-empty p{color:#77808e;font-size:14px;margin:0 0 22px}.wishlist-empty a{display:inline-block;padding:11px 22px;border-radius:8px;background:#f45100;color:#fff;text-decoration:none;font-size:13px;font-weight:700}.wishlist-recommendations{padding-top:60px}.wishlist-section-heading{margin-bottom:20px}.wishlist-section-heading h2{font-size:28px}.wishlist-section-heading>a{color:#f45100;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}.wishlist-section-heading>a span{font-size:18px;margin-left:5px}@media(min-width:768px) and (max-width:1199px){.wishlist-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:767px){.wishlist-page{padding-top:18px;padding-bottom:42px}.wishlist-breadcrumb{margin-bottom:24px}.wishlist-heading{align-items:flex-start}.wishlist-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wishlist-recommendations{padding-top:42px}.wishlist-section-heading h2{font-size:23px}}@media(max-width:420px){.wishlist-heading{flex-direction:column}.wishlist-summary{align-items:flex-start}}
+</style>
 @endsection
 
 @section('js')
@@ -170,7 +62,7 @@
             }
 
             if (totalLabel) {
-                totalLabel.textContent = `Total value: Tk${Math.round(total).toLocaleString()}`;
+                totalLabel.textContent = `Total value: ৳${Math.round(total).toLocaleString()}`;
             }
         }
 
@@ -182,15 +74,7 @@
                 return;
             }
 
-            const emptyState = document.createElement('div');
-            emptyState.id = 'wishlist-empty-state';
-            emptyState.className = 'rounded-4 border bg-light p-5 text-center';
-            emptyState.innerHTML = `
-                <h2 class="h5 fw-bold mb-2">Your wishlist is empty</h2>
-                <p class="text-muted mb-4">Browse products and save your favorites to see them here.</p>
-                <a href="{{ route('frontend.shop') }}" class="btn btn-dark px-4">Continue Shopping</a>
-            `;
-
+            const emptyState = document.getElementById('wishlist-empty-template').content.cloneNode(true);
             grid.remove();
             container.appendChild(emptyState);
         }

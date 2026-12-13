@@ -297,11 +297,49 @@
             position: relative;
         }
 
-        .admin-order-table .dropdown-menu {
-            min-width: 170px;
-            border: 1px solid #e7ebf3;
-            border-radius: 14px;
-            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+        .admin-order-action-menu {
+            min-width: 190px;
+            padding: 6px !important;
+            border: 1px solid #eee8f6;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(40, 25, 70, 0.14);
+        }
+        .admin-order-action-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 7px;
+            color: #392b58 !important;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.25;
+        }
+        .admin-order-action-menu .dropdown-item i {
+            width: 16px;
+            color: #8862b8;
+            text-align: center;
+        }
+        .admin-order-action-menu .dropdown-item:hover,
+        .admin-order-action-menu .dropdown-item:focus {
+            color: #6e2ac2 !important;
+            background: #f5effd;
+        }
+        .admin-order-action-menu .dropdown-item.text-danger,
+        .admin-order-action-menu .dropdown-item.text-danger i {
+            color: #dc4c59 !important;
+        }
+        .admin-order-action-menu .dropdown-item.text-danger:hover,
+        .admin-order-action-menu .dropdown-item.text-danger:focus {
+            background: #fff0f1;
+        }
+        .admin-order-action-menu.show {
+            position: fixed !important;
+            inset: auto !important;
+            left: var(--action-menu-left) !important;
+            top: var(--action-menu-top) !important;
+            transform: none !important;
+            z-index: 1050;
         }
 
         @media (max-width: 991.98px) {
@@ -313,6 +351,16 @@
         .order-list-card{background:#fff;border-radius:15px;box-shadow:0 8px 24px rgba(48,24,89,.07);overflow:hidden;color:#21134d}
         .order-list-body{padding:16px 24px 20px}.order-list-toolbar{display:flex;align-items:center;gap:14px;margin-bottom:24px}.order-list-search{display:flex;align-items:center;gap:12px;flex:0 1 320px;min-width:0;height:44px;padding:0 15px;border:1px solid #e5def1;border-radius:9px;color:#392664}.order-list-search input{border:0;outline:0;background:transparent;color:#34245d;width:100%}.order-list-search input::placeholder{color:#81769a}.order-list-add{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:9px;background:#8739e8;color:#fff;font-weight:600;white-space:nowrap}.order-list-add:hover{background:#752acb;color:#fff}
         .admin-order-table-wrap{border:0;border-radius:0;min-height:0}.admin-order-table{width:100%;min-width:900px;border-collapse:collapse;border-spacing:0;color:#261b45}.admin-order-table thead th{background:#f3edfa;color:#24124e;font-size:13px;text-transform:none;letter-spacing:0;border:0;padding:12px 14px}.admin-order-table thead th:first-child{border-radius:8px 0 0 8px}.admin-order-table thead th:last-child{border-radius:0 8px 8px 0}.admin-order-table tbody td{background:#fff;border:0;border-bottom:1px solid #f0ecf5;padding:10px 14px;font-size:13px}.admin-order-number,.admin-customer-name,.admin-amount,.admin-row-id{font-size:13px;color:#211447}.admin-customer-phone{color:#82769d}.admin-order-number-btn{color:#7830d4;font-weight:600}.admin-order-chip,.admin-items-pill{background:#f1e6ff;color:#7830d4}.admin-order-action-btn{border:1px solid #e6def2;border-radius:7px;background:#fff;color:#38265f}.admin-order-action-btn:hover,.admin-items-pill-btn:hover{background:#f5effc;border-color:#e6def2}.order-list-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:16px;color:#564a70}.order-list-footer strong{color:#8739e8}.order-list-pages{display:flex;gap:6px;align-items:center}.order-list-pages button,.order-list-pages span{min-width:32px;height:32px;border:1px solid #e5def1;background:#fff;border-radius:7px;color:#302052}.order-list-pages button.active{background:#8739e8;border-color:#8739e8;color:#fff}.order-list-pages button:disabled{opacity:.45}.order-list-pages span{display:grid;place-items:center;border:0}.order-list-empty{text-align:center;padding:32px!important;color:#81769a}
+        .admin-order-table { table-layout: fixed; }
+        .admin-col-id { width: 5%; }
+        .admin-col-order { width: 17%; }
+        .admin-col-customer { width: 21%; }
+        .admin-col-amount { width: 14%; }
+        .admin-col-items { width: 9%; }
+        .admin-col-status { width: 12%; }
+        .admin-col-action { width: 8%; }
+        .admin-order-customer, .admin-order-main { overflow-wrap: anywhere; }
+        .admin-order-date { color: #82769d; font-size: 12px; }
         @media(max-width:767px){.order-list-toolbar{flex-wrap:wrap}.order-list-search{flex-basis:100%}.order-list-body{padding:15px}.order-list-footer{flex-wrap:wrap}}
     </style>
 @endsection
@@ -527,6 +575,53 @@
 
 @section('js')
     <script>
+        let openOrderActionButton = null;
+
+        function positionOrderActionMenu() {
+            const button = openOrderActionButton;
+            if (!button || !button.orderActionMenu) return;
+
+            const menu = button.orderActionMenu;
+            const rect = button.getBoundingClientRect();
+            const margin = 8;
+            const left = Math.max(margin, Math.min(rect.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - margin));
+            const below = rect.bottom + 4;
+            const top = below + menu.offsetHeight <= window.innerHeight - margin
+                ? below
+                : Math.max(margin, rect.top - menu.offsetHeight - 4);
+            menu.style.setProperty('--action-menu-left', left + 'px');
+            menu.style.setProperty('--action-menu-top', top + 'px');
+        }
+
+        // Keep the menu outside the horizontally scrollable table while it is open.
+        document.addEventListener('show.bs.dropdown', function(event) {
+            const button = event.target;
+            if (!button.matches('.admin-order-action-btn')) return;
+
+            const menu = button.parentElement.querySelector('.admin-order-action-menu');
+            if (!menu) return;
+            button.orderActionMenu = menu;
+            document.body.appendChild(menu);
+        });
+
+        document.addEventListener('shown.bs.dropdown', function(event) {
+            if (!event.target.matches('.admin-order-action-btn')) return;
+            openOrderActionButton = event.target;
+            positionOrderActionMenu();
+        });
+
+        document.addEventListener('hidden.bs.dropdown', function(event) {
+            const button = event.target;
+            if (!button.matches('.admin-order-action-btn') || !button.orderActionMenu) return;
+
+            button.parentElement.appendChild(button.orderActionMenu);
+            delete button.orderActionMenu;
+            if (openOrderActionButton === button) openOrderActionButton = null;
+        });
+
+        window.addEventListener('resize', positionOrderActionMenu);
+        document.addEventListener('scroll', positionOrderActionMenu, true);
+
         var filterData = {
             keyword_filtered: ''
         };

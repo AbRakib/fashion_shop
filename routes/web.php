@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 // frontend routes
 Route::get('/', [FrontendController::class, 'index'])->name('frontend.home');
+Route::get('/home-featured-products', [FrontendController::class, 'featuredProducts'])->name('frontend.home.featured');
 Route::get('/shop', [FrontendController::class, 'shop'])->name('frontend.shop');
 Route::get('/shop-data', [FrontendController::class, 'shopData'])->name('frontend.shop.data');
 Route::get('/search-suggestions', [FrontendController::class, 'searchSuggestions'])->name('frontend.search.suggestions');

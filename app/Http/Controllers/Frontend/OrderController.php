@@ -87,11 +87,6 @@ class OrderController extends Controller {
                         ->where('deleted', ProductVariation::DELETED_NO)
                         ->first();
                     
-                    $requestedQty = (int) ($request->quantities[$key] ?? 0);
-                    if ($variation->available_qty < $requestedQty) {
-                        throw new \Exception('Insufficient stock for ' . ($variation->product->name ?? 'variation') . '.');
-                    }
-                    
                     $orderDetail = new OrderDetail();
                     $orderDetail->order_id = $order->id;
                     $orderDetail->variation_id = $variation->id;

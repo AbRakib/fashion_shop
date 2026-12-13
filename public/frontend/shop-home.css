@@ -143,3 +143,9 @@ html:has(.shop-home)::-webkit-scrollbar{width:6px}
 html:has(.shop-home)::-webkit-scrollbar-track{background:#fff3eb}
 html:has(.shop-home)::-webkit-scrollbar-thumb{background:#f65a00;border-radius:10px}
 html:has(.shop-home)::-webkit-scrollbar-thumb:hover{background:#d94f00}
+
+/* Keep the category menu aligned with the hero slider. */
+.market-categories{height:382px;display:flex;flex-direction:column}
+.market-category-item{flex:1;min-height:0}
+.market-category-item>a{height:100%}
+@media(max-width:900px){.market-categories{display:none}}
