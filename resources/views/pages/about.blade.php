@@ -1,15 +1,6 @@
 @extends('welcome')
 @section('content')
-    <!-- Breadcrumb -->
-    <section class="py-4 bg-light">
-        <div class="container">
-            <nav class="d-flex text-small">
-                <a href="{{ route('frontend.home') }}" class="text-muted text-decoration-none">Home</a>
-                <span class="mx-2 text-secondary">/</span>
-                <span class="text-dark">About</span>
-            </nav>
-        </div>
-    </section>
+    @include('partials.storefront-breadcrumb', ['items' => [['label' => 'About']]])
 
     <!-- Hero Section -->
     <section class="py-5 bg-light">

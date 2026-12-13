@@ -1,5 +1,5 @@
 /* Product details, using the storefront's orange and navy palette. */
-.product-details-breadcrumb-wrap{background:#fff!important;border-bottom:1px solid #f0f1f3;padding:18px 0!important}
+.product-details-breadcrumb-wrap{background:#fff!important;border-bottom:1px solid #f0f1f3;padding:10px 0!important}
 .product-details-breadcrumb{gap:10px;color:#8993a1;font-size:12px}
 .product-details-breadcrumb-link{color:#788596}.product-details-breadcrumb-link:hover,.product-details-breadcrumb-current{color:#f45100}
 .product-details-section{padding:32px 0 48px!important}.product-details-section .container,.product-details-tabs-section .container,.product-related-section .container,.product-details-breadcrumb-wrap .container{max-width:1432px}

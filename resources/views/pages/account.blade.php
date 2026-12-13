@@ -1,15 +1,6 @@
 @extends('welcome')
 @section('content')
-<!-- Breadcrumb -->
-<section class="account-breadcrumb">
-    <div class="container">
-        <nav class="d-flex small">
-            <a href="{{ route('frontend.home') }}" class="text-secondary text-decoration-none">Home</a>
-            <span class="mx-2 text-muted">/</span>
-            <span class="text-dark">My Account</span>
-        </nav>
-    </div>
-</section>
+@include('partials.storefront-breadcrumb', ['items' => [['label' => 'My Account']]])
 
 <!-- Profile Section -->
 <section class="account-page" id="account-page" data-active-tab="{{ session('account_tab', $errors->any() ? 'settings' : 'dashboard') }}">

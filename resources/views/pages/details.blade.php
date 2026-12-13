@@ -76,18 +76,7 @@
         ];
     @endphp
 
-    <!-- Breadcrumb -->
-    <section class="py-2 bg-light product-details-breadcrumb-wrap">
-        <div class="container">
-            <nav class="product-details-breadcrumb mb-0" aria-label="breadcrumb">
-                <a class="product-details-breadcrumb-link" href="{{ route('frontend.home') }}">Home</a>
-                <span class="product-details-breadcrumb-separator">/</span>
-                <a class="product-details-breadcrumb-link" href="{{ route('frontend.shop') }}">Shop</a>
-                <span class="product-details-breadcrumb-separator">/</span>
-                <span class="product-details-breadcrumb-current">{{ $product->name }}</span>
-            </nav>
-        </div>
-    </section>
+    @include('partials.storefront-breadcrumb', ['items' => [['label' => 'Shop', 'url' => route('frontend.shop')], ['label' => $product->name]]])
 
     <!-- Product Section -->
     <section class="py-3 product-details-section">

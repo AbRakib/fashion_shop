@@ -1,7 +1,8 @@
 @extends('welcome')
 @section('content')
+@include('partials.storefront-breadcrumb', ['items' => [['label' => 'Terms & privacy']]])
 <div class="legal-page container">
-    <nav class="contact-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('frontend.home') }}">Home</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span>Terms &amp; privacy</span></nav>
+
 
     <header class="legal-intro">
         <span class="contact-eyebrow">HERE FOR YOU</span>

@@ -1,12 +1,9 @@
 @extends('welcome')
 
 @section('content')
+    @include('partials.storefront-breadcrumb', ['items' => [['label' => 'My Account', 'url' => route('frontend.customer.account')], ['label' => 'Wishlist']]])
     <div class="wishlist-page container">
-        <nav class="wishlist-breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ route('frontend.home') }}">Home</a><span>/</span>
-            <a href="{{ route('frontend.customer.account') }}">My Account</a><span>/</span>
-            <span aria-current="page">Wishlist</span>
-        </nav>
+
 
         <section class="wishlist-products" aria-label="Saved products">
             @if ($wishlistProducts->isEmpty())

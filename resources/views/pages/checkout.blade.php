@@ -1,9 +1,10 @@
 @extends('welcome')
 @section('content')
     @php $loggedInCustomer = Auth::guard('customer')->user(); @endphp
+    @include('partials.storefront-breadcrumb', ['items' => [['label' => 'Shop', 'url' => route('frontend.shop')], ['label' => 'Checkout']]])
     <div class="checkout-page">
         <div class="container checkout-container">
-            <nav class="checkout-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('frontend.home') }}"><i class="fa-solid fa-house"></i> Home</a><span>›</span><a href="{{ route('frontend.shop') }}">Shop</a><span>›</span><strong>Checkout</strong></nav>
+
             <div class="checkout-heading"><div><h1>Checkout</h1><p>You're just a few details away from something lovely.</p></div><div class="checkout-progress" aria-label="Checkout sections"><span class="active"><b>1</b>Details</span><span><b>2</b>Delivery</span><span><b>3</b>Payment</span></div></div>
             <form id="checkout-form" class="needs-validation" method="POST" action="{{ route('frontend.order.store') }}">
                 @csrf

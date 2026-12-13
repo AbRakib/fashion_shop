@@ -1,5 +1,6 @@
 @extends('welcome')
 @section('content')
+@include('partials.storefront-breadcrumb', ['items' => [['label' => 'Shop']]])
 <div class="shop-page container">
     
     <div class="shop-layout">

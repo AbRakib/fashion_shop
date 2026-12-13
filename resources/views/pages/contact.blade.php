@@ -1,7 +1,8 @@
 @extends('welcome')
 @section('content')
+@include('partials.storefront-breadcrumb', ['items' => [['label' => 'Contact us']]])
 <div class="contact-page container">
-    <nav class="contact-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('frontend.home') }}">Home</a><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span>Contact us</span></nav>
+
     <div class="contact-intro"><span class="contact-eyebrow">WE'RE HERE TO HELP</span><h1>Let’s get in touch<span>.</span></h1><p>Have a question about an order or need a little help? We’d love to hear from you.</p></div>
     <div class="contact-layout">
         <section class="contact-details" aria-labelledby="contact-details-heading">
