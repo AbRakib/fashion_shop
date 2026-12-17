@@ -20,7 +20,7 @@
                     </td>
                     <td class="text-end"><div class="dropdown">
                         <button class="purchase-list-action" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Purchase actions"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                        <ul class="dropdown-menu dropdown-menu-end p-0"><li><button type="button" class="dropdown-item text-primary" onclick="editItem({{ $purchase->id }})"><i class="fa-regular fa-pen-to-square"></i> Edit</button></li></ul>
+                        <ul class="dropdown-menu dropdown-menu-end purchase-action-menu"><li><button type="button" class="dropdown-item" onclick="viewPurchase({{ $purchase->id }})"><i class="fa-regular fa-eye"></i> View</button></li><li><a class="dropdown-item" href="{{ route('backend.purchase.pdf', $purchase->id) }}"><i class="fa-regular fa-file-pdf"></i> Download PDF</a></li><li><button type="button" class="dropdown-item" onclick="editItem({{ $purchase->id }})"><i class="fa-regular fa-pen-to-square"></i> Edit</button></li></ul>
                     </div></td>
                 </tr>
             @empty

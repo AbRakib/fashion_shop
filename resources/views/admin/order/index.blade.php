@@ -2,6 +2,18 @@
 
 @section('css')
     <style>
+        .order-payment-modal .cash-in-field { position:relative; margin-bottom:20px; }
+        .order-payment-modal .cash-in-field:last-child { margin-bottom:0; }
+        .order-payment-modal .cash-in-field label { position:absolute; z-index:1; top:-8px; left:12px; padding:0 6px; margin:0; background:#fff; color:#263449; font-size:11px; line-height:16px; }
+        .order-payment-modal .cash-in-field label i { margin-right:5px; color:#8998aa; }
+        .order-payment-modal .cash-in-field .form-control { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; background-color:#fff; color:#263449; box-shadow:none; }
+        .order-payment-modal .cash-in-field .form-control:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+        .order-payment-modal .cash-in-field textarea.form-control { min-height:88px; resize:vertical; }
+        .order-payment-modal .cash-in-field select { appearance:none; cursor:pointer; padding-right:42px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238441df' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+        .order-payment-modal .payment-close { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:12px 18px; border:1px solid #d9d4e1; border-radius:10px; background:#fff; color:#555260; font-size:13px; font-weight:600; }
+        .order-payment-modal .payment-close:hover, .order-payment-modal .payment-close:focus { border-color:#b990f5; background:#f8f4ff; color:#8441df; }
+        .order-payment-modal .payment-due { margin:0 0 24px; color:#555260; font-size:14px; }
+        .order-payment-modal .payment-due strong { color:#8441df; }
         .admin-order-table-wrap {
             border: 1px solid #e7e2d9;
             border-radius: 2px;
@@ -390,26 +402,26 @@
         </div>
     </div>
 
-    <div class="modal fade" id="orderPaymentModal" tabindex="-1" aria-labelledby="orderPaymentModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
+    <div class="modal fade order-payment-modal" id="orderPaymentModal" tabindex="-1" aria-labelledby="orderPaymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content cash-in-modal">
+                <div class="modal-header">
                     <h5 class="modal-title" id="orderPaymentModalLabel">Receive Payment</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body pt-3" id="order_payment_modal_body"></div>
+                <div class="modal-body" id="order_payment_modal_body"></div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="orderDuePaymentModal" tabindex="-1" aria-labelledby="orderDuePaymentModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
+    <div class="modal fade order-payment-modal" id="orderDuePaymentModal" tabindex="-1" aria-labelledby="orderDuePaymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content cash-in-modal">
+                <div class="modal-header">
                     <h5 class="modal-title" id="orderDuePaymentModalLabel">Receive Due Payment</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body pt-3" id="order_due_payment_modal_body"></div>
+                <div class="modal-body" id="order_due_payment_modal_body"></div>
             </div>
         </div>
     </div>

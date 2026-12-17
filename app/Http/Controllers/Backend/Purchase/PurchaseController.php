@@ -6,6 +6,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Controllers\Controller;
 use App\Services\Backend\Purchase\PurchaseService;
 use Illuminate\Http\Request;
+use App\Models\Purchase\Purchase;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PurchaseController extends BaseController
 {
@@ -60,6 +62,23 @@ class PurchaseController extends BaseController
         } catch (\Exception $e) {
             return redirect()->route('backend.purchase.index')->with('error', $e->getMessage());
         }
+    }
+
+    private function findPurchase($id) {
+        return Purchase::where('deleted', Purchase::DELETED_NO)
+            ->with(['supplier', 'details.product', 'details.variation'])
+            ->findOrFail($id);
+    }
+
+    public function details($id) {
+        $view = view('admin.purchase.product-purchase._details', ['purchase' => $this->findPurchase($id)])->render();
+        return $this->returnAjaxSuccess(['view' => $view]);
+    }
+
+    public function pdf($id) {
+        $purchase = $this->findPurchase($id);
+        return Pdf::loadView('admin.purchase.product-purchase.pdf', compact('purchase'))
+            ->setPaper('a4')->download('purchase-' . $purchase->purchase_no . '.pdf');
     }
 
     public function getEditData($id) {

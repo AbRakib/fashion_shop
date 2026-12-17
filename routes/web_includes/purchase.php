@@ -10,6 +10,8 @@ Route::group(['prefix' => 'purchase'], function (){
     Route::post('/filtered', [PurchaseController::class, 'indexFiltered'])->name('backend.purchase.filtered');
     Route::get('/create', [PurchaseController::class, 'create'])->name('backend.purchase.create');
     Route::post('/store', [PurchaseController::class, 'store'])->name('backend.purchase.store');
+    Route::get('/{id}/details', [PurchaseController::class, 'details'])->name('backend.purchase.details');
+    Route::get('/{id}/pdf', [PurchaseController::class, 'pdf'])->name('backend.purchase.pdf');
     Route::get('/{id}/edit', [PurchaseController::class, 'edit'])->name('backend.purchase.edit');
     Route::post('/{id}/update', [PurchaseController::class, 'update'])->name('backend.purchase.update');
     Route::get('/{id}/delete', [PurchaseController::class, 'delete'])->name('backend.purchase.delete');

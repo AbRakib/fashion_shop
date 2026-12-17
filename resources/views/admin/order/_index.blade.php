@@ -17,6 +17,11 @@
                 @php
                     $itemCount = (int) $order->orderItems->sum('qty');
                     $dueAmount = (float) $order->due_amount;
+                    $canReceivePayment = $dueAmount > 0 && (int) $order->status === $order::STATUS_ACTIVE && in_array((int) $order->invoice_status, [
+                        $order::ORDER_STATUS_CONFIRMED,
+                        $order::ORDER_SENT_TO_COURIER,
+                        $order::ORDER_STATUS_DELIVERED,
+                    ], true);
                     $statusText = 'Refunded';
                     $statusClass = 'status-refunded';
 
@@ -71,11 +76,13 @@
                         @if ($dueAmount > 0)
                             <div class="admin-due-wrap">
                                 <span class="admin-amount admin-amount-due">{{ number_format($dueAmount, 2) }}</span>
-                                <button type="button"
-                                    class="admin-receive-payment-btn"
-                                    onclick="receiveDuePayment({{ $order->id }})">
-                                    Receive Payment
-                                </button>
+                                @if ($canReceivePayment)
+                                    <button type="button"
+                                        class="admin-receive-payment-btn"
+                                        onclick="receiveDuePayment({{ $order->id }})">
+                                        Receive Payment
+                                    </button>
+                                @endif
                             </div>
                         @else
                             <span class="admin-paid-indicator">Paid</span>
@@ -134,7 +141,7 @@
                                         </a>
                                     </li>
                                 @endif
-                                @if(in_array((int) $order->invoice_status, [$order::ORDER_STATUS_CONFIRMED, $order::ORDER_SENT_TO_COURIER, $order::ORDER_STATUS_DELIVERED], true) && (float) $order->due_amount > 0)
+                                @if($canReceivePayment)
                                     <li>
                                         <a href="javascript:void(0);"
                                             class="dropdown-item d-flex align-items-center gap-2"
