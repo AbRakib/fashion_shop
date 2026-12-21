@@ -6,11 +6,12 @@
             <div class="col-12">
                 <form class="mb-5" action="{{ route('backend.order.store') }}" method="post" @submit="checkValidation">
                     @csrf
+                    <div class="order-create-layout">
                     <div class="fashion-card order-details-card">
-                        <div class="order-section-heading"><div><h2>Order Details</h2><p>Choose a customer and enter the order information.</p></div></div>
+                        <div class="order-section-heading"><div><h2>Order Details</h2></div></div>
                         <div class="card-body">
                             <div class="row g-3">
-                                <div class="col-12 col-md-6">
+                                <div class="col-12">
                                     <div class="user-info-wrapper">
                                         <div class="user-info-add-btn" v-if="selected_customer == null" onclick="showCustomerModal()">
                                             <button type="button" class="choose-user-btn">
@@ -28,7 +29,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-12 col-md-6">
+                                <div class="col-12">
                                     <div class="order-field">
                                         <label for="order_date">Order Date</label>
                                         <input type="date" id="order_date" class="form-control" name="order_date" value="{{ now()->format('Y-m-d') }}" required>
@@ -62,11 +63,10 @@
                         </div>
                     </div>
 
-                    <div class="row mb-4">
-                        <div class="col-md-12">
+                    <div class="order-items-column">
                             <div class="fashion-card inv-create-table-card">
-                                <div class="order-section-heading"><div><h2>Order Items</h2><p>Add products and review the order total.</p></div></div>
-                                <div>
+                                <div class="order-section-heading"><div><h2>Order Items</h2></div></div>
+                                <div class="order-items-table-scroll">
                                     <div class="purchase-table-header order-create-table-header">
                                         <div class="purchase-header-cell">#</div>
                                         <div class="purchase-header-cell">Product</div>
@@ -122,17 +122,20 @@
                                             <input type="text" class="form-control" placeholder="Search Products" v-model="item_search" v-on:input="getSearchedItems()" @keydown.enter.prevent>
                                         </div>
                                         <div class="search-product-item-wrapper custom-card-scroll">
-                                            <div class="search-product-item d-flex align-items-center justify-content-between" v-for="singleItem in filteredItems" :key="singleItem.id" @click="addItemToCart(singleItem)">
+                                            <div class="search-product-item d-flex align-items-center justify-content-between" v-for="singleItem in availableItems" :key="singleItem.id" @click="addItemToCart(singleItem)">
                                                 <div class="smi-left">
+                                                    <img class="product-search-image" :src="singleItem.image" alt="">
+                                                    <div>
                                                     <h4 class="mb-0 product-name">@{{ singleItem.name }}</h4>
                                                     <p class="product-sku m-0">@{{ singleItem.sku }}</p>
+                                                    </div>
                                                 </div>
                                                 <div class="smi-right text-end">
                                                     <p class="m-0"><span class="c-sign">{{ currencyInfo()['symbol'] }}</span> @{{ formatMoney(singleItem.sell_price) }}</p>
                                                     <small class="text-muted">Stock: @{{ singleItem.available_qty }}</small>
                                                 </div>
                                             </div>
-                                            <div class="text-center text-muted py-3" v-if="filteredItems.length === 0">No products found</div>
+                                            <div class="text-center text-muted py-3" v-if="availableItems.length === 0">No products found</div>
                                         </div>
                                     </div>
                                 </div>
@@ -171,7 +174,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                    </div>
                     </div>
 
                     <div class="order-submit text-end mobile-text-center mb-5">
@@ -227,6 +230,12 @@
     <style>
         [v-cloak] { display: none; }
         .invoice-create-page-wrapper .fashion-card { padding: 0; margin-bottom: 24px; }
+        .order-create-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+        .order-create-layout .fashion-card { margin-bottom: 0; }
+        .order-create-layout { margin-bottom: 24px; }
+        .order-items-column { min-width: 0; }
+        .order-items-table-scroll { overflow-x: auto; }
+        @media (min-width: 1200px) { .order-create-layout { grid-template-columns: minmax(280px, 22fr) minmax(0, 78fr); } }
         .order-section-heading { padding: 22px 26px 18px; }
         .order-section-heading h2 { margin: 0 0 5px; color: #101016; font-size: 18px; font-weight: 700; letter-spacing: -.5px; }
         .order-section-heading p { margin: 0; color: #747b88; font-size: 13px; }
@@ -309,7 +318,8 @@
             border-bottom: 1px solid #ddd;
             cursor: pointer;
         }
-        .search-product-item .smi-left { flex-basis: 60%; }
+        .search-product-item .smi-left { flex-basis: 60%; display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .product-search-image { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; border-radius: 6px; background: #f7f5fa; }
         .search-product-item .smi-left .product-name {
             display: inline-block;
             margin-right: 15px;
@@ -357,6 +367,7 @@
         .inv-create-table-card {
             overflow: visible;
         }
+        .order-create-table-header, .order-create-item-row { min-width: 902px; }
         .order-create-table-header {
             grid-template-columns: 46px minmax(240px, 1.6fr) 96px 112px 140px 150px 48px;
             gap: 10px;
@@ -405,6 +416,7 @@
         @media (max-width: 991.98px) {
             .order-create-table-header { display: none; }
             .order-create-item-row {
+                min-width: 0;
                 display: block;
                 border: 1px solid #e5e7eb;
                 border-radius: 8px;
@@ -484,6 +496,10 @@
                 }
             },
             computed: {
+                availableItems() {
+                    const selectedIds = new Set(this.cartItems.map(item => String(item.id)));
+                    return this.filteredItems.filter(item => !selectedIds.has(String(item.id)));
+                },
                 cartSubTotalAmount() {
                     return this.cartItems.reduce((total, item) => total + (parseFloat(item.subtotal) || 0), 0);
                 },

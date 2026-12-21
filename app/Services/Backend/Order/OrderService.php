@@ -99,7 +99,7 @@ class OrderService {
     public function getProducts($request): array {
         $keyword = trim((string) ($request->q ?? ''));
 
-        $variations = ProductVariation::with(['product', 'details.variationTemplate', 'details.variationTemplateValue'])
+        $variations = ProductVariation::with(['product.productImages', 'details.variationTemplate', 'details.variationTemplateValue'])
             ->where('status', ProductVariation::STATUS_ACTIVE)
             ->where('deleted', ProductVariation::DELETED_NO)
             ->where('available_qty', '>', 0)
@@ -127,6 +127,7 @@ class OrderService {
                 return [
                     'id' => $variation->id,
                     'product_id' => $variation->product_id,
+                    'image' => $variation->product?->productImages->first()?->show_image ?? asset('/images/default.png'),
                     'name' => $variation->full_name ?? $variation->name,
                     'sku' => $variation->sku ?? optional($variation->product)->sku ?? '',
                     'cost_price' => (float) ($variation->cost_price ?? optional($variation->product)->cost_price ?? 0),
@@ -281,16 +282,14 @@ class OrderService {
             $order->customer_id = $customer->id;
             $order->shipping_method_id = $deliveryCharge->id ?? 0;
             $order->payment_method_id = $paymentMethod->id;
-            $order->invoice_status = Order::ORDER_STATUS_CONFIRMED;
+            $order->invoice_status = Order::ORDER_STATUS_PENDING;
             $order->order_date = $request->order_date;
             $order->subtotal = round($subtotal, 2);
             $order->discount = $discount;
             $order->shipping_cost = $shippingCost;
             $order->total = $grandTotal;
             $order->due_amount = $grandTotal;
-            $order->is_dispatch = $totalQty > 0 ? Order::IS_DISPATCH_YES : Order::IS_DISPATCH_NO;
-            $order->dispatched_by = Auth::id();
-            $order->dispatched_at = now();
+            $order->is_dispatch = Order::IS_DISPATCH_NO;
             $order->order_note = $request->order_note;
             $order->status = Order::STATUS_ACTIVE;
             $order->created_by = Auth::id();
@@ -299,7 +298,6 @@ class OrderService {
             $order->updated_at = now();
             $order->save();
 
-            $cogsAmount = 0;
             foreach ($allocatedItems as $allocatedItem) {
                 $lineQty = (int) $allocatedItem['qty'];
                 $sellPrice = (float) $allocatedItem['sell_price'];
@@ -307,12 +305,6 @@ class OrderService {
                 $purchaseDetail = $allocatedItem['purchase_detail'];
                 $variation = $allocatedItem['variation'];
                 $product = $allocatedItem['product'];
-
-                $purchaseDetail->available_qty = (int) $purchaseDetail->available_qty - $lineQty;
-                $purchaseDetail->sell_qty = (int) $purchaseDetail->sell_qty + $lineQty;
-                $purchaseDetail->updated_by = Auth::id();
-                $purchaseDetail->updated_at = now();
-                $purchaseDetail->save();
 
                 $detail = new OrderDetail();
                 $detail->order_id = $order->id;
@@ -330,22 +322,7 @@ class OrderService {
                 $detail->updated_at = now();
                 $detail->save();
 
-                $variation->available_qty = max(0, (int) $variation->available_qty - $lineQty);
-                $variation->sell_qty = (int) $variation->sell_qty + $lineQty;
-                $variation->updated_by = Auth::id();
-                $variation->updated_at = now();
-                $variation->save();
-
-                $product->available_qty = max(0, (int) $product->available_qty - $lineQty);
-                $product->sell_qty = (int) $product->sell_qty + $lineQty;
-                $product->updated_by = Auth::id();
-                $product->updated_at = now();
-                $product->save();
-
-                $cogsAmount += $lineQty * $purchasePrice;
             }
-
-            $this->createConfirmedInvoiceTransactions($order, round($cogsAmount, 2));
 
             DB::commit();
         } catch (\Exception $e) {
@@ -473,12 +450,18 @@ class OrderService {
             'payment_method_id' => 'required|integer',
             'order_date' => 'required|date',
             'order_note' => 'nullable|string|max:1000',
+            'delivery_charge_amount' => 'required|numeric|min:0',
+            'discount' => 'required|numeric|min:0',
             'order_detail_ids' => 'required|array|min:1',
             'order_detail_ids.*' => 'required|integer',
             'quantities' => 'required|array|min:1',
             'quantities.*' => 'required|integer|min:1',
             'sell_prices' => 'required|array|min:1',
             'sell_prices.*' => 'required|numeric|min:0',
+            'new_items' => 'nullable|array',
+            'new_items.*.variation_id' => 'required|integer|distinct',
+            'new_items.*.quantity' => 'required|integer|min:1',
+            'new_items.*.sell_price' => 'required|numeric|min:0',
         ]);
 
         DB::beginTransaction();
@@ -559,8 +542,58 @@ class OrderService {
                 $subtotal += $lineTotal;
             }
 
-            $shippingCost = (float) $deliveryCharge->amount;
-            $grandTotal = $subtotal + $shippingCost;
+            $existingVariationIds = $order->orderItems->pluck('variation_id')->map(fn ($id) => (int) $id)->all();
+            foreach ($validated['new_items'] ?? [] as $item) {
+                $variationId = (int) $item['variation_id'];
+                if (in_array($variationId, $existingVariationIds, true)) {
+                    throw new \Exception('Product is already in the order. Update its quantity instead.');
+                }
+                $variation = ProductVariation::with('product')->where('id', $variationId)
+                    ->where('deleted', ProductVariation::DELETED_NO)->where('status', ProductVariation::STATUS_ACTIVE)
+                    ->lockForUpdate()->first();
+                if (! $variation || ! $variation->product) {
+                    throw new \Exception('Selected product was not found');
+                }
+                $qty = (int) $item['quantity'];
+                if ((int) $variation->available_qty < $qty) {
+                    throw new \Exception('Insufficient stock for ' . $variation->product->name);
+                }
+                $remaining = $qty;
+                $batches = PurchaseDetails::where('variation_id', $variationId)->where('available_qty', '>', 0)
+                    ->where('status', PurchaseDetails::STATUS_ACTIVE)->where('deleted', PurchaseDetails::DELETED_NO)
+                    ->orderBy('id')->lockForUpdate()->get();
+                foreach ($batches as $batch) {
+                    $allocated = min($remaining, (int) $batch->available_qty);
+                    if ($allocated <= 0) continue;
+                    $price = round((float) $item['sell_price'], 2);
+                    $detail = new OrderDetail();
+                    $detail->order_id = $order->id;
+                    $detail->product_id = $variation->product_id;
+                    $detail->variation_id = $variationId;
+                    $detail->purchase_id = $batch->id;
+                    $detail->purchase_price = $batch->cost_price ?? 0;
+                    $detail->sell_price = $price;
+                    $detail->qty = $allocated;
+                    $detail->total_amount = round($allocated * $price, 2);
+                    $detail->status = OrderDetail::STATUS_ACTIVE;
+                    $detail->created_by = $detail->updated_by = Auth::id();
+                    $detail->created_at = $detail->updated_at = now();
+                    $detail->save();
+                    $subtotal += $detail->total_amount;
+                    $remaining -= $allocated;
+                    if ($remaining === 0) break;
+                }
+                if ($remaining > 0) {
+                    throw new \Exception('Insufficient purchase stock for ' . $variation->product->name);
+                }
+            }
+
+            $shippingCost = (float) $request->delivery_charge_amount;
+            $discount = (float) $request->discount;
+            if ($discount > $subtotal) {
+                throw new \Exception('Discount cannot be greater than subtotal');
+            }
+            $grandTotal = $subtotal - $discount + $shippingCost;
 
             $order->customer->name = $request->name;
             $order->customer->phone = $request->phone;
@@ -574,6 +607,7 @@ class OrderService {
             $order->order_date = $request->order_date;
             $order->order_note = $request->order_note;
             $order->subtotal = $subtotal;
+            $order->discount = $discount;
             $order->shipping_cost = $shippingCost;
             $order->total = $grandTotal;
             $order->due_amount = $grandTotal;

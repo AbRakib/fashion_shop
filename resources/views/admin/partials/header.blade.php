@@ -44,9 +44,9 @@
         <div class="d-flex align-items-center admin-header-actions">
 
             <div class="d-flex align-items-center justify-content-center visit-site">
-                <a href="{{ route('frontend.home') }}" target="_blank" class="btn btn-sm btn-primary rounded-pill">
-                    <i class="fa-brands fa-edge"></i>
-                    Visit Website
+                <a href="{{ route('frontend.home') }}" target="_blank" rel="noopener noreferrer" class="admin-visit-button">
+                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    Visit Now
                 </a>
             </div>
             <div class="dropdown d-inline-block">

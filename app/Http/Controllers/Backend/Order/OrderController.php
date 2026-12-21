@@ -47,7 +47,7 @@ class OrderController extends BaseController {
             return $this->returnAjaxError([], $e->getMessage());
         }
 
-        return $this->returnAjaxSuccess([], 'Order created and confirmed successfully');
+        return $this->returnAjaxSuccess([], 'Order created successfully');
     }
 
     public function getAllCustomers(Request $request) {
@@ -107,15 +107,15 @@ class OrderController extends BaseController {
     }
 
     public function edit($id) {
-        try {
-            $data = $this->service->editData($id);
-            $view = $this->view('admin.order._edit_data')
-                ->with($data)
-                ->render();
+        $this->addBreadcrumbs('Edit Order');
+        $this->setPageTitle('Edit Order');
+        $this->setPageHeaderTitle('Edit Order');
+        $this->setActiveMenu('backend.orders.index');
 
-            return $this->returnAjaxSuccess(['view' => $view]);
+        try {
+            return $this->view('admin.order.edit')->with($this->service->editData($id));
         } catch (\Exception $e) {
-            return $this->returnAjaxError([], $e->getMessage());
+            abort(404, $e->getMessage());
         }
     }
 

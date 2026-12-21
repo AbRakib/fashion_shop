@@ -1041,7 +1041,8 @@ body { background: #f8f8fb; color: #171726; }
 .dashboard-period { align-self: center; display: flex; align-items: center; gap: 12px; border: 1px solid #e2e1ea; border-radius: 10px; padding: 10px 14px; color: #171721; font-weight: 600; background: #faf9fc; white-space: nowrap; }
 .dashboard-period i { color: #454a69; }
 .dashboard-period i:last-child { font-size: 11px; margin-left: 12px; }
-.visit-site { display: none !important; }
+.admin-visit-button { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid #e4dcef; border-radius: 10px; color: #7440bd; background: #faf8fd; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.admin-visit-button:hover { color: #fff; background: #7440bd; border-color: #7440bd; }
 .sidebar-promo { position: absolute; bottom: 24px; left: 14px; right: 14px; min-height: 190px; padding: 90px 18px 18px; border-radius: 14px; background: linear-gradient(0deg,rgba(250,242,237,.97),rgba(250,242,237,.3)), url('/images/insta/insta-2.jpg') center/cover; color: #15151b; }
 .sidebar-promo strong { display: block; font-size: 17px; line-height: 1.25; }
 .sidebar-promo a { display: inline-block; margin-top: 12px; padding: 9px 12px; background: #f0e8fc; border-radius: 10px; color: #21113f; font-weight: 600; }

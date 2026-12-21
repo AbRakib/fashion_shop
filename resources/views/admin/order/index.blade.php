@@ -390,18 +390,6 @@
 @endsection
 
 @section('modals')
-    <div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title" id="editOrderModalLabel">Edit Order</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body pt-3" id="edit_order_data"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="modal fade order-payment-modal" id="orderPaymentModal" tabindex="-1" aria-labelledby="orderPaymentModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content cash-in-modal">
@@ -662,15 +650,7 @@
             let url = "{{ route('backend.order.edit', ':id') }}";
             url = url.replace(':id', id);
 
-            ajaxGet(url, {}, function(response) {
-                if (response.status == 200) {
-                    $("#edit_order_data").html(response.view);
-                    $("#editOrderModal").modal('show');
-                    updateOrderEditSummary();
-                } else {
-                    showErrorAlert('Error', response.message);
-                }
-            }, 'default');
+            window.location.href = url;
         }
 
         function statusChange(id, status) {
@@ -803,53 +783,6 @@
                 {}
             );
         }
-
-        function updateOrderEditSummary() {
-            const form = document.getElementById('orderUpdateForm');
-            if (!form) {
-                return;
-            }
-
-            let subtotal = 0;
-
-            $('#orderUpdateForm tbody tr').each(function() {
-                const qty = parseFloat($(this).find('.order-item-qty').val()) || 0;
-                const price = parseFloat($(this).find('.order-item-price').val()) || 0;
-                const lineTotal = qty * price;
-
-                subtotal += lineTotal;
-                $(this).find('.order-item-total').text(`${lineTotal.toFixed(2)} TK`);
-            });
-
-            const shippingText = $('#delivery_charge_id option:selected').text() || '';
-            const shippingMatch = shippingText.match(/\(([\d.]+)\s*TK\)/i);
-            const shipping = shippingMatch ? parseFloat(shippingMatch[1]) || 0 : 0;
-            const total = subtotal + shipping;
-
-            $('#order-edit-subtotal').text(`${subtotal.toFixed(2)} TK`);
-            $('#order-edit-shipping').text(`${shipping.toFixed(2)} TK`);
-            $('#order-edit-total').text(`${total.toFixed(2)} TK`);
-        }
-
-        $(document).on("submit", "#orderUpdateForm", function(e) {
-            e.preventDefault();
-            var formData = new FormData($(this)[0]);
-            var url = $(this).attr('action');
-
-            formPost(url, formData, function(res) {
-                if (res.status == 200) {
-                    $("#editOrderModal").modal('hide');
-                    showSuccessAlert('Success', res.message);
-                    getData();
-                } else {
-                    showErrorAlert('Error', res.message);
-                }
-            }, 'show_input_error');
-        });
-
-        $(document).on('input change', '#orderUpdateForm .order-item-qty, #orderUpdateForm .order-item-price, #orderUpdateForm #delivery_charge_id', function() {
-            updateOrderEditSummary();
-        });
 
         function formatOrderMoney(amount) {
             return parseFloat(amount || 0).toFixed(2);
