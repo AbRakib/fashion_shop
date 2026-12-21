@@ -106,6 +106,7 @@
             </div>
             <noscript><p>Visit <a href="{{ route('frontend.shop') }}">the shop</a> to browse products.</p></noscript>
         </section>
+        @include('partials.review')
     </div>
 @endsection
 
@@ -155,6 +156,20 @@
         if (window.scrollY > 0) startProductObserver();
 
         $(function() {
+            $('.customer-reviews-grid.owl-carousel').owlCarousel({
+                margin: 18,
+                nav: true,
+                dots: true,
+                navText: [
+                    '<span aria-hidden="true">‹</span><span class="visually-hidden">Previous reviews</span>',
+                    '<span aria-hidden="true">›</span><span class="visually-hidden">Next reviews</span>'
+                ],
+                responsive: {
+                    0: { items: 1, margin: 12 },
+                    600: { items: 2 },
+                    900: { items: 3 }
+                }
+            });
             $('.shop-categories.owl-carousel').owlCarousel({
                 margin: 15,
                 nav: true,

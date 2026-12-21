@@ -36,7 +36,7 @@ class Order extends Model {
     const ORDER_STATUSS = [
         self::ORDER_STATUS_PENDING  => 'Pending',
         self::ORDER_STATUS_CONFIRMED => 'Confirmed',
-        self::ORDER_SENT_TO_COURIER   => 'Sent to Courier',
+        self::ORDER_SENT_TO_COURIER   => 'Dispatched',
         self::ORDER_STATUS_DELIVERED   => 'Delivered',
         self::ORDER_STATUS_COMPLETED   => 'Completed',
         self::ORDER_STATUS_CANCEL   => 'Cancelled',
@@ -53,7 +53,7 @@ class Order extends Model {
     const INVOICE_STATUSS = [
         self::INVOICE_STATUS_PENDING => 'Pending',
         self::INVOICE_STATUS_CONFIRMED => 'Confirmed',
-        self::INVOICE_STATUS_SENT_TO_COURIER => 'Sent to Courier',
+        self::INVOICE_STATUS_SENT_TO_COURIER => 'Dispatched',
         self::INVOICE_STATUS_DELIVERED => 'Delivered',
         self::INVOICE_STATUS_COMPLETED => 'Completed',
         self::INVOICE_STATUS_CANCELLED => 'Cancelled',

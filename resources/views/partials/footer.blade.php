@@ -64,6 +64,7 @@
 <script src="{{ asset('frontend/jquery.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{{ asset('css/dialogs.css') }}">
 <script src="{{ asset('frontend/alert.js') }}"></script>
 
 @stack('scripts')

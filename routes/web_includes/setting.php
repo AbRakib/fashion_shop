@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Setting\BannerController;
 use App\Http\Controllers\Setting\PageController;
+use App\Http\Controllers\Setting\CustomerReviewController;
 use App\Http\Controllers\Setting\CurrierController;
 use App\Http\Controllers\Setting\DeliveryChargeController;
 use App\Http\Controllers\Setting\PaymentMethodController;
@@ -55,6 +56,10 @@ Route::prefix('/admin')->middleware('auth')->group(function () {
 
     Route::get('/pages', [PageController::class, 'index'])->name('backend.page.index');
     Route::post('/pages/{id}', [PageController::class, 'update'])->name('backend.page.update');
+    Route::get('/customer-reviews', [CustomerReviewController::class, 'index'])->name('backend.customer-review.index');
+    Route::post('/customer-reviews', [CustomerReviewController::class, 'store'])->name('backend.customer-review.store');
+    Route::put('/customer-reviews/{id}', [CustomerReviewController::class, 'update'])->name('backend.customer-review.update');
+    Route::delete('/customer-reviews/{id}', [CustomerReviewController::class, 'destroy'])->name('backend.customer-review.destroy');
 
     //Route payment method settings
     Route::prefix('payment-method')->group(function () {

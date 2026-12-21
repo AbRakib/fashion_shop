@@ -329,7 +329,7 @@
         .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:44px; }
         /* Match the floating labels and controls used in company settings. */
         .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) { position:relative; }
-        .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) > .form-label { position:absolute; z-index:2; top:-8px; left:12px; padding:0 6px; margin:0; background:#fff; color:#263449; font-size:11px; font-weight:600; line-height:16px; }
+        .product-create-page :is(div:has(> .form-label + input), div:has(> .form-label + select), div:has(> .form-label + textarea:not(.summernote)), div:has(> .form-label + .input-group)) > .form-label { position:absolute; z-index:6; top:-8px; left:12px; padding:0 6px; margin:0; background:#fff; color:#263449; font-size:11px; font-weight:600; line-height:16px; }
         .product-create-page .variation-option-box .form-label { background:#faf9fc !important; }
         .product-create-page .form-control:not(.form-control-sm), .product-create-page .form-select { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; background-color:#fff; color:#263449; box-shadow:none; }
         .product-create-page .form-control:focus, .product-create-page .form-select:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }

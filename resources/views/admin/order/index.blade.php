@@ -91,6 +91,28 @@
             justify-content: center;
         }
 
+        .admin-order-customer-person {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-customer-avatar {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .admin-customer-initial {
+            display: grid;
+            place-items: center;
+            background: #eee2ff;
+            color: #8739e8;
+            font-weight: 700;
+        }
+
         .admin-row-id {
             font-size: 13px;
             color: #30291f;
@@ -189,7 +211,7 @@
         }
 
         .admin-amount-due {
-            color: #d38315;
+            color: #dc3545;
         }
 
         .admin-due-wrap {
@@ -229,27 +251,65 @@
             line-height: 1.1;
         }
 
+        .dispatch-confirm-backdrop {
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .dispatch-confirm-popup {
+            width: 360px;
+            border-radius: 10px;
+            padding: 24px 20px 22px;
+        }
+        .dispatch-confirm-popup .swal2-title {
+            padding: 0;
+            color: #202b3d;
+            font-size: 23px;
+            font-weight: 600;
+        }
+        .dispatch-confirm-popup .swal2-html-container {
+            margin: 30px 0 0;
+            color: #566278;
+            font-size: 14px;
+            line-height: 1.35;
+        }
+        .dispatch-confirm-popup .swal2-html-container p {
+            margin: 0;
+        }
+        .dispatch-confirm-popup .dispatch-products {
+            max-height: 180px;
+            overflow-y: auto;
+            margin: 16px 0 0;
+            padding: 12px 12px 12px 18px;
+            border: 1px dashed #d8d8d8;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+        .dispatch-confirm-popup .swal2-actions {
+            gap: 10px;
+            margin: 25px auto 0;
+        }
+        .dispatch-confirm-popup .swal2-confirm,
+        .dispatch-confirm-popup .swal2-cancel {
+            min-width: 92px;
+            margin: 0;
+            border-radius: 8px;
+            padding: 11px 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
         .admin-status-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.38rem;
             min-width: 84px;
             border-radius: 999px;
-            font-weight: 700;
+            font-weight: 500;
             font-size: 12px !important;
             line-height: 1.1;
             padding: 0.45rem 0.8rem;
             border: 0;
-        }
-
-        .admin-status-btn::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-            flex-shrink: 0;
         }
 
         .status-delivered {
@@ -282,6 +342,14 @@
             background: #fde7e7;
             color: #d14b4b;
         }
+
+        .admin-status-btn.status-delivered:hover { background: #6d9f15; color: #edf6d8; }
+        .admin-status-btn.status-completed:hover { background: #4f8a10; color: #e9f5e2; }
+        .admin-status-btn.status-pending:hover { background: #c47b12; color: #fbedd9; }
+        .admin-status-btn.status-confirmed:hover { background: #2f7ce0; color: #e3f0ff; }
+        .admin-status-btn.status-shipped:hover { background: #2f80ed; color: #e2eefc; }
+        .admin-status-btn.status-cancelled:hover,
+        .admin-status-btn.status-refunded:hover { background: #d14b4b; color: #fde7e7; }
 
         .admin-order-action-btn {
             width: 34px;
@@ -651,6 +719,38 @@
             url = url.replace(':id', id);
 
             window.location.href = url;
+        }
+
+        function confirmDispatch(button, id) {
+            const order = JSON.parse(button.dataset.order);
+            const content = document.createElement('div');
+            const introduction = document.createElement('p');
+            introduction.textContent = `Are you sure you want to dispatch order #${order.order_no}?`;
+            content.appendChild(introduction);
+
+            const list = document.createElement('ul');
+            list.className = 'dispatch-products';
+            (order.items || []).forEach(function(item) {
+                const row = document.createElement('li');
+                row.textContent = `${item.name}${item.variation ? ' (' + item.variation + ')' : ''} — Qty: ${item.qty}`;
+                list.appendChild(row);
+            });
+            content.appendChild(list);
+
+            Swal.fire({
+                title: 'Warning',
+                html: content,
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                confirmButtonColor: '#20a653',
+                cancelButtonColor: '#df3043',
+                customClass: { container: 'dispatch-confirm-backdrop', popup: 'dispatch-confirm-popup' }
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    statusChange(id, {{ \App\Models\Order\Order::ORDER_SENT_TO_COURIER }});
+                }
+            });
         }
 
         function statusChange(id, status) {

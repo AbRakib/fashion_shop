@@ -11,6 +11,7 @@
 <script src="{{ asset('admin/js/all.min.js') }}"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{{ asset('css/dialogs.css') }}">
 
 <script src="{{ asset('admin/js/app.js') }}"></script>
 <script src="{{ asset('admin/js/ajax.js') }}"></script>

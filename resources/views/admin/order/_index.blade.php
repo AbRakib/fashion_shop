@@ -32,7 +32,7 @@
                         $statusText = 'Confirmed';
                         $statusClass = 'status-confirmed';
                     } elseif ($order->invoice_status == $order::ORDER_SENT_TO_COURIER) {
-                        $statusText = 'Shipped';
+                        $statusText = 'Dispatched';
                         $statusClass = 'status-shipped';
                     } elseif ($order->invoice_status == $order::ORDER_STATUS_DELIVERED) {
                         $statusText = 'Delivered';
@@ -64,9 +64,16 @@
                         </div>
                     </td>
                     <td>
-                        <div class="admin-order-customer admin-order-customer-inline">
-                            <span class="admin-customer-name">{{ $order->customer->name }}</span>
-                            <small class="admin-customer-phone">{{ $order->customer->phone }}</small>
+                        <div class="admin-order-customer-person">
+                            @if ($order->customer?->image)
+                                <img class="admin-customer-avatar" src="{{ $order->customer->show_image }}" alt="">
+                            @else
+                                <span class="admin-customer-avatar admin-customer-initial">{{ mb_strtoupper(mb_substr(trim($order->customer->name ?? '?'), 0, 1)) }}</span>
+                            @endif
+                            <div class="admin-order-customer admin-order-customer-inline">
+                                <span class="admin-customer-name">{{ $order->customer->name ?? 'N/A' }}</span>
+                                <small class="admin-customer-phone">{{ $order->customer->phone ?? '' }}</small>
+                            </div>
                         </div>
                     </td>
                     <td class="text-center">
@@ -97,7 +104,13 @@
                         </button>
                     </td>
                     <td class="text-center">
-                        <span class="admin-status-btn {{ $statusClass }}">{{ $statusText }}</span>
+                        @if ($order->invoice_status == $order::ORDER_STATUS_PENDING)
+                            <button type="button" class="admin-status-btn {{ $statusClass }}" onclick="statusChange({{ $order->id }}, {{ $order::ORDER_STATUS_CONFIRMED }})" title="Confirm order">{{ $statusText }}</button>
+                        @elseif ($order->invoice_status == $order::ORDER_STATUS_CONFIRMED)
+                            <button type="button" class="admin-status-btn {{ $statusClass }}" data-order='@json($order->modal_order_payload)' onclick="confirmDispatch(this, {{ $order->id }})" title="Mark as dispatched">{{ $statusText }}</button>
+                        @else
+                            <span class="admin-status-btn {{ $statusClass }}">{{ $statusText }}</span>
+                        @endif
                     </td>
                     <td class="text-end">
                         <div class="dropdown">
@@ -115,6 +128,13 @@
                                         </a>
                                     </li>
                                 @elseif($order->invoice_status == $order::ORDER_STATUS_CONFIRMED)
+                                    <li>
+                                        <a href="javascript:void(0);" class="dropdown-item d-flex align-items-center gap-2"
+                                            data-order='@json($order->modal_order_payload)' onclick="confirmDispatch(this, {{ $order->id }})">
+                                            <i class="fa-solid fa-truck"></i>
+                                            Mark as Dispatched
+                                        </a>
+                                    </li>
                                     <li>
                                         <a href="javascript:void(0);"
                                             class="dropdown-item d-flex align-items-center gap-2"

@@ -28,8 +28,6 @@ function showAlert(icon, title, message) {
         confirmButtonText: 'OKAY',
         buttonsStyling: false,
         allowOutsideClick: false,
-        // SweetAlert's success and info icons finish animating within 800 ms.
-        timer: icon === 'error' || icon === 'warning' ? 500 : 800,
         width: '380px',
         customClass: {
             popup: 'admin-notification',

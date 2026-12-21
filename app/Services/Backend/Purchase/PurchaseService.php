@@ -61,7 +61,8 @@ class PurchaseService
 
     public function getProducts()
     {
-        $data['variations'] = ProductVariation::where('status', ProductVariation::STATUS_ACTIVE    )
+        $data['variations'] = ProductVariation::with('product.productImages')
+            ->where('status', ProductVariation::STATUS_ACTIVE)
             ->where('deleted', ProductVariation::DELETED_NO)
             ->orderBy('id', 'DESC')
             ->get()
@@ -69,6 +70,7 @@ class PurchaseService
                 return [
                     'id' => $variation->id,
                     'product_id' => $variation->product_id ?? '',
+                    'image' => $variation->product?->productImages->first()?->show_image ?? asset('/images/default.png'),
                     'name' => $variation->name ?? '',
                     'product_name' => $variation->full_name ?? '',
                     'sku' => $variation->sku ?? '',
@@ -308,6 +310,10 @@ class PurchaseService
 
             $this->ensurePurchaseIsEditable($purchase, 'update');
 
+            if ((string) $request->supplier_id !== (string) $purchase->supplier_id) {
+                throw new \Exception('The supplier cannot be changed when editing a purchase.');
+            }
+
             $oldTotal = (float) ($purchase->payable_amount ?? 0);
             $oldSupplier = $purchase->supplier;
             $oldDetails = $purchase->details;
@@ -354,7 +360,6 @@ class PurchaseService
                 $oldSupplier->save();
             }
 
-            $purchase->supplier_id = $request->supplier_id;
             $purchase->purchase_date = $request->purchase_date;
             $purchase->payment_date = $request->payment_date;
             $purchase->subtotal = 0;

@@ -14,13 +14,23 @@ use App\Models\Settings\Slider;
 use App\Models\Settings\Banner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class FrontendController extends Controller {
     public function index() {
         $sliders = Slider::where('deleted', Slider::DELETED_NO)->where('status', Slider::STATUS_ACTIVE)->get();
         $banners = Banner::where('deleted', Banner::DELETED_NO)->where('status', Banner::STATUS_ACTIVE)->orderBy('id')->take(2)->get();
+        $reviews = DB::table('customer_reviews')
+            ->join('customers', 'customers.id', '=', 'customer_reviews.customer_id')
+            ->where('customer_reviews.deleted', false)
+            ->where('customer_reviews.status', 1)
+            ->where('customers.deleted', false)
+            ->select('customer_reviews.title', 'customer_reviews.review_text', 'customers.name as customer_name')
+            ->orderByDesc('customer_reviews.id')
+            ->limit(6)
+            ->get();
 
-        return view('home', compact('sliders', 'banners'));
+        return view('home', compact('sliders', 'banners', 'reviews'));
     }
 
     public function featuredProducts() {

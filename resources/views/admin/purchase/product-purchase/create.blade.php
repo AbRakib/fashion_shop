@@ -9,28 +9,39 @@
             <div class="col-12">
                 <form class="mb-5" action="{{ $isEditMode ? route('backend.purchase.update', $purchase->id) : route('backend.purchase.store') }}" method="post" @submit="checkValidation">
                     @csrf
+                    <div class="order-create-layout">
                     <div class="fashion-card order-details-card">
+                        <div class="order-section-heading"><div><h2>Purchase Details</h2></div></div>
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-12 col-md-6">
+                            <div class="row g-3">
+                                <div class="col-12">
                                     <div class="user-info-wrapper">
+                                        @if ($isEditMode)
+                                        <div class="customer-info-show" v-if="selected_supplier == null">
+                                            <input type="hidden" name="supplier_id" value="{{ $purchase->supplier_id }}" id="selected_supplier_id">
+                                            <p class="bill-to mb-0"><b>Supplier unavailable</b></p>
+                                        </div>
+                                        @else
                                         <div class="user-info-add-btn " v-if="selected_supplier == null" onclick="showSupplierModal()">
                                             <button type="button" class="choose-user-btn">
                                                 <i class="fa-solid fa-user-plus"></i>
                                                 Add a supplier
                                             </button>
                                         </div>
+                                        @endif
                                         <div class="customer-info-show " v-else>
                                             <input type="hidden" name="supplier_id" v-bind:value="selected_supplier.id" id="selected_supplier_id">
                                             <p class="bill-to mb-2"><b>Supplier Info:</b></p>
                                             <p class="customer-company-name mb-0 text13" v-if="selected_supplier.company_name != '' ">@{{ selected_supplier.company_name }}</p>
                                             <p class="customer-name mb-0" v-if="selected_supplier.name != ''">@{{ selected_supplier.name }}</p>
                                             <p class="customer-address-1 mb-0 text13" v-if="selected_supplier.phone != '' ">@{{ selected_supplier.phone }}</p>
-                                            <a href="javascript:void(0)" onclick="showSupplierModal()" class="cis-btn">Choose a different supplier</a>
+                                            @if (! $isEditMode)
+                                                <a href="javascript:void(0)" onclick="showSupplierModal()" class="cis-btn">Choose a different supplier</a>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-12 col-md-6">
+                                <div class="col-12">
                                     <div class="order-field">
                                         <label for="purchase_date">Purchase Date</label>
                                         <input type="date" id="purchase_date" class="form-control" name="purchase_date" value="{{ $isEditMode ? \Carbon\Carbon::parse($purchase->purchase_date)->format('Y-m-d') : now()->format('Y-m-d') }}" required>
@@ -44,11 +55,10 @@
                         </div>
                     </div>
 
-                    <div class="row mb-4">
-                        <div class="col-md-12">
+                    <div class="order-items-column">
                             <div class="fashion-card inv-create-table-card">
-                                <div class="order-section-heading"><div><h2>Purchase Items</h2><p>Add products and review the purchase total.</p></div></div>
-                                <div>
+                                <div class="order-section-heading"><div><h2>Purchase Items</h2></div></div>
+                                <div class="order-items-table-scroll">
                                     <div class="purchase-table-header order-create-table-header">
                                         <div class="purchase-header-cell">#</div>
                                         <div class="purchase-header-cell">Product</div>
@@ -64,11 +74,12 @@
                                         <input type="hidden" name="product_id[]" :value="cartItem.product_id">
                                         <input type="hidden" :name="'variation_id[]'" :value="cartItem.id">
 
-                                        <div class="purchase-item-row">
+                                        <div class="purchase-item-row order-create-item-row">
 
                                             <div class="purchase-item-index">@{{ cartItemIndex + 1 }}</div>
                                             <div class="purchase-product-info">
                                                 @{{ cartItem.name }}
+                                                <small class="d-block text-muted" v-if="cartItem.sku">@{{ cartItem.sku }}</small>
                                             </div>
 
                                             <div class="purchase-qty-cell"><label class="purchase-mobile-label">Quantity</label>
@@ -84,6 +95,7 @@
                                             </div>
 
                                             <div class="purchase-amount-cell">
+                                                <label class="purchase-mobile-label">Total</label>
                                                 <div>
                                                     <span class="purchase-amount-display">
                                                         {{ currencyInfo()['symbol'] }} @{{ cartItem.subtotal }}
@@ -115,10 +127,13 @@
                                         <div class="search-product-item-wrapper custom-card-scroll">
                                             <div class="search-product-item d-flex align-items-center justify-content-between" v-for="singleItem in filteredItems" :key="singleItem.id" @click="addItemToCart(singleItem)">
                                                 <div class="smi-left">
+                                                    <img class="product-search-image" :src="singleItem.image" alt="">
+                                                    <div>
                                                     <h4 class="mb-0 product-name">@{{ singleItem.name }}
                                                         <span class="product-variation variable" v-if="singleItem.type == 1">Variable</span>
                                                     </h4>
                                                     <p class="product-sku m-0">@{{ singleItem.sku }}</p>
+                                                    </div>
                                                 </div>
                                                 <div class="smi-right">
                                                     <p class="m-0"><span class="c-sign">{{ currencyInfo()['symbol'] }}</span> @{{ singleItem.cost_price }}</p>
@@ -151,7 +166,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                    </div>
                     </div>
 
                     <div class="order-submit text-end mobile-text-center mb-5">
@@ -173,7 +188,8 @@
                     <div class="modal-body">
                         <div class="purchase-customer-search-wrapper">
                             <div class="supplier-search-input">
-                                <input type="text" name="search_supplier" v-model="supplier_search" v-on:input="getSuppliers()" class="" placeholder="Type a supplier name">
+                                <span class="supplier-search-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" aria-label="Search suppliers" name="search_supplier" v-model="supplier_search" v-on:input="getSuppliers()" class="" placeholder="Type a supplier name">
                             </div>
                         </div>
                         <div class="purchase-select-customer-wrapper">
@@ -204,10 +220,15 @@
 @section('css')
     <style>
         .invoice-create-page-wrapper .fashion-card { padding: 0; margin-bottom: 24px; }
+        .order-create-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 24px; }
+        .order-create-layout .fashion-card { margin-bottom: 0; }
+        .order-items-column { min-width: 0; }
+        .order-items-table-scroll { overflow-x: auto; }
+        @media (min-width: 1200px) { .order-create-layout { grid-template-columns: minmax(280px, 22fr) minmax(0, 78fr); } }
         .order-section-heading { padding: 22px 26px 18px; }
         .order-section-heading h2 { margin: 0 0 5px; color: #101016; font-size: 18px; font-weight: 700; letter-spacing: -.5px; }
         .order-section-heading p { margin: 0; color: #747b88; font-size: 13px; }
-        .order-details-card .card-body { padding: 26px; }
+        .order-details-card .card-body { padding: 8px 26px 26px; }
         .invoice-create-page-wrapper .user-info-add-btn { width: 100%; max-width: 300px; min-height: 145px; border: 1px dashed #d9c8f1; background: #faf8fd; }
         .invoice-create-page-wrapper .user-info-add-btn:hover { background: #f4edff; }
         .invoice-create-page-wrapper .choose-user-btn { color: #7440bd; font-size: 14px; font-weight: 600; }
@@ -232,7 +253,7 @@
         .order-submit .btn i { margin-right: 5px; }
         .order-cancel { padding: 10px 16px; border: 1px solid #e5def1; border-radius: 8px; color: #544763; font-size: 13px; font-weight: 600; }
         .order-cancel:hover { color: #7440bd; background: #f7f2ff; }
-        @media (max-width: 575.98px) { .order-section-heading { padding: 20px 20px 16px; } .order-details-card .card-body { padding: 20px; } .invoice-create-page-wrapper .pur_note_box { padding: 10px 20px 4px; } .order-submit { justify-content: center; } }
+        @media (max-width: 575.98px) { .order-section-heading { padding: 20px 20px 16px; } .order-details-card .card-body { padding: 8px 20px 20px; } .invoice-create-page-wrapper .pur_note_box { padding: 10px 20px 4px; } .order-submit { justify-content: center; } }
         .order-field { position: relative; margin-bottom: 20px; }
         .order-field label { position: absolute; z-index: 1; top: -8px; left: 12px; padding: 0 6px; margin: 0; background: #fff; color: #263449; font-size: 11px; line-height: 16px; }
         .invoice-create-page-wrapper .form-control,
@@ -243,12 +264,34 @@
         .invoice-create-page-wrapper .form-select { padding-right: 36px; }
         .invoice-create-page-wrapper .form-control:focus,
         .invoice-create-page-wrapper .form-select:focus,
+        #addSuppliersModal .supplier-search-input { flex: 1 1 100%; min-width: 0; }
+        #addSuppliersModal .supplier-search-input::before { content: none; }
+        #addSuppliersModal .supplier-search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; color: #8998aa; pointer-events: none; z-index: 1; }
+        #addSuppliersModal .supplier-search-input input { width: 100%; padding-left: 42px; }
         .invoice-create-page-wrapper .supplier-search-input input:focus { border-color: #8441df; box-shadow: 0 0 0 3px rgba(132,65,223,.12); outline: none; }
         .invoice-create-page-wrapper textarea.form-control { min-height: 88px; resize: vertical; }
         .purchase-empty { display:flex; align-items:center; flex-direction:column; gap:5px; padding:32px 20px; color:#8995a7; font-size:13px; text-align:center; }
         .purchase-empty i { font-size:24px; color:#b6a3d1; margin-bottom:5px; }
         .purchase-empty strong { color:#526079; font-size:14px; }
         .search-product-item:hover { background:#f7f2ff; }
+
+        .order-create-table-header, .order-create-item-row { min-width: 902px; }
+        .order-create-table-header, .order-create-item-row { grid-template-columns: 46px minmax(240px, 1.6fr) 112px 140px 140px 150px 48px; gap: 10px; padding: 12px 14px; }
+        .order-create-table-header .purchase-header-cell:nth-child(2), .order-create-item-row .purchase-product-info { justify-content: flex-start; }
+        .order-create-item-row .purchase-product-info { align-items: flex-start; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.35; }
+        .order-create-item-row .purchase-qty-cell .form-control, .order-create-item-row .purchase-price-cell .form-control { min-width: 0; width: 100%; text-align: center; }
+        .order-create-item-row .purchase-amount-display { white-space: nowrap; }
+        @media (max-width: 991.98px) {
+            .order-create-table-header { display: none; }
+            .order-create-item-row .purchase-mobile-label { display: block; }
+            .order-create-item-row .purchase-mobile-label::after { content: none; }
+            .order-create-item-row { min-width: 0; display: block; position: relative; border: 1px solid #e5e7eb; border-radius: 8px; margin: 12px; padding: 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+            .order-create-item-row .purchase-item-index { position: absolute; top: 12px; left: 12px; z-index: 1; }
+            .order-create-item-row .purchase-product-info { padding: 12px 48px 12px 42px; border-bottom: 1px solid #f3f4f6; margin: 0; }
+            .order-create-item-row .purchase-action-cell { position: absolute; top: 12px; right: 8px; }
+            .order-create-item-row .purchase-amount-cell, .order-create-item-row .purchase-price-cell, .order-create-item-row .purchase-qty-cell { display: flex !important; align-items: center; justify-content: space-between !important; padding: 8px 12px; gap: 12px; }
+            .order-create-item-row .purchase-qty-cell .form-control, .order-create-item-row .purchase-price-cell .form-control { max-width: 170px; }
+        }
         [v-cloak]{
             display: none;
         }
@@ -277,8 +320,9 @@
             cursor: pointer;
         }
         .search-product-item .smi-left {
-            flex-basis: 60%;
+            flex-basis: 60%; display: flex; align-items: center; gap: 12px; min-width: 0;
         }
+        .product-search-image { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; border-radius: 6px; background: #f7f5fa; }
         .search-product-item .smi-left .product-name{
             display: inline-block;
             margin-right: 15px;

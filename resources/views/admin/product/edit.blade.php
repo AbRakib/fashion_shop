@@ -56,6 +56,9 @@
                     'base' => (float) $variation->base_price,
                     'cost' => (float) $variation->cost_price,
                     'sku' => $variation->sku,
+                    'image' => optional($product->productImages->first(function ($image) use ($variation) {
+                        return $image->type == \App\Models\Products\ProductImage::IMAGE_TYPE_VARIATION && $image->product_variation_id == $variation->id;
+                    }))->show_image,
                 ];
             }
         }
@@ -244,20 +247,22 @@
                             <div class="variation-step"><span class="variation-step-number">2</span><div><strong>Generate and review</strong><p>Create combinations from your options, then review their prices, costs and SKUs.</p></div></div>
                             <div class="variation-generate">
                                 <button type="button" class="btn btn-success" onclick="generateVariations()"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate variations</button>
-                                <span>Generating again replaces the current rows.</span>
+                                <span>Review the variations before saving.</span>
                             </div>
 
                             <div class="table-responsive">
                                 <table class="table table-bordered variation-table" id="variationTable">
                                     <thead class="table-light">
                                         <tr>
+                                            <th>SL</th>
                                             <th>Variation</th>
+                                            <th>Image</th>
                                             <th width="120">Price (৳)</th>
                                             <th width="120">Cost (৳)</th>
                                             <th width="100">SKU</th>
                                         </tr>
                                     </thead>
-                                    <tbody><tr><td colspan="4" class="variation-table-empty">Generated variations will appear here.</td></tr></tbody>
+                                    <tbody><tr><td colspan="6" class="variation-table-empty">Generated variations will appear here.</td></tr></tbody>
                                 </table>
                             </div>
                         </div>
@@ -374,7 +379,8 @@
         .product-create-page .note-toolbar > .note-btn-group { margin:0; }
         .product-create-page .note-toolbar .note-btn { min-height:34px; padding:5px 10px; color:#514b64; background:#fff; border-color:#e4e1ed; box-shadow:none; }
         .product-create-page .note-toolbar .note-btn:hover, .product-create-page .note-toolbar .note-btn:focus, .product-create-page .note-toolbar .note-btn.active { color:#7834da; background:#f2eafd; border-color:#d7c2f3; }
-        .product-create-page .note-editing-area .note-editable { padding:16px; color:#28243b; line-height:1.6; }
+        .product-create-page .note-editing-area .note-editable { padding:16px; color:#28243b; line-height:1.6; overflow-x:hidden; overflow-wrap:anywhere; }
+        .product-create-page .note-editing-area .note-editable img { max-width:100%; height:auto; }
         .product-create-page .note-placeholder { padding:16px; color:#a0a1b3; }
         .product-create-page .note-statusbar { background:#f8f7fb; border-color:#e7e5ef; }
         .product-create-page .select2-container { width:100% !important; }.product-create-page .select2-container--default .select2-selection--multiple { border:1px solid #dedee9; border-radius:6px; min-height:44px; }
@@ -512,12 +518,22 @@
             const attributeId = attributeSelect.value;
             const selectedOptions = attributeValue.select2('data');
             const valueNames = selectedOptions.map(option => option.text);
-            const valueIds = selectedOptions.map(option => option.id);
+            const valueIds = selectedOptions.map(option => String(option.id));
 
             const existingPills = attributeList.querySelectorAll('input[name="attributes[]"]');
             for (const input of existingPills) {
                 const attr = JSON.parse(input.value);
                 if (String(attr.id) === String(attributeId)) {
+                    for (let index = attr.valueIds.length - 1; index >= 0; index--) {
+                        const id = String(attr.valueIds[index]);
+                        const selectedIndex = valueIds.indexOf(id);
+                        if (selectedIndex !== -1) {
+                            valueIds.splice(selectedIndex, 1);
+                            valueNames.splice(selectedIndex, 1);
+                        }
+                        valueIds.unshift(id);
+                        valueNames.unshift(attr.valueNames[index]);
+                    }
                     input.parentElement.remove();
                 }
             }
@@ -569,11 +585,26 @@
             const attributeInputs = document.querySelectorAll('input[name="attributes[]"]');
             const variationTable = document.getElementById('variationTable');
             const tbody = variationTable.querySelector('tbody');
+            const currentRows = {};
+            Array.from(tbody.querySelectorAll('tr')).forEach(row => {
+                const data = row.querySelector('input[name="variations[]"]');
+                if (!data) return;
+                const signature = getCombinationSignature(JSON.parse(data.value).combination);
+                currentRows[signature] = {
+                    sell: row.querySelector('input[name$="[sell]"]').value,
+                    base: row.querySelector('input[name$="[base]"]').value,
+                    cost: row.querySelector('input[name$="[cost]"]').value,
+                    sku: row.querySelector('input[name$="[sku]"]').value,
+                    imageInput: row.querySelector('input[type="file"]'),
+                    image: row.querySelector('.variation-image-preview').src,
+                    imageVisible: !row.querySelector('.variation-image-preview').hidden
+                };
+            });
             tbody.innerHTML = '';
 
             if (attributeInputs.length === 0) {
                 const row = document.createElement('tr');
-                row.innerHTML = '<td colspan="4" class="variation-table-empty">Please add at least one attribute</td>';
+                row.innerHTML = '<td colspan="6" class="variation-table-empty">Please add at least one attribute</td>';
                 tbody.appendChild(row);
                 return;
             }
@@ -589,9 +620,15 @@
             });
 
             const combinations = generateCombinations(attributes);
+            const previousOrder = [...new Set([...Object.keys(currentRows), ...Object.keys(existingVariationRows)])];
+            combinations.sort((a, b) => {
+                const aIndex = previousOrder.indexOf(getCombinationSignature(a));
+                const bIndex = previousOrder.indexOf(getCombinationSignature(b));
+                return (aIndex < 0 ? Infinity : aIndex) - (bIndex < 0 ? Infinity : bIndex);
+            });
             if (combinations.length === 0) {
                 const row = document.createElement('tr');
-                row.innerHTML = '<td colspan="4" class="variation-table-empty">No variations generated</td>';
+                row.innerHTML = '<td colspan="6" class="variation-table-empty">No variations generated</td>';
                 tbody.appendChild(row);
                 return;
             }
@@ -607,13 +644,15 @@
                     .join(', ');
 
                 const combinationSignature = getCombinationSignature(combination);
-                const existingRow = existingVariationRows[combinationSignature] || null;
+                const existingRow = currentRows[combinationSignature] || existingVariationRows[combinationSignature] || null;
                 const variationSku = existingRow?.sku || (baseSku + '-' + Object.values(combination)
                     .map(val => val.replace(/\s+/g, '').toUpperCase().substring(0, 3))
                     .join('-'));
 
                 row.innerHTML = `
+                    <td>${index + 1}</td>
                     <td>${variationName}</td>
+                    <td><div class="variation-image-picker"><img class="variation-image-preview" alt="Variation image" hidden><label class="variation-image-button">Choose image<input type="file" name="variation_images[${index}]" accept="image/jpeg,image/png,image/webp" hidden onchange="previewVariationImage(this)"></label></div></td>
                     <td>
                         <input type="number" name="variation_prices[${index}][sell]" class="form-control form-control-sm" value="${existingRow?.sell ?? basePrice}" step="0.01" required>
                         <input type="hidden" name="variation_prices[${index}][base]" value="${existingRow?.base ?? basePrice}">
@@ -621,6 +660,16 @@
                     <td><input type="number" name="variation_prices[${index}][cost]" class="form-control form-control-sm" value="${existingRow?.cost ?? costPrice}" step="0.01" required></td>
                     <td><input type="text" name="variation_prices[${index}][sku]" class="form-control form-control-sm" value="${variationSku}" required></td>
                 `;
+
+                const preview = row.querySelector('.variation-image-preview');
+                if (existingRow?.image && (existingRow.imageVisible ?? true)) {
+                    preview.src = existingRow.image;
+                    preview.hidden = false;
+                }
+                if (existingRow?.imageInput) {
+                    existingRow.imageInput.name = `variation_images[${index}]`;
+                    row.querySelector('input[type="file"]').replaceWith(existingRow.imageInput);
+                }
 
                 const variationData = document.createElement('input');
                 variationData.type = 'hidden';
@@ -633,6 +682,20 @@
 
                 tbody.appendChild(row);
             });
+        }
+
+        function previewVariationImage(input) {
+            const file = input.files[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+                input.value = '';
+                showWarningAlert('Invalid image', 'Choose a JPEG, PNG or WebP image no larger than 2 MB.');
+                return;
+            }
+            const preview = input.closest('.variation-image-picker').querySelector('.variation-image-preview');
+            const reader = new FileReader();
+            reader.onload = () => { preview.src = reader.result; preview.hidden = false; };
+            reader.readAsDataURL(file);
         }
 
         $(document).ready(function() {
@@ -689,7 +752,7 @@
                     subCategories: @json($subcategories),
                     
                     // Image Handling Data
-                    existingImages: @json($product->productImages),
+                    existingImages: @json($product->productImages->where('type', '!=', \App\Models\Products\ProductImage::IMAGE_TYPE_VARIATION)->values()),
                     newImages: [], // For cropped images {dataUrl, name, timestamp}
                     deletedImageIds: [],
                     imageQueue: [],

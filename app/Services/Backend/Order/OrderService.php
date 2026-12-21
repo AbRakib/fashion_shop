@@ -838,6 +838,7 @@ class OrderService {
             $order = Order::with('orderItems.product')
                 ->where('id', $request->id)
                 ->where('deleted', Order::DELETED_NO)
+                ->lockForUpdate()
                 ->first();
             if (! $order) {
                 throw new \Exception('Order not found');
@@ -845,6 +846,10 @@ class OrderService {
 
             $previousStatus = $order->invoice_status;
             $newStatus = $request->status;
+
+            if ((int) $newStatus === Order::ORDER_SENT_TO_COURIER && (int) $previousStatus !== Order::ORDER_STATUS_CONFIRMED) {
+                throw new \Exception('Only confirmed orders can be dispatched.');
+            }
 
             if ($previousStatus == Order::ORDER_STATUS_PENDING && $newStatus == Order::ORDER_STATUS_CONFIRMED) {
                 $salesAccount = Account::where('type', Account::TYPE_SALES)
@@ -908,85 +913,10 @@ class OrderService {
                 $this->applyBalance($inventoryAccount, Transaction::FLOW_OUT, $cogsAmount);
                 $this->applyBalance($cogsAccount, Transaction::FLOW_IN, $cogsAmount);
 
-                $dispatchQty = 0;
-                foreach ($order->orderItems as $item) {
-                    $lineQty = (int) ($item->qty ?? 0);
-                    if ($lineQty <= 0) {
-                        continue;
-                    }
+            }
 
-                    $dispatchQty += $lineQty;
-                    $remainingQty = $lineQty;
-                    $selectedPurchaseDetailId = null;
-                    $selectedPurchasePrice = null;
-                    $purchaseDetails = PurchaseDetails::where('variation_id', $item->variation_id)
-                        ->where('available_qty', '>', 0)
-                        ->where('status', PurchaseDetails::STATUS_ACTIVE)
-                        ->where('deleted', PurchaseDetails::DELETED_NO)
-                        ->orderBy('id')
-                        ->get();
-
-                    foreach ($purchaseDetails as $detail) {
-                        if ($remainingQty <= 0) {
-                            break;
-                        }
-
-                        $available = (int) $detail->available_qty;
-                        if ($available <= 0) {
-                            continue;
-                        }
-
-                        $takeQty = min($remainingQty, $available);
-                        $detail->available_qty = $available - $takeQty;
-                        $detail->sell_qty = (int) $detail->sell_qty + $takeQty;
-                        $detail->updated_by = Auth::id();
-                        $detail->updated_at = now();
-                        $detail->save();
-
-                        if ($selectedPurchaseDetailId === null) {
-                            $selectedPurchaseDetailId = $detail->id;
-                            $selectedPurchasePrice = (float) $detail->cost_price;
-                        }
-
-                        $remainingQty -= $takeQty;
-                    }
-
-                    if ($remainingQty > 0) {
-                        throw new \Exception('Insufficient stock for order item variation ID: ' . $item->variation_id);
-                    }
-
-                    if ($selectedPurchaseDetailId !== null) {
-                        $item->purchase_id = $selectedPurchaseDetailId;
-                        $item->purchase_price = $selectedPurchasePrice;
-                        $item->updated_at = now();
-                        $item->updated_by = Auth::id();
-                        $item->save();
-                    }
-
-                    $variation = ProductVariation::where('id', $item->variation_id)->first();
-                    if ($variation) {
-                        $variation->available_qty = max(0, $variation->available_qty - $lineQty);
-                        $variation->sell_qty = (int) $variation->sell_qty + $lineQty;
-                        $variation->updated_by = Auth::id();
-                        $variation->updated_at = now();
-                        $variation->save();
-                    }
-
-                    if ($item->product) {
-                        $product = $item->product;
-                        $product->available_qty = max(0, $product->available_qty - $lineQty);
-                        $product->sell_qty = (int) $product->sell_qty + $lineQty;
-                        $product->updated_by = Auth::id();
-                        $product->updated_at = now();
-                        $product->save();
-                    }
-                }
-
-                if ($dispatchQty > 0) {
-                    $order->is_dispatch = Order::IS_DISPATCH_YES;
-                    $order->dispatched_by = Auth::id();
-                    $order->dispatched_at = now();
-                }
+            if ((int) $previousStatus === Order::ORDER_STATUS_CONFIRMED && in_array((int) $newStatus, [Order::ORDER_SENT_TO_COURIER, Order::ORDER_STATUS_DELIVERED], true)) {
+                $this->dispatchStock($order);
             }
 
             if ((int) $newStatus === Order::ORDER_STATUS_DELIVERED && (float) ($order->due_amount ?? 0) <= 0) {
@@ -1046,6 +976,93 @@ class OrderService {
         $account->save();
     }
 
+    private function dispatchStock(Order $order): void {
+        if ((int) $order->is_dispatch === Order::IS_DISPATCH_YES) {
+            return;
+        }
+
+        $dispatchQty = 0;
+        foreach ($order->orderItems as $item) {
+            $lineQty = (int) ($item->qty ?? 0);
+            if ($lineQty <= 0) {
+                continue;
+            }
+
+            $dispatchQty += $lineQty;
+            $remainingQty = $lineQty;
+            $selectedPurchaseDetailId = null;
+            $selectedPurchasePrice = null;
+            $purchaseDetails = PurchaseDetails::where('variation_id', $item->variation_id)
+                ->where('available_qty', '>', 0)
+                ->where('status', PurchaseDetails::STATUS_ACTIVE)
+                ->where('deleted', PurchaseDetails::DELETED_NO)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($purchaseDetails as $detail) {
+                if ($remainingQty <= 0) {
+                    break;
+                }
+
+                $available = (int) $detail->available_qty;
+                if ($available <= 0) {
+                    continue;
+                }
+
+                $takeQty = min($remainingQty, $available);
+                $detail->available_qty = $available - $takeQty;
+                $detail->sell_qty = (int) $detail->sell_qty + $takeQty;
+                $detail->updated_by = Auth::id();
+                $detail->updated_at = now();
+                $detail->save();
+
+                if ($selectedPurchaseDetailId === null) {
+                    $selectedPurchaseDetailId = $detail->id;
+                    $selectedPurchasePrice = (float) $detail->cost_price;
+                }
+
+                $remainingQty -= $takeQty;
+            }
+
+            if ($remainingQty > 0) {
+                throw new \Exception('Insufficient stock for order item variation ID: ' . $item->variation_id);
+            }
+
+            if ($selectedPurchaseDetailId !== null) {
+                $item->purchase_id = $selectedPurchaseDetailId;
+                $item->purchase_price = $selectedPurchasePrice;
+                $item->updated_at = now();
+                $item->updated_by = Auth::id();
+                $item->save();
+            }
+
+            $variation = ProductVariation::where('id', $item->variation_id)->lockForUpdate()->first();
+            if ($variation) {
+                $variation->available_qty = max(0, $variation->available_qty - $lineQty);
+                $variation->sell_qty = (int) $variation->sell_qty + $lineQty;
+                $variation->updated_by = Auth::id();
+                $variation->updated_at = now();
+                $variation->save();
+            }
+
+            if ($item->product) {
+                $product = $item->product->newQuery()->whereKey($item->product->id)->lockForUpdate()->firstOrFail();
+                $product->available_qty = max(0, $product->available_qty - $lineQty);
+                $product->sell_qty = (int) $product->sell_qty + $lineQty;
+                $product->updated_by = Auth::id();
+                $product->updated_at = now();
+                $product->save();
+            }
+        }
+
+        if ($dispatchQty > 0) {
+            $order->is_dispatch = Order::IS_DISPATCH_YES;
+            $order->dispatched_by = Auth::id();
+            $order->dispatched_at = now();
+        }
+    }
+
     public function sendCurrier($request) {
         try {
             $order = Order::with(['customer', 'orderItems.product', 'orderItems.variation'])
@@ -1096,6 +1113,13 @@ class OrderService {
                 throw new \Exception('Recipient phone must be 11 digits.');
             }
 
+            DB::beginTransaction();
+            $order = Order::with(['customer', 'orderItems.product', 'orderItems.variation'])->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if ((int) $order->invoice_status !== Order::ORDER_STATUS_CONFIRMED) {
+                throw new \Exception('Only confirmed orders can be sent to courier.');
+            }
+            $this->dispatchStock($order);
+
             $response = null;
             $endpoint = null;
             $attemptedEndpoints = [];
@@ -1120,6 +1144,7 @@ class OrderService {
             }
 
             if (! $response || (! $response->successful() && ! $this->isSteadfastSuccessResponse($response->json() ?? []))) {
+                DB::rollBack();
                 Log::error('Steadfast API Error', [
                     'currier_id' => $currier->id,
                     'currier_url' => $baseUrl,
@@ -1159,13 +1184,11 @@ class OrderService {
                 'JobNumber',
             ]);
             $order->invoice_status = Order::ORDER_SENT_TO_COURIER;
-            $order->is_dispatch    = Order::IS_DISPATCH_YES;
-            $order->dispatched_by  = Auth::id();
-            $order->dispatched_at  = now();
             $order->is_delivered   = Order::IS_DELIVERED_NO;
             $order->updated_by     = Auth::id();
             $order->updated_at     = now();
             $order->save();
+            DB::commit();
 
             return response()->json([
                 'status'        => 200,
@@ -1174,6 +1197,9 @@ class OrderService {
             ]);
 
         } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
             return response()->json([
                 'status'  => 500,
                 'message' => $e->getMessage(),

@@ -9,8 +9,8 @@
                         <img src="{{ $product->productImages->first()->show_image ?? asset('/images/default.png') }}" alt="">
                         <div><strong>{{ $product->name }}</strong><small>Category: {{ optional($product->category)->name ?? 'N/A' }} · SKU: {{ $product->sku ?: 'N/A' }}</small></div>
                     </div></td>
-                    <td><span class="product-value">Cost: {{ $product->cost_price }}</span><span class="product-muted">Sell Price: {{ $product->sell_price }}</span></td>
-                    <td><span class="product-value">Stock: {{ $product->available_qty }}</span><span class="product-muted">Unit: {{ optional($product->unit)->name ?? 'N/A' }}</span></td>
+                    <td><span class="product-value">Cost: {{ $product->cost_price }}</span><span class="product-muted product-sell-price">Sell Price: {{ $product->sell_price }}</span></td>
+                    <td><span class="product-value product-stock">Stock: {{ $product->available_qty }}</span><span class="product-muted">Unit: {{ optional($product->unit)->name ?? 'N/A' }}</span></td>
                     <td><div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" aria-label="Publish {{ $product->name }}" @checked($product->is_published == $product::IS_PUBLISHED_YES) onclick="publishItem({{ $product->id }}, {{ $product->is_published }})">
                     </div></td>

@@ -305,19 +305,15 @@ class ProductService {
                 $croppedImages = json_decode($request->cropped_images, true);
 
                 foreach ($croppedImages as $index => $croppedImage) {
-                    // Extract base64 data
-                    $imageData              = $croppedImage['dataUrl'];
-                    list($type, $imageData) = explode(';', $imageData);
-                    list(, $imageData)      = explode(',', $imageData);
-                    $imageData              = base64_decode($imageData);
-
-                    // Generate filename
-                    $extension = pathinfo($croppedImage['name'], PATHINFO_EXTENSION);
-                    $filename  = uniqid() . '.' . $extension;
+                    $imageData = $this->croppedImageAsAvif($croppedImage['dataUrl']);
+                    $filename  = uniqid() . '.avif';
                     $path      = 'products/' . $product->id . '/' . $filename;
 
                     // Store the image
-                    Storage::disk('public')->put($path, $imageData);
+                    if (! Storage::disk('public')->put($path, $imageData)) {
+                        throw new \RuntimeException('Could not save the product image.');
+                    }
+                    $variationImagePaths[] = $path;
 
                     $productImage                       = new ProductImage();
                     $productImage->product_id           = $product->id;
@@ -349,6 +345,33 @@ class ProductService {
                 'message' => 'Error creating product: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    private function croppedImageAsAvif(string $dataUrl): string {
+        if (! function_exists('imageavif')) {
+            throw new \RuntimeException('AVIF image encoding is not available on the server.');
+        }
+
+        if (! preg_match('/^data:image\/(?:jpeg|png|webp|avif);base64,(.+)$/s', $dataUrl, $matches)
+            || ($bytes = base64_decode($matches[1], true)) === false
+            || ($image = @imagecreatefromstring($bytes)) === false) {
+            throw new \RuntimeException('The cropped product image is invalid.');
+        }
+
+        ob_start();
+        try {
+            $encoded = imageavif($image, null, 90);
+            $avif = ob_get_contents();
+        } finally {
+            ob_end_clean();
+            imagedestroy($image);
+        }
+
+        if (! $encoded || ! $avif) {
+            throw new \RuntimeException('Could not convert the product image to AVIF.');
+        }
+
+        return $avif;
     }
 
     public function editData($id) {
@@ -400,6 +423,8 @@ class ProductService {
             'sub_category_id'   => 'nullable',
             'discount'          => 'nullable|numeric|min:0|max:100',
             'images.*'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'variation_images'  => 'nullable|array',
+            'variation_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'variations'        => 'required_if:type,variable|array',
             'variations.*'      => 'nullable|string',
             'variation_prices'  => 'nullable|array',
@@ -745,6 +770,29 @@ class ProductService {
             $variation->save();
 
             $keptVariationIds[] = $variation->id;
+
+            if ($request->hasFile("variation_images.$variationIndex")) {
+                $path = $request->file("variation_images.$variationIndex")->store('products/' . $product->id, 'public');
+                if ($path === false) {
+                    throw new \RuntimeException('Could not store variation image');
+                }
+                ProductImage::where('product_variation_id', $variation->id)
+                    ->where('type', ProductImage::IMAGE_TYPE_VARIATION)
+                    ->where('deleted', ProductImage::DELETED_NO)
+                    ->update(['deleted' => ProductImage::DELETED_YES, 'deleted_at' => now(), 'deleted_by' => Auth::id()]);
+                $image = new ProductImage();
+                $image->product_id = $product->id;
+                $image->product_variation_id = $variation->id;
+                $image->type = ProductImage::IMAGE_TYPE_VARIATION;
+                $image->image = $path;
+                $image->status = ProductImage::STATUS_ACTIVE;
+                $image->created_by = Auth::id();
+                $image->updated_by = Auth::id();
+                $image->created_at = now();
+                $image->updated_at = now();
+                $image->deleted = ProductImage::DELETED_NO;
+                $image->save();
+            }
 
             if (! isset($existingBySignature[$signature])) {
                 foreach ($resolvedDetails as $detail) {

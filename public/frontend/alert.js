@@ -1,17 +1,8 @@
-function successMessage(title, subtitle) {
-    const Toast = Swal.mixin({
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.onmouseenter = Swal.stopTimer;
-            toast.onmouseleave = Swal.resumeTimer;
-        }
-    });
-    Toast.fire({
-        icon: subtitle,
-        title: title
+function successMessage(message, type) {
+    const titles = { success: 'Success', error: 'Error', warning: 'Warning', info: 'Information' };
+    return Swal.fire({
+        title: titles[type] || 'Notice',
+        text: message,
+        confirmButtonText: 'OK'
     });
 }
