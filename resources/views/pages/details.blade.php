@@ -1,4 +1,6 @@
 @extends('welcome')
+
+@section('title'){{ $product->name }}@endsection
 @section('content')
     @php
         $productVariations = $product->variations ?? collect();

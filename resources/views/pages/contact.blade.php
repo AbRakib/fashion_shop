@@ -1,4 +1,6 @@
 @extends('welcome')
+
+@section('title', 'Contact Us')
 @section('content')
 @include('partials.storefront-breadcrumb', ['items' => [['label' => 'Contact us']]])
 <div class="contact-page container">

@@ -1,4 +1,6 @@
 @extends('welcome')
+
+@section('title', 'About Us')
 @section('content')
     @include('partials.storefront-breadcrumb', ['items' => [['label' => 'About']]])
 

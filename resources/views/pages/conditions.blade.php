@@ -1,4 +1,6 @@
 @extends('welcome')
+
+@section('title', 'Terms and Conditions')
 @section('content')
 @include('partials.storefront-breadcrumb', ['items' => [['label' => 'Terms & privacy']]])
 <div class="legal-page container">

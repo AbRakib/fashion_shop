@@ -1,4 +1,6 @@
 @extends('welcome')
+
+@section('title', 'Checkout')
 @section('content')
     @php $loggedInCustomer = Auth::guard('customer')->user(); @endphp
     @include('partials.storefront-breadcrumb', ['items' => [['label' => 'Shop', 'url' => route('frontend.shop')], ['label' => 'Checkout']]])

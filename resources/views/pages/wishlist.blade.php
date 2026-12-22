@@ -1,5 +1,7 @@
 @extends('welcome')
 
+@section('title', 'Wishlist')
+
 @section('content')
     @include('partials.storefront-breadcrumb', ['items' => [['label' => 'My Account', 'url' => route('frontend.customer.account')], ['label' => 'Wishlist']]])
     <div class="wishlist-page container">
