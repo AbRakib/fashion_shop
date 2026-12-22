@@ -49,17 +49,6 @@
 
 @section('js')
     <script>
-        let hasTrackedInitiateCheckout = false;
-
-        function trackCheckoutInitiated(response) {
-            if (hasTrackedInitiateCheckout || !response?.facebook_event) {
-                return;
-            }
-
-            trackFacebookEvent('InitiateCheckout', response.facebook_event);
-            hasTrackedInitiateCheckout = true;
-        }
-
         function openCheckoutAuthModal(tab) {
             changeTab(tab);
 
@@ -93,7 +82,6 @@
                         const itemCount = $('#ajax-data-load .cart-item-wrapper').length;
                         $('.checkout-item-count').text(itemCount + (itemCount === 1 ? ' item' : ' items'));
                         calculateTotals();
-                        trackCheckoutInitiated(response);
                     } else {
                         $('#ajax-data-load').attr('aria-busy', 'false').text('Unable to load your order summary. Please refresh and try again.');
                         $('.checkout-item-count').text('Unavailable');
@@ -180,7 +168,6 @@
                 success: function(response) {
                     if (response.status == 200) {
                         getData();
-                        trackFacebookEvent('Purchase', response.facebook_event || {});
                         successMessage(response.message, 'success');
                         setTimeout(function() {
                             window.location.href = response.redirectUri;

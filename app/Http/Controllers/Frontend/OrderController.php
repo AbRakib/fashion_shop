@@ -119,18 +119,6 @@ class OrderController extends Controller {
             $order->created_at = now();
             $order->save();
 
-            $facebookContents = $order->orderItems()
-                ->get()
-                ->map(function ($detail) {
-                    return [
-                        'id' => (string) $detail->variation_id,
-                        'quantity' => (int) $detail->qty,
-                        'item_price' => (float) $detail->sell_price,
-                    ];
-                })
-                ->values()
-                ->all();
-
             DB::commit();
 
             // Clear Cart
@@ -140,15 +128,6 @@ class OrderController extends Controller {
                 'status' => 200,
                 'message' => 'Order has been submitted successfully',
                 'redirectUri' => route('frontend.customer.account'),
-                'facebook_event' => [
-                    'content_ids' => array_values(array_map(fn($item) => $item['id'], $facebookContents)),
-                    'contents' => $facebookContents,
-                    'content_type' => 'product',
-                    'currency' => 'BDT',
-                    'num_items' => array_sum(array_map(fn($item) => $item['quantity'], $facebookContents)),
-                    'order_id' => (string) $order->order_no,
-                    'value' => round((float) $order->total, 2),
-                ],
             ]);
         } catch (Exception $error) {
             DB::rollBack();

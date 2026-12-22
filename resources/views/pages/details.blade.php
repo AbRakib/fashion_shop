@@ -66,14 +66,6 @@
             'discount_amount' => (float) ($defaultVariation->discount_amount ?? $product->discount_amount),
         ];
 
-        $facebookPixelProduct = [
-            'content_name' => $product->name,
-            'content_category' => $product->category->name ?? null,
-            'content_ids' => [(string) ($preselectedVariation->id ?? $defaultVariation->id ?? $product->id)],
-            'content_type' => 'product',
-            'value' => (float) ($preselectedVariation->sell_price ?? $defaultVariation->sell_price ?? $product->sell_price ?? 0),
-            'currency' => 'BDT',
-        ];
     @endphp
 
     @include('partials.storefront-breadcrumb', ['items' => [['label' => 'Shop', 'url' => route('frontend.shop')], ['label' => $product->name]]])
@@ -771,10 +763,8 @@
         window.productVariations = @json($variationMap);
         window.valueToVariations = @json($valueToVariations);
         window.baseProductData = @json($baseProductData);
-        window.facebookPixelProduct = @json($facebookPixelProduct);
 
         document.addEventListener('DOMContentLoaded', function() {
-            trackFacebookEvent('ViewContent', window.facebookPixelProduct || {});
 
             // Wishlist toggle
             const wishlistButton = document.querySelector('.fa-heart');

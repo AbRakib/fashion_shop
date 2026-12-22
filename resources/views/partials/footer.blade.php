@@ -70,27 +70,6 @@
 @stack('scripts')
 @yield('js')
 <script>
-    function trackFacebookEvent(eventName, payload = {}) {
-        if (typeof window.fbq !== 'function' || !eventName) {
-            return;
-        }
-
-        const normalizedPayload = {};
-
-        Object.entries(payload || {}).forEach(([key, value]) => {
-            if (value === null || value === undefined || value === '') {
-                return;
-            }
-
-            normalizedPayload[key] = value;
-        });
-
-        window.fbq('track', eventName, normalizedPayload);
-    }
-
-    window.trackFacebookEvent = trackFacebookEvent;
-</script>
-<script>
     const storefrontNavbar = document.getElementById('storefrontNavbar');
 
     function handleStorefrontNavbarSticky() {
@@ -312,7 +291,6 @@
                 if (response.status == 200) {
                     refreshCartState();
                     document.dispatchEvent(new Event('cart:open'));
-                    trackFacebookEvent('AddToCart', response.facebook_event || {});
                 } else {
                     successMessage(response.message, 'error');
                 }
@@ -344,7 +322,6 @@
             success: function(response) {
                 if (response.status == 200) {
                     successMessage(response.message, 'success');
-                    trackFacebookEvent('AddToCart', response.facebook_event || {});
                     window.location.href = "{{ route('frontend.checkout') }}";
                 } else {
                     successMessage(response.message, 'error');

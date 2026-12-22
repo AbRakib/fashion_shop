@@ -9,39 +9,6 @@ use App\Models\Products\VariationTemplateValue;
 use Illuminate\Http\Request;
 
 class CartController extends Controller {
-    protected function buildFacebookCartPayload(array $cart): array {
-        $contents = [];
-        $contentIds = [];
-        $value = 0;
-
-        foreach ($cart as $item) {
-            $quantity = (int) ($item['quantity'] ?? 0);
-            $price = (float) ($item['price'] ?? 0);
-            $id = (string) ($item['id'] ?? '');
-
-            if ($id === '' || $quantity <= 0) {
-                continue;
-            }
-
-            $contentIds[] = $id;
-            $contents[] = [
-                'id' => $id,
-                'quantity' => $quantity,
-                'item_price' => $price,
-            ];
-            $value += $price * $quantity;
-        }
-
-        return [
-            'content_ids' => array_values(array_unique($contentIds)),
-            'contents' => $contents,
-            'content_type' => 'product',
-            'currency' => 'BDT',
-            'num_items' => array_sum(array_column($contents, 'quantity')),
-            'value' => round($value, 2),
-        ];
-    }
-
     public function indexFiltered(Request $request) {
         $products = $request->session()->get('cart', []);
         $view = view('pages.render._cart_items', compact('products'))->render();
@@ -51,7 +18,6 @@ class CartController extends Controller {
             'view' => $view,
             'items' => array_values($products),
             'cart_count' => count($products),
-            'facebook_event' => $this->buildFacebookCartPayload($products),
         ]);
     }
 
@@ -125,18 +91,6 @@ class CartController extends Controller {
             'status' => 200,
             'message' => 'Product added to cart',
             'cart_count' => count($cart),
-            'facebook_event' => [
-                'content_name' => $product->name,
-                'content_ids' => [(string) $variation->id],
-                'content_type' => 'product',
-                'contents' => [[
-                    'id' => (string) $variation->id,
-                    'quantity' => (int) $quantity,
-                    'item_price' => (float) $variation->sell_price,
-                ]],
-                'currency' => 'BDT',
-                'value' => round((float) $variation->sell_price * (int) $quantity, 2),
-            ],
         ]);
     }
 
