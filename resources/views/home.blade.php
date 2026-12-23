@@ -99,8 +99,8 @@
                 @forelse($global_categories as $category)
                     <a class="shop-category" href="{{ route('frontend.shop', ['category_id' => $category->id]) }}">
                         @if ($category->image)
-                        <img src="{{ $category->show_image }}" alt="{{ $category->name }}" loading="lazy">@else<span
-                                class="category-placeholder"><i class="fa-solid fa-layer-group"></i></span>
+                        <span class="shop-category-media"><img src="{{ $category->show_image }}" alt="{{ $category->name }}" loading="lazy"></span>@else<span
+                                class="shop-category-media category-placeholder"><i class="fa-solid fa-layer-group"></i></span>
                         @endif
                         <span>
                             {{ $category->name }}</span>

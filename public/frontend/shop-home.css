@@ -147,7 +147,17 @@ html:has(.shop-home)::-webkit-scrollbar-thumb:hover{background:#d94f00}
 /* Keep the category menu aligned with the hero slider. */
 .market-categories{height:382px;display:flex;flex-direction:column}
 .market-category-item{flex:1;min-height:0}
+.market-category-item{position:relative}
+.market-category-item:nth-last-child(-n+5) .market-subcategories{top:auto;bottom:0}
 .market-category-item>a{height:100%}
+
+/* Category images are cropped square in the admin. Keep that same shape at
+   every carousel width so the selected crop is displayed without clipping. */
+.shop-category .shop-category-media{display:grid;width:100%;aspect-ratio:1 / 1;overflow:hidden;place-items:center;background:#fff4eb}
+.shop-category .shop-category-media img{width:100%;height:100%;object-fit:contain;transition:transform .3s ease}
+.shop-category:hover .shop-category-media img,.shop-category:focus-visible .shop-category-media img{transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.shop-category .shop-category-media img{transition:none}}
+.shop-home .shop-category:hover>span:last-child,.shop-home .shop-category:focus-visible>span:last-child{color:#f65a00}
 @media(max-width:900px){.market-categories{display:none}}
 
 /* Customer reviews */
