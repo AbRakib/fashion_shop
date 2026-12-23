@@ -1,5 +1,18 @@
 @extends('welcome')
 @section('content')
+    <script>document.documentElement.classList.add('home-loading');</script>
+    <div class="shop-home home-page-skeleton" role="status" aria-label="Loading home page">
+        <span class="visually-hidden">Loading home page</span>
+        <div class="home-skeleton-hero" aria-hidden="true">
+            <div class="home-skeleton-menu">@for ($i = 0; $i < 9; $i++)<span class="skeleton skeleton-line"></span>@endfor</div>
+            <div class="skeleton home-skeleton-banner"></div>
+            <div class="home-skeleton-promos"><span class="skeleton"></span><span class="skeleton"></span></div>
+        </div>
+        <div class="home-skeleton-section" aria-hidden="true">
+            <span class="skeleton home-skeleton-heading"></span>
+            <div class="home-skeleton-categories">@for ($i = 0; $i < 7; $i++)<span class="skeleton"></span>@endfor</div>
+        </div>
+    </div>
     <div class="shop-home">
         <div class="market-hero-grid">
             <aside class="market-categories" aria-label="Product categories">
@@ -113,6 +126,14 @@
 @push('scripts')
     <script src="{{ asset('admin/libs/owl.carousel/owl.carousel.min.js') }}"></script>
     <script>
+        function revealHomePage() {
+            document.documentElement.classList.remove('home-loading');
+        }
+        if (document.readyState === 'complete') revealHomePage();
+        else window.addEventListener('load', revealHomePage, {once: true});
+        // Do not leave the page hidden if a third-party resource stalls.
+        window.setTimeout(revealHomePage, 4000);
+
         const homeProducts = document.getElementById('home-products');
         let productsRequested = false;
 
@@ -152,8 +173,7 @@
                 loadHomeProducts();
             }
         }
-        window.addEventListener('scroll', startProductObserver, {passive: true});
-        if (window.scrollY > 0) startProductObserver();
+        startProductObserver();
 
         $(function() {
             $('.customer-reviews-grid.owl-carousel').owlCarousel({

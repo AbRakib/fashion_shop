@@ -172,42 +172,40 @@
         overflow: hidden;
         z-index: 1050;
         text-decoration: none;
-        transition: width 0.35s ease, padding 0.35s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        transition: width 0.35s ease, box-shadow 0.2s ease;
     }
 
     .whatsapp-sticky-text {
-        max-width: 0;
+        position: absolute;
+        right: 56px;
         opacity: 0;
-        margin-right: 0;
         font-size: 13px;
         line-height: 1;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         white-space: nowrap;
         transform: translateX(10px);
-        transition: max-width 0.35s ease, opacity 0.25s ease, margin-right 0.35s ease, transform 0.35s ease;
+        transition: opacity 0.3s ease, transform 0.35s ease;
     }
 
     .whatsapp-sticky-btn i {
-        flex-shrink: 0;
+        position: absolute;
+        right: 0;
+        width: 56px;
+        text-align: center;
     }
 
     .whatsapp-sticky-btn.is-expanded {
         width: 164px;
-        padding: 0 16px 0 18px;
-        justify-content: flex-start;
     }
 
     .whatsapp-sticky-btn.is-expanded .whatsapp-sticky-text {
-        max-width: 92px;
         opacity: 1;
-        margin-right: 10px;
         transform: translateX(0);
     }
 
     .whatsapp-sticky-btn:hover {
         color: #fff;
-        transform: translateY(-2px);
         box-shadow: 0 14px 28px rgba(37, 211, 102, 0.42);
     }
 
@@ -221,11 +219,21 @@
 
         .whatsapp-sticky-btn.is-expanded {
             width: 146px;
-            padding: 0 14px 0 16px;
         }
 
         .whatsapp-sticky-text {
+            right: 52px;
             font-size: 12px;
+        }
+
+        .whatsapp-sticky-btn i {
+            width: 52px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .whatsapp-sticky-btn, .whatsapp-sticky-text {
+            transition: none;
         }
     }
 </style>

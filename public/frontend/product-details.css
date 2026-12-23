@@ -40,7 +40,7 @@
 .product-category-card span{color:#8996aa}
 .product-share-card h2,.product-delivery-card h2{font-size:18px;font-weight:700;margin:0 0 18px;color:#152137}
 .product-share-links{display:flex;gap:8px;flex-wrap:wrap}
-.product-share-links a,.product-share-links button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:12px;background:#202b3b;color:#fff;text-decoration:none;font-size:17px}
+.product-share-links a,.product-share-links button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#202b3b;cursor:pointer;color:#fff;text-decoration:none;font-size:17px}
 .product-share-links .share-facebook{background:#1877f2}.product-share-links .share-x{background:#000}.product-share-links .share-linkedin{background:#0a66c2}.product-share-links .share-whatsapp{background:#1dcc63}
 .product-share-links a:hover,.product-share-links button:hover{filter:brightness(.9)}
 .product-order-column{display:flex;flex-direction:column;gap:8px;padding-top:0}
