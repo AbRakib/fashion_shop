@@ -1,14 +1,7 @@
-<footer class="footer">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                {{ now()->year }} &copy; {{ $global_company->name ?? config('app.name', 'Commerce') }}.
-            </div>
-            <div class="col-sm-6">
-                <div class="text-sm-end d-none d-sm-block">
-                    Developed By RRDEV
-                </div>
-            </div>
-        </div>
+<footer class="admin-footer">
+    <div class="admin-footer-copyright">
+        <span class="admin-footer-mark" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+        <span>&copy; {{ now()->year }} <strong>{{ $global_company->name ?? config('app.name', 'Commerce') }}</strong><span class="admin-footer-rights">. All rights reserved.</span></span>
     </div>
+    <div class="admin-footer-credit"><span>Developed by</span><strong>CodeOrbit Team</strong></div>
 </footer>

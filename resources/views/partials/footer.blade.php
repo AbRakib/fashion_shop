@@ -30,28 +30,82 @@
 
 <footer class="site-footer atelier-footer">
     <div class="atelier-footer-inner">
-        <div class="atelier-footer-intro"><div><span class="atelier-footer-kicker">A LITTLE MORE YOU, EVERY DAY</span><h2>Good style.<br><em>Good days.</em></h2></div><a href="{{ route('frontend.shop') }}" class="atelier-footer-cta">EXPLORE THE COLLECTION <span>↗</span></a></div>
+        <div class="atelier-footer-intro">
+            <div><span class="atelier-footer-kicker">A LITTLE MORE YOU, EVERY DAY</span>
+                <h2>Good style.<br><em>Good days.</em></h2>
+            </div><a href="{{ route('frontend.shop') }}" class="atelier-footer-cta">EXPLORE THE COLLECTION
+                <span>↗</span></a>
+        </div>
         <div class="atelier-footer-grid">
-            <div class="atelier-footer-about"><a href="{{ route('frontend.home') }}" class="atelier-footer-logo"><img src="{{ $global_company?->show_image ?: asset('images/logo/logo.png') }}" alt="{{ $global_company?->name ?? 'Fashion store' }}"></a><p>{{ $global_company?->overview ?: 'Thoughtful pieces for the moments that make every day yours.' }}</p><div class="atelier-socials">
-                @if ($global_company?->facebook)<a href="{{ $global_company->facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>@endif
-                @if ($global_company?->instagram)<a href="{{ $global_company->instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>@endif
-                @if ($global_company?->tiktok)<a href="{{ $global_company->tiktok }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>@endif
-                @if ($whatsappNumber !== '')<a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>@endif
-            </div></div>
-            <div><h3>Quick Links</h3><ul><li><a href="{{ route('frontend.shop') }}">Shop all</a></li><li><a href="{{ route('frontend.home') }}#shop-categories">Categories</a></li><li><a href="{{ route('frontend.wishlist') }}">Wishlist</a></li></ul></div>
-            <div><h3>Customer Care</h3><ul><li><a href="{{ route('frontend.contact') }}">Contact us</a></li><li><a href="{{ route('frontend.customer.account') }}">My account</a></li><li><a href="{{ route('frontend.conditions') }}">Terms & privacy</a></li></ul></div>
-            <div><h3>Let’s Connect</h3><ul class="atelier-contact-list">@if($global_company?->email)<li><i class="fa-regular fa-envelope" aria-hidden="true"></i><a href="mailto:{{ $global_company->email }}">{{ $global_company->email }}</a></li>@endif @if($global_company?->phone)<li><i class="fa-solid fa-phone" aria-hidden="true"></i><a href="tel:{{ preg_replace('/[^0-9+]/', '', $global_company->phone) }}">{{ $global_company->phone }}</a></li>@endif @if($global_company?->address)<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><a href="https://www.google.com/maps/search/{{ urlencode($global_company->address) }}" target="_blank" rel="noopener noreferrer">{{ $global_company->address }}</a></li>@endif</ul></div>
+            <div class="atelier-footer-about"><a href="{{ route('frontend.home') }}" class="atelier-footer-logo"><img
+                        src="{{ $global_company?->show_image ?: asset('images/logo/logo.png') }}"
+                        alt="{{ $global_company?->name ?? 'Fashion store' }}"></a>
+                <p>{{ $global_company?->overview ?: 'Thoughtful pieces for the moments that make every day yours.' }}
+                </p>
+                <div class="atelier-socials">
+                    @if ($global_company?->facebook)
+                        <a href="{{ $global_company->facebook }}" target="_blank" rel="noopener noreferrer"
+                            aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    @endif
+                    @if ($global_company?->instagram)
+                        <a href="{{ $global_company->instagram }}" target="_blank" rel="noopener noreferrer"
+                            aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    @endif
+                    @if ($global_company?->tiktok)
+                        <a href="{{ $global_company->tiktok }}" target="_blank" rel="noopener noreferrer"
+                            aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                    @endif
+                    @if ($whatsappNumber !== '')
+                        <a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer"
+                            aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    @endif
+                </div>
+            </div>
+            <div>
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{{ route('frontend.shop') }}">Shop all</a></li>
+                    <li><a href="{{ route('frontend.home') }}#shop-categories">Categories</a></li>
+                    <li><a href="{{ route('frontend.wishlist') }}"
+                            @guest('customer') data-bs-toggle="modal" data-bs-target="#loginModal" @endguest>Wishlist</a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3>Customer Care</h3>
+                <ul>
+                    <li><a href="{{ route('frontend.contact') }}">Contact us</a></li>
+                    <li><a href="{{ route('frontend.customer.account') }}">My account</a></li>
+                    <li><a href="{{ route('frontend.conditions') }}">Terms & privacy</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Let’s Connect</h3>
+                <ul class="atelier-contact-list">
+                    @if ($global_company?->email)
+                        <li><i class="fa-regular fa-envelope" aria-hidden="true"></i><a
+                                href="mailto:{{ $global_company->email }}">{{ $global_company->email }}</a></li>
+                        @endif @if ($global_company?->phone)
+                            <li><i class="fa-solid fa-phone" aria-hidden="true"></i><a
+                                    href="tel:{{ preg_replace('/[^0-9+]/', '', $global_company->phone) }}">{{ $global_company->phone }}</a>
+                            </li>
+                            @endif @if ($global_company?->address)
+                                <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><a
+                                        href="https://www.google.com/maps/search/{{ urlencode($global_company->address) }}"
+                                        target="_blank" rel="noopener noreferrer">{{ $global_company->address }}</a>
+                                </li>
+                            @endif
+                </ul>
+            </div>
         </div>
     </div>
-    <div class="atelier-footer-bottom"><span>© {{ date('Y') }} {{ $global_company?->name ?: 'Fashion Store' }}. All rights reserved.</span></div>
+    <div class="atelier-footer-bottom"><span>© {{ date('Y') }} {{ $global_company?->name ?: 'Fashion Store' }}.
+            All rights reserved.</span></div>
 </footer>
 
 @if ($whatsappNumber !== '')
     <a href="https://wa.me/{{ $whatsappNumber }}?text={{ urlencode('Hello, I would like to know more about your products.') }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="whatsapp-sticky-btn"
-        aria-label="Chat on WhatsApp">
+        target="_blank" rel="noopener noreferrer" class="whatsapp-sticky-btn" aria-label="Chat on WhatsApp">
         <span class="whatsapp-sticky-text">Live Chat</span>
         <i class="fab fa-whatsapp"></i>
     </a>
@@ -221,27 +275,38 @@
             });
         });
 
-        // Wishlist toggle
-        const wishlistButtons = document.querySelectorAll('.fa-heart');
-        wishlistButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                if (this.classList.contains('far')) {
-                    this.classList.remove('far');
-                    this.classList.add('fas', 'text-red-500');
-                } else {
-                    this.classList.remove('fas', 'text-red-500');
-                    this.classList.add('far');
-                }
-            });
-        });
     });
 </script>
 
 <style>
-    .cart-adding-spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; vertical-align:middle; margin-right:5px; animation:cart-adding-spin .7s linear infinite; }
-    @keyframes cart-adding-spin { to { transform:rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .cart-adding-spinner { animation:none; } }
-    button[aria-busy="true"] { cursor:wait; opacity:.8; }
+    .cart-adding-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, .4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        vertical-align: middle;
+        margin-right: 5px;
+        animation: cart-adding-spin .7s linear infinite;
+    }
+
+    @keyframes cart-adding-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cart-adding-spinner {
+            animation: none;
+        }
+    }
+
+    button[aria-busy="true"] {
+        cursor: wait;
+        opacity: .8;
+    }
 </style>
 <!-- add to cart item/product -->
 <script>
@@ -430,18 +495,6 @@
                 successMessage('Unable to update cart quantity', 'error');
             }
         });
-    }
-
-    function changeTab(tab) {
-        if (tab == 1) {
-            $('#signInForm').removeClass('d-none');
-            $('#signUpForm').addClass('d-none');
-            $('.my-4 .btn-primary').text('Login'); // Update button text
-        } else {
-            $('#signInForm').addClass('d-none');
-            $('#signUpForm').removeClass('d-none');
-            $('.my-4 .btn-primary').text('Sign Up'); // Update button text
-        }
     }
 </script>
 

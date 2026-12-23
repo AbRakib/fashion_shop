@@ -42,7 +42,7 @@
                     href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i
                         class="fa-regular fa-user"></i><span><small>Hello, Sign in</small>Account</span></a>
             @endif
-            <a href="{{ route('frontend.wishlist') }}">
+            <a href="{{ route('frontend.wishlist') }}" @guest('customer') data-bs-toggle="modal" data-bs-target="#loginModal" @endguest>
                 <i class="fa-regular fa-heart"></i><span><small>Favorites</small>Wishlist</span></a><a
                 href="{{ route('frontend.checkout') }}" class="cart-drawer-trigger" aria-haspopup="dialog" aria-controls="cart-drawer"><i
                     class="fa-solid fa-bag-shopping"></i><span><small>Cart</small><span

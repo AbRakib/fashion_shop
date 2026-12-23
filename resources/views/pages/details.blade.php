@@ -75,14 +75,14 @@
     <!-- Product Section -->
     <section class="py-3 product-details-section">
         <div class="container">
-            <div class="row g-4 g-lg-5 align-items-start">
+            <div class="product-overview-grid">
 
                 <!-- Product Images -->
-                <div class="col-lg-6">
-                    <div class="row g-3 product-gallery-row">
+                <div class="product-gallery-column">
+                    <div class="row g-3 product-gallery-row product-detail-card">
                         <!-- Thumbnails -->
-                        <div class="col-12 col-md-2 order-2 order-md-1">
-                            <div class="product-thumbnail-strip d-flex flex-md-column gap-2">
+                        <div class="col-12 order-2">
+                            <div class="product-thumbnail-strip d-flex gap-2">
                             @if ($product->productImages && count($product->productImages) > 0)
                                 @foreach ($product->productImages as $index => $image)
                                     <div class="thumbnail border rounded cursor-pointer flex-shrink-0 {{ $index == 0 ? 'border-dark active' : 'border-light' }}"
@@ -100,7 +100,7 @@
                         </div>
 
                         <!-- Main Image -->
-                        <div class="col order-1 order-md-2">
+                        <div class="col-12 order-1">
                             <div class="border rounded overflow-hidden product-main-image-frame">
                                 @if ($product->productImages && count($product->productImages) > 0)
                                     <img src="{{ $product->productImages[0]->show_image }}" alt="{{ $product->name }}"
@@ -115,11 +115,9 @@
                 </div>
 
                 <!-- Product Details -->
-                <div class="col-lg-6">
-                    <div class="product-details-panel position-lg-sticky" style="top: 80px;">
-                        @if ($product->category)
-                            <span class="product-meta-chip">{{ $product->category->name }}</span>
-                        @endif
+                <div class="product-info-column">
+                    <div class="product-details-panel">
+                        <div class="product-detail-card product-heading-card">
                         <h1 class="product-details-title">{{ $product->name }}</h1>
                         <span class="product-details-sku">SKU: {{ $product->sku }}</span>
                         <input type="hidden" id="selected-variation-id" value="{{ $preselectedVariation->id ?? '' }}">
@@ -128,8 +126,9 @@
                         <input type="hidden" id="selected-variation-sku-value"
                             value="{{ $preselectedVariation->sku ?? $product->sku }}">
 
+                        </div>
                         <!-- Price -->
-                        <div class="mb-3 product-price-block">
+                        <div class="product-detail-card product-price-block">
                             <span class="h4 fw-bold" id="display-price">{{ number_format($product->sell_price, 2) }}
                                 TK</span>
                             <span class="text-muted text-decoration-line-through ms-2" id="display-base-price" @if ($product->base_price <= $product->sell_price) style="display:none" @endif>{{ number_format($product->base_price, 2) }} TK</span>
@@ -142,10 +141,22 @@
                                 </span>
                         </div>
 
-                        <p class="text-muted mb-4 product-short-description">{{ $product->short_description }}</p>
+                        <div class="product-detail-card product-availability">
+                            Availability:
+                            <span id="product-availability-status">
+                            @if ($product->available_qty > 0)
+                                <strong class="text-success"><i class="fas fa-check-circle" aria-hidden="true"></i> In Stock</strong>
+                            @else
+                                <strong class="text-danger">Out of Stock</strong>
+                            @endif
+                            </span>
+                        </div>
+                        @if ($product->short_description)
+                        <div class="product-detail-card product-short-description">{{ $product->short_description }}</div>
+                        @endif
 
                         @if ($hasVariations && count($variationOptions) > 0)
-                            <div class="product-variation-section mb-4">
+                            <div class="product-variation-section product-detail-card">
                                 @foreach ($variationOptions as $attributeName => $values)
                                     <div class="mb-3">
                                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
@@ -183,8 +194,29 @@
                             </div>
                         @endif
 
+                        @if ($product->category)
+                            <div class="product-detail-card product-category-card"><span>Category:</span> {{ $product->category->name }}</div>
+                        @endif
+                        <div class="product-detail-card product-share-card">
+                            <h2>Share This Product</h2>
+                            <div class="product-share-links">
+                                <a class="share-facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
+                                <a class="share-x" href="https://twitter.com/intent/tweet?url={{ urlencode(url()->current()) }}&text={{ urlencode($product->name) }}" target="_blank" rel="noopener noreferrer" aria-label="Share on X">X</a>
+                                <a class="share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode(url()->current()) }}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                                <a class="share-whatsapp" href="https://wa.me/?text={{ urlencode($product->name . ' ' . url()->current()) }}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                                <button type="button" onclick="shareProduct()" aria-label="Copy product link" title="Copy product link"><i class="far fa-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <aside class="product-order-column" aria-label="Purchase product">
+                    <div class="product-delivery-card product-detail-card">
+                        <h2><i class="fas fa-truck" aria-hidden="true"></i> Delivery information</h2>
+                        <p>Delivery options and charges are available at checkout.</p>
+                        <a href="#shipping" onclick="document.getElementById('shipping-tab').click()">View shipping &amp; delivery <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
                         <!-- Quantity and Buttons -->
-                        <div class="product-purchase-actions d-flex flex-column gap-3 mb-4">
+                        <div class="product-purchase-actions product-detail-card d-flex flex-column gap-3">
                             <div class="product-quantity-row"><span class="product-quantity-label">Quantity</span><div class="input-group product-quantity-group">
                                 <button class="btn btn-outline-secondary" onclick="updateQuantity('decrease')"><i
                                         class="fas fa-minus"></i></button>
@@ -203,6 +235,9 @@
                                     <i class="fas fa-bolt me-1"></i> Buy Now
                                 </button>
                             </div>
+                            <button class="btn product-wishlist-btn" onclick="addToWishlist({{ $product->id }})">
+                                <i class="far fa-heart me-1" aria-hidden="true"></i> Add to Wishlist
+                            </button>
                         </div>
 
                         @if ($product->available_qty > 0 && $product->available_qty <= $product->alert_qty)
@@ -212,20 +247,24 @@
                             </div>
                         @endif
 
-                        <!-- Wishlist & Share -->
-                        <div class="product-secondary-actions d-grid gap-2">
-                            <button class="btn btn-outline-secondary" onclick="addToWishlist({{ $product->id }})">
-                                <i class="far fa-heart me-1"></i> 
-                                Add Wishlist
-                            </button>
-                            <button class="btn btn-outline-secondary" onclick="shareProduct()">
-                                <i class="fas fa-share-alt me-1"></i> 
-                                Share
-                            </button>
-                        </div>
 
-                    </div>
-                </div>
+                    @php
+                        $productChatPhone = preg_replace('/[^0-9]/', '', (string) ($global_company?->whatsapp ?: $global_company?->phone));
+                        if (strlen($productChatPhone) === 11 && str_starts_with($productChatPhone, '0')) {
+                            $productChatPhone = '88' . $productChatPhone;
+                        }
+                    @endphp
+                    @if (strlen($productChatPhone) >= 11 || $global_company?->facebook)
+                        <div class="product-detail-card product-contact-card">
+                            @if (strlen($productChatPhone) >= 11)
+                                <a class="product-whatsapp-link" href="https://wa.me/{{ $productChatPhone }}?text={{ urlencode('Hello, I would like to know more about ' . $product->name . ': ' . url()->current()) }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</a>
+                            @endif
+                            @if ($global_company?->facebook)
+                                <a class="product-facebook-link" href="{{ $global_company->facebook }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook" aria-hidden="true"></i> Contact on Facebook</a>
+                            @endif
+                        </div>
+                    @endif
+                </aside>
             </div>
         </div>
     </section>
@@ -766,22 +805,6 @@
         window.valueToVariations = @json($valueToVariations);
         window.baseProductData = @json($baseProductData);
 
-        document.addEventListener('DOMContentLoaded', function() {
-
-            // Wishlist toggle
-            const wishlistButton = document.querySelector('.fa-heart');
-            if (wishlistButton) {
-                wishlistButton.addEventListener('click', function() {
-                    if (this.classList.contains('far')) {
-                        this.classList.remove('far');
-                        this.classList.add('fas', 'text-red-500');
-                    } else {
-                        this.classList.remove('fas', 'text-red-500');
-                        this.classList.add('far');
-                    }
-                });
-            }
-        });
     </script>
 
     <script>
@@ -1027,6 +1050,9 @@
                 `In Stock (${stock})` :
                 'Out of Stock';
             document.getElementById('selected-variation-stock').textContent = stockStatus;
+            const availability = document.getElementById('product-availability-status');
+            availability.textContent = stock > 0 ? 'In Stock' : 'Out of Stock';
+            availability.className = stock > 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold';
 
             // Show variation info
             document.getElementById('selected-variation-info').classList.remove('hidden');
@@ -1176,18 +1202,43 @@
             }
         }
 
-        // Share function
-        function shareProduct() {
-            if (navigator.share) {
-                navigator.share({
-                    title: '{{ $product->name }}',
-                    text: 'Check out this product!',
-                    url: window.location.href,
+        // Copy the product link and confirm only after the clipboard succeeds.
+        async function shareProduct() {
+            const productUrl = window.location.href;
+            const popupOptions = {
+                customClass: { popup: 'product-copy-popup' },
+                confirmButtonText: 'Done',
+                showCloseButton: true,
+                buttonsStyling: false
+            };
+
+            try {
+                if (!navigator.clipboard || !window.isSecureContext) {
+                    throw new Error('Clipboard unavailable');
+                }
+                await navigator.clipboard.writeText(productUrl);
+                await Swal.fire({
+                    ...popupOptions,
+                    icon: 'success',
+                    title: 'Link copied!',
+                    text: 'Ready to share. Paste this product link into a message or post.',
+                    timer: 3500,
+                    timerProgressBar: true
                 });
-            } else {
-                // Fallback for browsers that don't support Web Share API
-                navigator.clipboard.writeText(window.location.href).then(() => {
-                    alert('Share link copied to clipboard!');
+            } catch (error) {
+                Swal.fire({
+                    ...popupOptions,
+                    icon: 'info',
+                    title: 'Copy your product link',
+                    text: 'Automatic copying is unavailable. Select and copy the link below.',
+                    input: 'text',
+                    inputValue: productUrl,
+                    inputAttributes: { readonly: 'readonly', 'aria-label': 'Product link' },
+                    didOpen: () => {
+                        const input = Swal.getInput();
+                        input.focus();
+                        input.select();
+                    }
                 });
             }
         }

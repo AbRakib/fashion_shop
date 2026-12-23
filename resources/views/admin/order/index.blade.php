@@ -442,6 +442,15 @@
         .admin-order-customer, .admin-order-main { overflow-wrap: anywhere; }
         .admin-order-date { color: #82769d; font-size: 12px; }
         @media(max-width:767px){.order-list-toolbar{flex-wrap:wrap}.order-list-search{flex-basis:100%}.order-list-body{padding:15px}.order-list-footer{flex-wrap:wrap}}
+        .order-skeleton-block { display:block; height:14px; width:80%; border-radius:5px; background:#eee8f5; animation:order-skeleton-pulse 1.4s ease-in-out infinite; }
+        .order-skeleton-short { width:55%; height:11px; margin-top:8px; }
+        .order-skeleton-avatar { width:40px; height:40px; flex-shrink:0; border-radius:50%; }
+        .order-skeleton-copy { flex:1; }
+        .order-skeleton-pill { height:28px; width:75%; margin:auto; border-radius:999px; }
+        .order-skeleton-action { width:32px; height:32px; margin-left:auto; }
+        .order-skeleton-footer { width:210px; }
+        @keyframes order-skeleton-pulse { 50% { opacity:.45; } }
+        @media (prefers-reduced-motion:reduce) { .order-skeleton-block { animation:none; } }
     </style>
 @endsection
 
@@ -452,7 +461,8 @@
                 <div class="order-list-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search order, customer or phone..." aria-label="Search orders"></div>
                 <a href="{{ route('backend.order.create') }}" class="order-list-add"><i class="fa-solid fa-plus"></i> Add Order</a>
             </div>
-            <div id="ajax-data-load"></div>
+            <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.order.skeleton')</div>
+            <template id="order-list-skeleton">@include('admin.order.skeleton')</template>
         </div>
     </div>
 @endsection
@@ -706,12 +716,50 @@
 
         });
 
+        let orderListRequest;
+        let orderListRequestId = 0;
+
+        function loadOrders(url) {
+            if (!url) return;
+            const requestId = ++orderListRequestId;
+            if (orderListRequest) orderListRequest.abort();
+            const results = $('#ajax-data-load');
+            results.attr('aria-busy', 'true').html($('#order-list-skeleton').html());
+
+            function showLoadError() {
+                results.html('<div class="order-list-empty" role="alert">Unable to load orders. <button type="button" class="btn btn-outline-primary btn-sm order-list-retry">Try again</button></div>');
+                results.find('.order-list-retry').on('click', function() { loadOrders(url); });
+            }
+
+            orderListRequest = $.ajax({
+                type: 'POST',
+                url: url,
+                data: { ...filterData, _token: $('meta[name=csrf-token]').attr('content') },
+                success: function(response) {
+                    if (requestId !== orderListRequestId) return;
+                    if (response.status == 200 && typeof response.view === 'string') {
+                        results.html(response.view);
+                    } else {
+                        showLoadError();
+                    }
+                },
+                error: function(xhr, status) {
+                    if (requestId === orderListRequestId && status !== 'abort') showLoadError();
+                },
+                complete: function() {
+                    if (requestId !== orderListRequestId) return;
+                    results.attr('aria-busy', 'false');
+                    orderListRequest = null;
+                }
+            });
+        }
+
         function getData() {
-            getPaginatedListData("{{ route('backend.order.filtered') }}", "#ajax-data-load", filterData, false);
+            loadOrders("{{ route('backend.order.filtered') }}");
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData, false);
+            loadOrders($(button).attr('data-href'));
         }
 
         function editItem(id) {
