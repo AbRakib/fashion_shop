@@ -18,7 +18,7 @@
           </div>
           <div class="slider-form-field">
             <label for="sliderImage"><i class="fa fa-image" aria-hidden="true"></i>Image <span class="text-danger">*</span></label>
-            <input type="file" id="sliderImage" class="form-control cropper-input" data-preview="#sliderPreview" data-hidden="#sliderCropped" data-aspect-ratio="1.8333333333" data-preserve-quality="true" accept="image/*">
+            <input type="file" id="sliderImage" class="form-control cropper-input" data-preview="#sliderPreview" data-hidden="#sliderCropped" data-aspect-ratio="1.8333333333" data-preserve-quality="true" data-max-width="1920" data-output-type="image/jpeg" data-output-quality="0.85" accept="image/*">
             <small class="text-muted d-block mt-1">Crop the image to the 11:6 banner ratio.</small>
             <input type="hidden" name="image" id="sliderCropped">
             <img id="sliderPreview" class="slider-modal-image mt-2" style="display:none" alt="Preview">

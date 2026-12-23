@@ -60,6 +60,10 @@
         $(document).on("submit", "#sliderStoreForm", function(e) {
             var self = this;
             e.preventDefault();
+            if (!$('#sliderCropped').val()) {
+                showErrorAlert('Error', 'Please select and crop a slider image.');
+                return;
+            }
             var formData = new FormData($(self)[0]);
             var url = $(self).attr('action');
 
@@ -78,6 +82,10 @@
 
         $(document).on("submit", "#sliderUpdateForm", function(e) {
             e.preventDefault();
+            if ($('#editSliderImage')[0].files.length && !$('#editSliderCropped').val()) {
+                showErrorAlert('Error', 'Please crop the selected slider image before saving.');
+                return;
+            }
             var formData = new FormData($(this)[0]);
             var url = $(this).attr('action');
 

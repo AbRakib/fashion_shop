@@ -2,9 +2,9 @@
 
 namespace App\Services\Setting;
 
-use App\Helpers\ImageUploadHelper;
 use App\Models\Settings\Slider;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SliderService {
@@ -33,7 +33,7 @@ class SliderService {
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
-            'image' => 'required',
+            'image' => 'required|string',
             'button_link' => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:255',
         ]);
@@ -44,23 +44,7 @@ class SliderService {
         $slider->link = $request->button_link;
         $slider->button_text = $request->button_text;
 
-        $imagePath = null;
-        if ($request->hasFile('image') || $request->input('image')){
-            $image = $request->input('image');
-            $isBase64 = false;
-            if (preg_match('/^data:image\/(\w+);base64,/', $image)) {
-                $isBase64 = true;
-            }
-            $uploadPath = 'setting/slider';
-            if ($isBase64) {
-                $result = ImageUploadHelper::storeBase64Original($image, $uploadPath);
-            } else {
-                $file = $request->file('image');
-                $result = ImageUploadHelper::storeOriginal($file, $uploadPath);
-            }
-            $imagePath = $result['path'];
-        }
-        $slider->image = $imagePath;
+        $slider->image = $this->storeCroppedImage($validated['image']);
         $slider->status = Slider::STATUS_ACTIVE;
         $slider->deleted = Slider::DELETED_NO;
         $slider->created_by = Auth::id();
@@ -89,23 +73,16 @@ class SliderService {
             throw new \Exception('Slider not found');
         }
 
-        $imagePath = $slider->image;
-        if ($request->hasFile('image') || $request->input('image')){
-            $image = $request->input('image');
-            $isBase64 = false;
-            if (preg_match('/^data:image\/(\w+);base64,/', $image)) {
-                $isBase64 = true;
-            }
-            $uploadPath = 'setting/slider';
-            if ($isBase64) {
-                $result = ImageUploadHelper::storeBase64Original($image, $uploadPath);
-            } else {
-                $file = $request->file('image');
-                $result = ImageUploadHelper::storeOriginal($file, $uploadPath);
-            }
-            $imagePath = $result['path'];
+        $validated = $request->validate([
+            'title' => 'nullable|string|max:255',
+            'subtitle' => 'nullable|string|max:255',
+            'image' => 'nullable|string',
+            'button_link' => 'nullable|string|max:255',
+            'button_text' => 'nullable|string|max:255',
+        ]);
+        if (! empty($validated['image'])) {
+            $slider->image = $this->storeCroppedImage($validated['image']);
         }
-        $slider->image = $imagePath;
         $slider->title = $request->title;
         $slider->subtitle = $request->subtitle;
         $slider->link = $request->button_link;
@@ -115,6 +92,51 @@ class SliderService {
         $slider->save();
         
         return $slider;
+    }
+
+    private function storeCroppedImage(string $dataUrl): string {
+        if (! function_exists('imageavif')) {
+            throw new \RuntimeException('AVIF image encoding is not available on the server.');
+        }
+
+        if (! preg_match('/^data:image\/(?:jpeg|png|webp|avif);base64,(.+)$/s', $dataUrl, $matches)
+            || ($bytes = base64_decode($matches[1], true)) === false
+            || ($image = @imagecreatefromstring($bytes)) === false) {
+            throw new \RuntimeException('The cropped slider image is invalid.');
+        }
+
+        try {
+            $width = imagesx($image);
+            $height = imagesy($image);
+            if ($width > 1920) {
+                $resized = imagescale($image, 1920, max(1, (int) round($height * 1920 / $width)));
+                if ($resized === false) {
+                    throw new \RuntimeException('Could not resize the slider image.');
+                }
+                imagedestroy($image);
+                $image = $resized;
+            }
+
+            ob_start();
+            try {
+                $encoded = imageavif($image, null, 80);
+                $avif = ob_get_contents();
+            } finally {
+                ob_end_clean();
+            }
+            if (! $encoded || ! $avif) {
+                throw new \RuntimeException('Could not convert the slider image to AVIF.');
+            }
+        } finally {
+            imagedestroy($image);
+        }
+
+        $path = 'setting/slider/' . Str::uuid() . '.avif';
+        if (! Storage::disk('public')->put($path, $avif)) {
+            throw new \RuntimeException('Could not save the slider image.');
+        }
+
+        return 'storage/' . $path;
     }
 
     public function delete($id) {

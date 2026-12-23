@@ -6,6 +6,8 @@ let activeCropWidth = 800;
 let activeCropHeight = 800;
 let activePreserveQuality = false;
 let activeMimeType = "image/png";
+let activeMaxWidth = 0;
+let activeQuality = 1;
 
 // Event delegation: works for both create & edit modals
 document.addEventListener("change", function(e) {
@@ -19,7 +21,9 @@ document.addEventListener("change", function(e) {
         activeCropWidth = parseInt(e.target.dataset.cropWidth, 10) || 800;
         activeCropHeight = parseInt(e.target.dataset.cropHeight, 10) || 800;
         activePreserveQuality = e.target.dataset.preserveQuality === "true";
-        activeMimeType = file.type || "image/png";
+        activeMimeType = e.target.dataset.outputType || file.type || "image/png";
+        activeMaxWidth = parseInt(e.target.dataset.maxWidth, 10) || 0;
+        activeQuality = parseFloat(e.target.dataset.outputQuality) || 1;
 
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -62,6 +66,8 @@ document.getElementById("cropAndSave").addEventListener("click", () => {
             canvasOptions.width = activeCropWidth;
             canvasOptions.height = activeCropHeight;
         }
+        if (activeMaxWidth) canvasOptions.maxWidth = activeMaxWidth;
+        if (activeMimeType === "image/jpeg") canvasOptions.fillColor = "#fff";
 
         cropper.getCroppedCanvas(canvasOptions).toBlob((blob) => {
             if (!blob) return;
@@ -74,6 +80,6 @@ document.getElementById("cropAndSave").addEventListener("click", () => {
                 bootstrap.Modal.getInstance(document.getElementById("cropperModal")).hide();
             };
             reader.readAsDataURL(blob);
-        }, activeMimeType, 1);
+        }, activeMimeType, activeQuality);
     }
 });
