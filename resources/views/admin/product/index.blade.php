@@ -7,7 +7,8 @@
                     <div class="product-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search products by name..." aria-label="Search products"></div>
                     <a href="{{ route('backend.product.create') }}" class="product-add"><i class="fa-solid fa-plus"></i> Add Product</a>
                 </div>
-                <div id="ajax-data-load"></div>
+                <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.product._skeleton')</div>
+                <template id="product-skeleton-template">@include('admin.product._skeleton')</template>
             </div>
         </div>
     </div>
@@ -22,6 +23,11 @@
         .product-table { width:100%; min-width:900px; border-collapse:collapse; color:#261b45; }.product-table th { background:#f3edfa; color:#24124e; font-size:13px; font-weight:700; padding:12px 14px; white-space:nowrap; }.product-table th:first-child { border-radius:8px 0 0 8px; }.product-table th:last-child { border-radius:0 8px 8px 0; }.product-table td { padding:10px 14px; border-bottom:1px solid #f0ecf5; font-size:13px; vertical-align:middle; }
         .product-person { display:flex; align-items:center; gap:12px; min-width:220px; }.product-person img { width:42px; height:42px; border-radius:50%; object-fit:cover; }.product-person strong { display:block; color:#211447; }.product-person small,.product-muted { color:#82769d; }.product-value { display:block; color:#211447; font-weight:600; }
         .product-stock, .product-sell-price { color:#8739e8; }
+        .product-skeleton { display:block; height:12px; border-radius:6px; background:#eee8f5; animation:product-pulse 1.2s ease-in-out infinite alternate; }
+        .product-skeleton-avatar { width:42px; height:42px; flex:none; border-radius:50%; }
+        .product-skeleton-line { margin:5px 0; }
+        @keyframes product-pulse { to { opacity:.45; } }
+        @media (prefers-reduced-motion: reduce) { .product-skeleton { animation:none; } }
         .product-actions { display:flex; gap:7px; }.product-action { display:grid; place-items:center; width:32px; height:32px; border:1px solid #e6def2; border-radius:7px; color:#38265f; background:white; }.product-action:hover { color:#8739e8; }.product-action.delete { border-color:#fde4e8; background:#fde9ed; color:#ec3151; }.product-empty { text-align:center; padding:32px!important; color:#81769a; }
         .product-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; padding-top:16px; color:#564a70; }.product-footer strong { color:#8739e8; }.product-pages { display:flex; gap:6px; align-items:center; }.product-pages button,.product-pages span { min-width:32px; height:32px; border:1px solid #e5def1; background:white; border-radius:7px; color:#302052; }.product-pages button.active { background:#8739e8; border-color:#8739e8; color:white; }.product-pages button:disabled { opacity:.45; }.product-pages span { display:grid; place-items:center; border:0; }
         @media(max-width:767px) { .product-toolbar { flex-wrap:wrap; }.product-search { width:100%; }.product-card-body { padding:15px; }.product-footer { flex-wrap:wrap; } }
@@ -57,12 +63,41 @@
             });
         });
 
+        var productRequest;
+        var productLastContent = '';
+
+        function loadProducts(url) {
+            if (productRequest) productRequest.abort();
+            const container = $('#ajax-data-load');
+            container.attr('aria-busy', 'true').html($('#product-skeleton-template').html());
+            productRequest = $.ajax({
+                type: 'POST',
+                url: url,
+                data: $.extend({}, filterData, { _token: $('meta[name=csrf-token]').attr('content') }),
+                success: function(response) {
+                    if (response.status == 200) {
+                        productLastContent = response.view;
+                        container.html(response.view);
+                    } else {
+                        container.html(productLastContent || '<p class="product-empty">Unable to load products.</p>');
+                        showErrorAlert('Error!', response.message || response.msg || 'Unable to load products.');
+                    }
+                },
+                error: function(xhr, status) {
+                    if (status === 'abort') return;
+                    container.html(productLastContent || '<p class="product-empty">Unable to load products.</p>');
+                    showErrorAlert('Error!', 'Unable to load products. Please try again.');
+                },
+                complete: function() { container.attr('aria-busy', 'false'); productRequest = null; }
+            });
+        }
+
         function getData(){
-            getPaginatedListData("{{ route('backend.product.filtered') }}", "#ajax-data-load", filterData, false);
+            loadProducts("{{ route('backend.product.filtered') }}");
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData, false);
+            loadProducts($(button).attr('data-href'));
         }
 
         function deleteItem(id){

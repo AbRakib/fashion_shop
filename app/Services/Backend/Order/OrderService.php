@@ -934,7 +934,7 @@ class OrderService {
                 'status'  => 200,
                 'message' => 'Status Update Successfully',
             ]);
-        } catch (Exception $err) {
+        } catch (\Exception $err) {
             DB::rollBack();
             return response()->json([
                 'status'  => 500,

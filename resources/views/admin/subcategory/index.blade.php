@@ -5,7 +5,8 @@
             <div class="variation-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search subcategories by name..." aria-label="Search subcategories"></div>
             <button type="button" class="variation-add" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Subcategory</button>
         </div>
-        <div id="ajax-data-load"></div>
+        <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.common._list-skeleton', ['label' => 'subcategories', 'columns' => ['SL', 'Name', 'Category', 'Created At', 'Created By', 'Status', 'Action']])</div>
+        <template id="list-skeleton-template">@include('admin.common._list-skeleton', ['label' => 'subcategories', 'columns' => ['SL', 'Name', 'Category', 'Created At', 'Created By', 'Status', 'Action']])</template>
     </div></div>
 @endsection
 
@@ -56,6 +57,7 @@
 .category-modal .select2-container--default .select2-results__option--highlighted[aria-selected] { background:#f1e7ff; color:#263449; }
 .category-modal .select2-container--default .select2-results__option[aria-selected=true] { background:#f7f2ff; }
 @media(max-width:767px) { .variation-toolbar { flex-wrap:wrap; }.variation-search { width:100%; }.variation-panel { padding:15px; }.variation-footer { flex-wrap:wrap; } }
+    @include('admin.common._list-skeleton-style')
 </style>
 @endsection
 
@@ -155,12 +157,14 @@
             return true;
         }
 
+        @include('admin.common._list-skeleton-script')
+
         function getData(){
-            getPaginatedListData("{{ route('backend.subcategory.filtered') }}", "#ajax-data-load", filterData);
+            loadList("{{ route('backend.subcategory.filtered') }}", true);
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData);
+            loadList($(button).attr('data-href'), true);
         }
 
         function editItem(id){

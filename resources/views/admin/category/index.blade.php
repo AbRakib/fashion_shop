@@ -5,7 +5,8 @@
             <div class="variation-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search categories by name..." aria-label="Search categories"></div>
             <button type="button" class="variation-add" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Category</button>
         </div>
-        <div id="ajax-data-load"></div>
+        <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.common._list-skeleton', ['label' => 'categories', 'columns' => ['SL', 'Name', 'Products', 'Created At', 'Status', 'Action']])</div>
+        <template id="list-skeleton-template">@include('admin.common._list-skeleton', ['label' => 'categories', 'columns' => ['SL', 'Name', 'Products', 'Created At', 'Status', 'Action']])</template>
     </div></div>
 @endsection
 
@@ -44,6 +45,7 @@
 .category-image-placeholder { text-align:center; color:#8739e8; }.category-image-placeholder i { display:block; font-size:21px; margin-bottom:5px; }.category-image-placeholder small { font-size:11px; }
 .category-image-input { position:absolute; width:1px; height:1px; opacity:0; }.category-image-help { color:#81769a; font-size:12px; }
 @media(max-width:767px) { .variation-toolbar { flex-wrap:wrap; }.variation-search { width:100%; }.variation-panel { padding:15px; }.variation-footer { flex-wrap:wrap; } }
+    @include('admin.common._list-skeleton-style')
 </style>
 @endsection
 
@@ -117,12 +119,14 @@
             });
         });
 
+        @include('admin.common._list-skeleton-script')
+
         function getData(){
-            getPaginatedListData("{{ route('backend.category.filtered') }}", "#ajax-data-load", filterData);
+            loadList("{{ route('backend.category.filtered') }}", true);
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData);
+            loadList($(button).attr('data-href'), true);
         }
 
         function editItem(id) {

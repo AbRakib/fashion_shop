@@ -27,6 +27,10 @@
         .supplier-image-preview { width:100%; height:100%; object-fit:cover; }
         .supplier-image-placeholder { text-align:center; color:#8739e8; }.supplier-image-placeholder i { display:block; font-size:21px; margin-bottom:5px; }.supplier-image-placeholder small { font-size:11px; }
         .supplier-image-input { position:absolute; width:1px; height:1px; opacity:0; }.supplier-image-help { color:#81769a; font-size:12px; }
+        .supplier-skeleton{display:block;height:12px;border-radius:6px;background:#eee8f5;animation:supplier-skeleton-pulse 1.2s ease-in-out infinite alternate}
+        .supplier-skeleton-avatar{width:32px;height:32px;flex:none;border-radius:50%}.supplier-skeleton-line{height:10px;margin-top:7px}.supplier-skeleton-action{width:34px;height:34px}
+        @keyframes supplier-skeleton-pulse{to{opacity:.45}}
+        @media(prefers-reduced-motion:reduce){.supplier-skeleton{animation:none}}
         @media(max-width:767px){.supplier-list-toolbar{flex-wrap:wrap}.supplier-list-search{flex-basis:100%}.supplier-list-body{padding:15px}.supplier-list-footer{flex-wrap:wrap}}
     </style>
 @endsection
@@ -38,7 +42,8 @@
                 <div class="supplier-list-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search suppliers..." aria-label="Search suppliers"></div>
                 <button type="button" class="supplier-list-add border-0" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Supplier</button>
             </div>
-            <div id="ajax-data-load"></div>
+            <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.purchase.supplier._skeleton')</div>
+            <template id="supplier-skeleton-template">@include('admin.purchase.supplier._skeleton')</template>
         </div>
     </div>
 @endsection
@@ -120,12 +125,42 @@
             });
         });
 
+        var supplierRequest;
+        var supplierLastContent = '';
+
+        function loadSuppliers(url) {
+            if (supplierRequest) supplierRequest.abort();
+            var container = $('#ajax-data-load');
+            container.attr('aria-busy', 'true').html($('#supplier-skeleton-template').html());
+            supplierRequest = $.ajax({
+                type: 'POST',
+                url: url,
+                data: $.extend({}, filterData, { _token: $('meta[name=csrf-token]').attr('content') }),
+                success: function(response) {
+                    if (response.status == 200) {
+                        supplierLastContent = response.view;
+                        container.html(response.view);
+                        window.scrollTo(0, 0);
+                    } else {
+                        container.html(supplierLastContent || '<p class="supplier-list-empty">Unable to load suppliers.</p>');
+                        showErrorAlert('Error!', response.message || response.msg || 'Unable to load suppliers.');
+                    }
+                },
+                error: function(xhr, status) {
+                    if (status === 'abort') return;
+                    container.html(supplierLastContent || '<p class="supplier-list-empty">Unable to load suppliers.</p>');
+                    showErrorAlert('Error!', 'Unable to load suppliers. Please try again.');
+                },
+                complete: function() { container.attr('aria-busy', 'false'); supplierRequest = null; }
+            });
+        }
+
         function getData(){
-            getPaginatedListData("{{ route('backend.purchase.supplier.filtered') }}", "#ajax-data-load", filterData);
+            loadSuppliers("{{ route('backend.purchase.supplier.filtered') }}");
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData);
+            loadSuppliers($(button).attr('data-href'));
         }
 
         function editItem(id) {

@@ -28,6 +28,10 @@
         .purchase-action-menu .dropdown-item:hover,.purchase-action-menu .dropdown-item:focus{background:#f5effc;color:#7135c3}
         .purchase-list-action[aria-expanded="true"]{background:#f5effc;color:#8739e8;border-color:#d9c6ef}
         .purchase-list-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:16px;color:#564a70}.purchase-list-footer strong{color:#8739e8}.purchase-list-pages{display:flex;gap:6px;align-items:center}.purchase-list-pages button,.purchase-list-pages span{min-width:32px;height:32px;border:1px solid #e5def1;background:#fff;border-radius:7px;color:#302052}.purchase-list-pages button.active{background:#8739e8;border-color:#8739e8;color:#fff}.purchase-list-pages button:disabled{opacity:.45}.purchase-list-pages span{display:grid;place-items:center;border:0}.purchase-list-empty{text-align:center;padding:32px!important;color:#81769a}
+        .purchase-skeleton{display:block;height:12px;border-radius:6px;background:#eee8f5;animation:purchase-skeleton-pulse 1.2s ease-in-out infinite alternate}
+        .purchase-skeleton-avatar{width:32px;height:32px;flex:none;border-radius:50%}.purchase-skeleton-line{height:10px;margin-top:7px}
+        @keyframes purchase-skeleton-pulse{to{opacity:.45}}
+        @media(prefers-reduced-motion:reduce){.purchase-skeleton{animation:none}}
         @media(max-width:767px){.purchase-list-table-wrap{overflow-x:auto;padding-bottom:60px;margin-bottom:-60px}.purchase-list-toolbar{flex-wrap:wrap}.purchase-list-search{flex-basis:100%}.purchase-list-body{padding:15px}.purchase-list-footer{flex-wrap:wrap}}
     </style>
 @endsection
@@ -39,7 +43,8 @@
                 <div class="purchase-list-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search purchases..." aria-label="Search purchases"></div>
                 <a href="{{ route('backend.purchase.create') }}" class="purchase-list-add"><i class="fa-solid fa-plus"></i> Add Purchase</a>
             </div>
-            <div id="ajax-data-load"></div>
+            <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.purchase.product-purchase._skeleton')</div>
+            <template id="purchase-skeleton-template">@include('admin.purchase.product-purchase._skeleton')</template>
         </div>
     </div>
 @endsection
@@ -77,12 +82,42 @@
             });
         });
 
+        var purchaseRequest;
+        var purchaseLastContent = '';
+
+        function loadPurchases(url) {
+            if (purchaseRequest) purchaseRequest.abort();
+            var container = $('#ajax-data-load');
+            container.attr('aria-busy', 'true').html($('#purchase-skeleton-template').html());
+            purchaseRequest = $.ajax({
+                type: 'POST',
+                url: url,
+                data: $.extend({}, filterData, { _token: $('meta[name=csrf-token]').attr('content') }),
+                success: function(response) {
+                    if (response.status == 200) {
+                        purchaseLastContent = response.view;
+                        container.html(response.view);
+                        window.scrollTo(0, 0);
+                    } else {
+                        container.html(purchaseLastContent || '<p class="purchase-list-empty">Unable to load purchases.</p>');
+                        showErrorAlert('Error!', response.message || response.msg || 'Unable to load purchases.');
+                    }
+                },
+                error: function(xhr, status) {
+                    if (status === 'abort') return;
+                    container.html(purchaseLastContent || '<p class="purchase-list-empty">Unable to load purchases.</p>');
+                    showErrorAlert('Error!', 'Unable to load purchases. Please try again.');
+                },
+                complete: function() { container.attr('aria-busy', 'false'); purchaseRequest = null; }
+            });
+        }
+
         function getData(){
-            getPaginatedListData("{{ route('backend.purchase.filtered') }}", "#ajax-data-load", filterData);
+            loadPurchases("{{ route('backend.purchase.filtered') }}");
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData);
+            loadPurchases($(button).attr('data-href'));
         }
 
         function editItem(id) {

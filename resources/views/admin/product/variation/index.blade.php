@@ -5,7 +5,8 @@
             <div class="variation-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search variations by name..." aria-label="Search variations"></div>
             <button type="button" class="variation-add" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Variation</button>
         </div>
-        <div id="ajax-data-load"></div>
+        <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.common._list-skeleton', ['label' => 'variations', 'columns' => ['SL', 'Name', 'Values', 'Created At', 'Status', 'Action']])</div>
+        <template id="list-skeleton-template">@include('admin.common._list-skeleton', ['label' => 'variations', 'columns' => ['SL', 'Name', 'Values', 'Created At', 'Status', 'Action']])</template>
     </div></div>
 @endsection
 
@@ -44,6 +45,7 @@
 .variation-value-remove { display:grid; place-items:center; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:#8441df; }
 .variation-value-remove:hover, .variation-value-remove:focus { background:#e8d8fa; }
 @media(max-width:767px) { .variation-toolbar { flex-wrap:wrap; }.variation-search { width:100%; }.variation-panel { padding:15px; }.variation-footer { flex-wrap:wrap; } }
+    @include('admin.common._list-skeleton-style')
 </style>
 @endsection
 
@@ -111,12 +113,14 @@
             getData();
         });
 
+        @include('admin.common._list-skeleton-script')
+
         function getData(){
-            getPaginatedListData("{{ route('backend.variation.filtered') }}", "#ajax-data-load", filterData, false);
+            loadList("{{ route('backend.variation.filtered') }}", false);
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData, false);
+            loadList($(button).attr('data-href'), false);
         }
 
         function editItem(id) {

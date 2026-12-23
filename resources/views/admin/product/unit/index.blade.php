@@ -5,7 +5,8 @@
             <div class="variation-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="keyword_filtered" placeholder="Search units by name..." aria-label="Search units"></div>
             <button type="button" class="variation-add" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus"></i> Add Unit</button>
         </div>
-        <div id="ajax-data-load"></div>
+        <div id="ajax-data-load" aria-live="polite" aria-busy="true">@include('admin.common._list-skeleton', ['label' => 'units', 'columns' => ['SL', 'Name', 'Products', 'Created At', 'Status', 'Action']])</div>
+        <template id="list-skeleton-template">@include('admin.common._list-skeleton', ['label' => 'units', 'columns' => ['SL', 'Name', 'Products', 'Created At', 'Status', 'Action']])</template>
     </div></div>
 @endsection
 
@@ -36,6 +37,7 @@
 .unit-modal .unit-field .form-control { min-height:44px; padding:10px 12px; border:1px solid #c7d1dd; border-radius:8px; color:#263449; box-shadow:none; }
 .unit-modal .unit-field .form-control::placeholder { color:#8998aa; opacity:1; }
 .unit-modal .unit-field .form-control:focus { border-color:#8441df; box-shadow:0 0 0 3px rgba(132,65,223,.12); }
+    @include('admin.common._list-skeleton-style')
 </style>
 @endsection
 
@@ -95,12 +97,14 @@
             }, 'show_input_error');
         });
 
+        @include('admin.common._list-skeleton-script')
+
         function getData(){
-            getPaginatedListData("{{ route('backend.unit.filtered') }}", "#ajax-data-load", filterData);
+            loadList("{{ route('backend.unit.filtered') }}", true);
         }
 
         function getPaginatedData(button) {
-            getPaginatedListData($(button).attr('data-href'), "#ajax-data-load", filterData);
+            loadList($(button).attr('data-href'), true);
         }
 
         function editItem(id) {
