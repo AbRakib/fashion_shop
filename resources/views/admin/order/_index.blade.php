@@ -52,6 +52,7 @@
                             <button type="button"
                                 class="admin-order-number admin-order-number-btn"
                                 data-order='@json($order->modal_order_payload)'
+                                data-order-id="{{ $order->id }}"
                                 onclick="showOrderDetails(this)">
                                 #ORD-{{ $order->order_no }}
                             </button>
@@ -183,7 +184,8 @@
                                     <a href="javascript:void(0);"
                                         class="text-info dropdown-item"
                                         data-order='@json($order->modal_order_payload)'
-                                        onclick="showOrderDetails(this)">
+                                        data-order-id="{{ $order->id }}"
+                                onclick="showOrderDetails(this)">
                                         <i class="fa-regular fa-eye"></i>
                                         Details
                                     </a>

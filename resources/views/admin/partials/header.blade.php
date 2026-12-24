@@ -53,94 +53,21 @@
                 <button type="button" class="btn header-item noti-icon" id="page-header-notifications-dropdown"
                     data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
                     <i class="fa-regular fa-bell"></i>
-                    <span class="badge bg-danger rounded-pill">3</span>
+                    <span class="badge bg-danger rounded-pill d-none" id="notification-count"></span>
                 </button>
-                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0"
-                    aria-labelledby="page-header-notifications-dropdown">
-                    <div class="p-3">
-                        <div class="row align-items-center">
-                            <div class="col">
-                                <h5 class="m-0 font-size-16"> Notifications </h5>
-                            </div>
-                            <div class="col-auto">
-                                <a href="#!" class="small"> Mark all as read</a>
-                            </div>
+                <div class="dropdown-menu dropdown-menu-end p-0 admin-notification-panel" aria-labelledby="page-header-notifications-dropdown">
+                    <div class="admin-notification-header">
+                        <div>
+                            <h5>Notifications</h5>
+                            <p>Your latest store activity</p>
                         </div>
+                        <button type="button" id="notifications-read-all">Mark all as read</button>
                     </div>
-                    <div data-simplebar style="max-height: 230px;">
-                        <a href="javascript:void(0);" class="text-dark notification-item">
-                            <div class="d-flex align-items-start">
-                                <div class="flex-shrink-0 me-3">
-                                    <div class="avatar-xs">
-                                        <span class="avatar-title bg-primary rounded-circle font-size-16">
-                                            <i class="uil-shopping-basket"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">Your order is placed</h6>
-                                    <div class="font-size-12 text-muted">
-                                        <p class="mb-1">If several languages coalesce the grammar</p>
-                                        <p class="mb-0"><i class="mdi mdi-clock-outline"></i> 3 min ago</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                        <a href="javascript:void(0);" class="text-dark notification-item">
-                            <div class="d-flex align-items-start">
-                                <div class="flex-shrink-0 me-3">
-                                    <img src="{{ asset('admin/images/users/avatar-3.jpg') }}" class="rounded-circle avatar-xs" alt="user-pic">
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">James Lemire</h6>
-                                    <div class="font-size-12 text-muted">
-                                        <p class="mb-1">It will seem like simplified English.</p>
-                                        <p class="mb-0"><i class="mdi mdi-clock-outline"></i> 1 hour ago</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                        <a href="javascript:void(0);" class="text-dark notification-item">
-                            <div class="d-flex align-items-start">
-                                <div class="flex-shrink-0 me-3">
-                                    <div class="avatar-xs">
-                                        <span class="avatar-title bg-success rounded-circle font-size-16">
-                                            <i class="uil-truck"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">Your item is shipped</h6>
-                                    <div class="font-size-12 text-muted">
-                                        <p class="mb-1">If several languages coalesce the grammar</p>
-                                        <p class="mb-0"><i class="mdi mdi-clock-outline"></i> 3 min ago</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-
-                        <a href="javascript:void(0);" class="text-dark notification-item">
-                            <div class="d-flex align-items-start">
-                                <div class="flex-shrink-0 me-3">
-                                    <img src="{{ asset('admin/images/users/avatar-4.jpg') }}" class="rounded-circle avatar-xs" alt="user-pic">
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">Salena Layfield</h6>
-                                    <div class="font-size-12 text-muted">
-                                        <p class="mb-1">As a skeptical Cambridge friend of mine occidental.</p>
-                                        <p class="mb-0"><i class="mdi mdi-clock-outline"></i> 1 hours ago</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
+                    <div class="admin-notification-section-label">RECENT ORDERS</div>
+                    <div id="notification-list" class="admin-notification-list" aria-live="polite">
+                        <div class="admin-notification-state"><span class="admin-notification-state-icon"><i class="fa-regular fa-bell" aria-hidden="true"></i></span><strong>Loading notifications</strong><span>Please wait a moment.</span></div>
                     </div>
-                    <div class="p-2 border-top">
-                        <div class="d-grid">
-                            <a class="btn btn-sm btn-link font-size-14 text-center" href="javascript:void(0)">
-                                <i class="uil-arrow-circle-right me-1"></i> View More..
-                            </a>
-                        </div>
-                    </div>
+                    <div class="admin-notification-footer"><a href="{{ route('backend.order.index') }}">View all orders <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
                 </div>
             </div>
 
@@ -229,3 +156,87 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    const list = document.getElementById('notification-list');
+    const count = document.getElementById('notification-count');
+    const csrf = @json(csrf_token());
+    const readUrl = @json(route('backend.notifications.order-read', ['orderId' => '__id__']));
+    function showNotificationState(title, description) {
+        list.replaceChildren();
+        const state = document.createElement('div');
+        state.className = 'admin-notification-state';
+        const icon = document.createElement('span');
+        icon.className = 'admin-notification-state-icon';
+        icon.innerHTML = '<i class="fa-regular fa-bell" aria-hidden="true"></i>';
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const detail = document.createElement('span');
+        detail.textContent = description;
+        state.append(icon, heading, detail);
+        list.appendChild(state);
+    }
+    async function refreshNotifications() {
+        try {
+            const response = await fetch(@json(route('backend.notifications.index')), {headers: {'Accept': 'application/json'}});
+            if (!response.ok) throw new Error('Request failed');
+            const data = await response.json();
+            count.textContent = data.count;
+            count.classList.toggle('d-none', !data.count);
+            list.replaceChildren();
+            if (!data.notifications.length) {
+                showNotificationState('No orders yet', 'New online orders will appear here.');
+            }
+            data.notifications.forEach(function (notification) {
+                const link = document.createElement('a');
+                link.className = 'admin-notification-item';
+                link.href = notification.url;
+                const icon = document.createElement('span');
+                icon.className = 'admin-notification-order-icon';
+                icon.innerHTML = '<i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>';
+                const content = document.createElement('span');
+                content.className = 'admin-notification-content';
+                const title = document.createElement('strong');
+                title.textContent = notification.message;
+                const time = document.createElement('span');
+                time.className = 'admin-notification-time';
+                time.textContent = notification.time;
+                content.append(title, time);
+                link.append(icon, content);
+                link.addEventListener('click', async function (event) {
+                    event.preventDefault();
+                    try {
+                        const result = await fetch(readUrl.replace('__id__', notification.order_id), {method: 'POST', headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'}});
+                        if (result.ok) window.location.href = link.href;
+                    } catch (error) { console.error('Could not mark notification as read', error); }
+                });
+                list.appendChild(link);
+            });
+        } catch (error) {
+            showNotificationState('Unable to load notifications', 'Please try again in a moment.');
+            console.error('Could not load notifications', error);
+        }
+    }
+    window.markOrderNotificationRead = async function (orderId) {
+        try {
+            const response = await fetch(readUrl.replace('__id__', orderId), {method: 'POST', headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'}});
+            if (response.ok) refreshNotifications();
+        } catch (error) { console.error('Could not mark notification as read', error); }
+    };
+    document.getElementById('notifications-read-all').addEventListener('click', async function () {
+        try {
+            const response = await fetch(@json(route('backend.notifications.read-all')), {method: 'POST', headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'}});
+            if (response.ok) refreshNotifications();
+        } catch (error) { console.error('Could not mark notifications as read', error); }
+    });
+    document.getElementById('page-header-notifications-dropdown').addEventListener('show.bs.dropdown', async function () {
+        try {
+            const response = await fetch(@json(route('backend.notifications.read-all')), {method: 'POST', headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'}});
+            if (response.ok) await refreshNotifications();
+        } catch (error) { console.error('Could not mark notifications as read', error); }
+    });
+    refreshNotifications();
+    setInterval(refreshNotifications, 30000);
+})();
+</script>

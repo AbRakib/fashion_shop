@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order\Order;
+use App\Models\AdminNotification;
 use App\Models\Order\OrderDetail;
 use App\Models\Products\Product;
 use App\Models\Products\ProductVariation;
@@ -118,6 +119,11 @@ class OrderController extends Controller {
             $order->due_amount = round($grandTotal - $paidAmount, 2);
             $order->created_at = now();
             $order->save();
+
+            AdminNotification::create([
+                'order_id' => $order->id,
+                'message' => 'New order #ORD-' . $order->order_no . ' from ' . $customer->name,
+            ]);
 
             DB::commit();
 

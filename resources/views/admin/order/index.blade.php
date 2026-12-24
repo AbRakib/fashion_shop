@@ -959,6 +959,7 @@
         }
 
         function showOrderDetails(button) {
+            if (window.markOrderNotificationRead) window.markOrderNotificationRead(button.dataset.orderId);
             const payload = JSON.parse(button.getAttribute('data-order') || '{}');
             const itemsContainer = document.getElementById('order-details-items');
             const trackingWrap = document.getElementById('order-details-tracking-wrap');

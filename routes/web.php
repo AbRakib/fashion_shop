@@ -50,6 +50,10 @@ Route::prefix('admin')->middleware('guest')->group(function () {
 });
 
 Route::prefix('/admin')->middleware('auth')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\Backend\NotificationController::class, 'index'])->name('backend.notifications.index');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\Backend\NotificationController::class, 'markAllRead'])->name('backend.notifications.read-all');
+    Route::post('/notifications/order/{orderId}/read', [\App\Http\Controllers\Backend\NotificationController::class, 'markOrderRead'])->name('backend.notifications.order-read');
+
     //dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('backend.dashboard');
 
