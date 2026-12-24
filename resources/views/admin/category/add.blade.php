@@ -9,6 +9,6 @@
             <input type="file" id="categoryImage" class="category-image-input cropper-input" data-preview="#categoryPreview" data-hidden="#categoryCropped" accept="image/*" aria-label="Choose category image"><input type="hidden" name="image" id="categoryCropped"><small class="category-image-help">Choose an image to crop</small>
         </div>
     </div>
-    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Category</button></div>
+    <div class="modal-footer"><button type="submit" class="cash-in-primary">Save Category</button></div>
 </form>
 </div></div></div>

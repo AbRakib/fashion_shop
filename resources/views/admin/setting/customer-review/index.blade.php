@@ -73,7 +73,7 @@
                 <div class="cash-in-field"><label for="{{ $mode }}Text"><i class="fa fa-comment" aria-hidden="true"></i>Review <span class="text-danger">*</span></label><textarea class="form-control" id="{{ $mode }}Text" name="review_text" rows="4" placeholder="Enter review" required>{{ old('_review_form') === $mode ? old('review_text') : '' }}</textarea></div>
                 <div class="cash-in-field"><label for="{{ $mode }}Status"><i class="fa fa-circle-check" aria-hidden="true"></i>Status <span class="text-danger">*</span></label><select class="form-control" id="{{ $mode }}Status" name="status" required><option value="1" @selected(old('_review_form') === $mode && old('status', '1') == '1')>Active</option><option value="0" @selected(old('_review_form') === $mode && old('status') === '0')>Inactive</option></select></div>
             </div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Review</button></div>
+            <div class="modal-footer"><button type="submit" class="cash-in-primary">Save Review</button></div>
         </form>
     </div></div>
 </div>

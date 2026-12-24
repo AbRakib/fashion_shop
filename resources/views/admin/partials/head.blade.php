@@ -10,6 +10,7 @@
     <link href="{{ asset('admin/css/all.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('admin/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="{{ asset('admin/css/custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('admin/libs/flatpickr/flatpickr.min.css') }}">
     @yield('css_plugins')
     @yield('css')
     <link rel="preconnect" href="https://fonts.googleapis.com">

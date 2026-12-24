@@ -13,7 +13,7 @@
                 <div class="col-md-8">
                     <div class="float-end">
                         <div class=" mb-3">
-                            <div class="input-daterange input-group" id="datepicker6" data-date-format="dd M, yyyy" data-date-autoclose="true" data-provide="datepicker" data-date-container='#datepicker6'>
+                            <div class="input-daterange input-group" id="datepicker6" data-date-format="dd/mm/yy" data-date-autoclose="true" data-provide="datepicker" data-date-container='#datepicker6'>
                                 <input type="text" class="form-control text-start" placeholder="From" name="From" />
                                 <input type="text" class="form-control text-start" placeholder="To" name="To" />
                                 

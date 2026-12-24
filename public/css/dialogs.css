@@ -45,6 +45,10 @@
 .swal2-container .swal2-popup:not(.swal2-toast) .swal2-actions .swal2-confirm {
     background: #20a653 !important;
 }
+.swal2-container .swal2-popup.admin-notification:not(.swal2-toast) .swal2-actions .swal2-confirm {
+    background: var(--bs-primary, #5b73e8) !important;
+    box-shadow: none !important;
+}
 .swal2-container .swal2-popup:not(.swal2-toast) .swal2-actions .swal2-cancel,
 .swal2-container .swal2-popup:not(.swal2-toast) .swal2-actions .swal2-deny {
     background: #df3043 !important;

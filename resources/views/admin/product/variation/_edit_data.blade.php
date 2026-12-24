@@ -6,4 +6,4 @@
 <div class="variation-value-item"><span>{{ $value->name }}</span><input type="hidden" name="value_id[]" value="{{ $value->id }}"><input type="hidden" name="value[]" value="{{ $value->name }}"><button type="button" class="variation-value-remove" aria-label="Remove {{ $value->name }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
 @endforeach
 </div></div></div>
-<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Changes</button></div></form>
+<div class="modal-footer"><button type="submit" class="cash-in-primary">Save Changes</button></div></form>

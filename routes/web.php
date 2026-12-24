@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Backend\DashboardController;
 use App\Http\Controllers\Backend\Accounting\ReportController;
 use App\Http\Controllers\Backend\UserController;
+use App\Http\Controllers\Backend\OutletController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\CustomerAccountController;
 use App\Http\Controllers\Frontend\FrontendController;
@@ -22,6 +23,7 @@ Route::get('/details/{slug}', [FrontendController::class, 'details'])->name('fro
 Route::get('/checkout', [FrontendController::class, 'checkout'])->name('frontend.checkout');
 Route::get('/about', [FrontendController::class, 'about'])->name('frontend.about');
 Route::get('/contact', [FrontendController::class, 'contact'])->name('frontend.contact');
+Route::get('/outlets', [FrontendController::class, 'outlets'])->name('frontend.outlets');
 Route::get('/customer-account', [FrontendController::class, 'account'])->name('frontend.customer.account');
 Route::get('/customer-condition', [FrontendController::class, 'conditions'])->name('frontend.conditions');
 Route::get('/wishlist', [FrontendController::class, 'wishlist'])->name('frontend.wishlist');
@@ -67,7 +69,11 @@ Route::prefix('/admin')->middleware('auth')->group(function () {
     // Reports Group
     Route::prefix('reports')->group(function () {
         Route::get('/profit-loss', [ReportController::class, 'profitLoss'])->name('backend.reports.profit_loss');
+        Route::get('/product-wise', [ReportController::class, 'productWise'])->name('backend.reports.product_wise');
+        Route::get('/stock', [ReportController::class, 'stock'])->name('backend.reports.stock');
     });
+
+    Route::resource('outlets', OutletController::class)->except(['show'])->names('backend.outlets');
 
     include 'web_includes/sale.php';
     include 'web_includes/order.php';

@@ -16,7 +16,7 @@
     .pl-toolbar .btn { border-radius: 8px; min-height: 36px; padding: 6px 14px; font-weight: 600; }
     .pl-toolbar .btn-primary { background: #6757d8; border-color: #6757d8; }
     .pl-toolbar .btn-primary:hover { background: #5545c4; border-color: #5545c4; }
-    .pl-metric { position: relative; overflow: hidden; background: #fff; }
+    .pl-metric { position: relative; overflow: hidden; background: #fff; margin-bottom: 0; }
     .pl-metric .card-body { padding: 14px 16px !important; }
     .pl-metric::before { position: absolute; top: 0; left: 0; right: 0; height: 2px; content: ''; background: #7668e5; }
     .pl-metric.pl-muted::before { background: #f2aa55; }

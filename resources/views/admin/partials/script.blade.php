@@ -7,6 +7,8 @@
 <script src="{{ asset('admin/libs/jquery.counterup/jquery.counterup.min.js') }}"></script>
 <script src="{{ asset('admin/libs/apexcharts/apexcharts.min.js') }}"></script>
 <script src="{{ asset('admin/libs/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
+<script src="{{ asset('admin/libs/flatpickr/flatpickr.min.js') }}"></script>
+<script src="{{ asset('admin/js/date-fields.js') }}"></script>
 <script src="{{ asset('admin/js/pages/dashboard.init.js') }}"></script>
 <script src="{{ asset('admin/js/all.min.js') }}"></script>
 

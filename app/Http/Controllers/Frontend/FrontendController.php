@@ -17,6 +17,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class FrontendController extends Controller {
+    public function outlets() {
+        $outlets = DB::table('outlets')->where('deleted', false)->where('status', 1)->orderBy('name')->get();
+
+        return view('pages.outlets', compact('outlets'));
+    }
+
     public function index() {
         $sliders = Slider::where('deleted', Slider::DELETED_NO)->where('status', Slider::STATUS_ACTIVE)->get();
         $banners = Banner::where('deleted', Banner::DELETED_NO)->where('status', Banner::STATUS_ACTIVE)->orderBy('id')->take(2)->get();
@@ -34,9 +40,9 @@ class FrontendController extends Controller {
     }
 
     public function featuredProducts() {
-        $featured = $this->publishedProductsQuery()->where('is_featured', Product::IS_FEATURED_YES)->take(8)->get();
+        $featured = $this->publishedProductsQuery()->where('is_featured', Product::IS_FEATURED_YES)->take(15)->get();
         if ($featured->isEmpty()) {
-            $featured = $this->publishedProductsQuery()->take(8)->get();
+            $featured = $this->publishedProductsQuery()->take(15)->get();
         }
 
         return response()->json(['view' => view('partials.home-products', compact('featured'))->render()]);
@@ -143,7 +149,9 @@ class FrontendController extends Controller {
             ->where('deleted', PaymentMethod::DELETED_NO)
             ->get();
 
-        return view('pages.checkout', compact('delivery_charges', 'payment_methods', 'customer'));
+        $terms = DB::table('pages')->where('slug', 'terms-of-service')->first();
+
+        return view('pages.checkout', compact('delivery_charges', 'payment_methods', 'customer', 'terms'));
     }
 
     public function about() {

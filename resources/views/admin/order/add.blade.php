@@ -19,12 +19,10 @@
                     <input type="file" id="image" class="form-control" name="image" accept="image/*">
 
                     <div class="mt-3 text-end">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                         <button type="submit" id="addSubmit" class="btn btn-primary">Submit</button>
                     </div>
                 </form>
             </div>
-            
         </div>
     </div>
 </div>

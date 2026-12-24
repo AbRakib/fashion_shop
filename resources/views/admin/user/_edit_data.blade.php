@@ -8,7 +8,6 @@
         <div class="user-form-field"><label for="edit_user_image"><i class="fa fa-image" aria-hidden="true"></i>Image</label><input type="file" id="edit_user_image" class="form-control" name="image" accept=".jpg,.jpeg,.png"></div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="user-modal-close" data-bs-dismiss="modal">Close</button>
         <button type="submit" id="updateSubmit" class="cash-in-primary">Save Changes</button>
     </div>
 </form>

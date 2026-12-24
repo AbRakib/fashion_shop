@@ -75,10 +75,13 @@
                         {{-- <li><a href="ecommerce-products.html">Account Transaction</a></li>
                         <li><a href="ecommerce-orders.html">Stock Report</a></li> --}}
                         <li><a href="{{ route('backend.reports.profit_loss') }}"><i class="fa-solid fa-chart-line submenu-icon" aria-hidden="true"></i><span>Profit & Loss Report</span></a></li>
+                        <li><a href="{{ route('backend.reports.product_wise') }}"><i class="fa-solid fa-box submenu-icon" aria-hidden="true"></i><span>Product Wise Report</span></a></li>
+                        <li><a href="{{ route('backend.reports.stock') }}"><i class="fa-solid fa-boxes-stacked submenu-icon" aria-hidden="true"></i><span>Stock Report</span></a></li>
                     </ul>
                 </li>
 
                 
+                <li><a href="{{ route('backend.outlets.index') }}" class="waves-effect"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10v10h14V10M4 10l1-6h14l1 6M9 20v-6h6v6"/></svg><span>Outlets</span></a></li>
                 <li><a href="{{ route('backend.page.index') }}" class="waves-effect"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></svg><span>Pages</span></a></li>
                 <li><a href="{{ route('backend.customer-review.index') }}" class="waves-effect"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.5-.7L4 21l1.7-4.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h9M8 14h6"/></svg><span>Customer Review</span></a></li>
                 <li>

@@ -554,7 +554,7 @@
             .product-details-panel {
                 padding: 1.25rem 1rem;
                 border: 1px solid rgba(15, 23, 42, 0.08);
-                border-radius: 1rem;
+                border-radius: 10px;
                 background: #fff;
                 box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
             }

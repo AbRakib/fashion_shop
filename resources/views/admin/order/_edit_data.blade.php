@@ -136,7 +136,6 @@
     </div>
 
     <div class="mt-3 text-end">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary">Update Order</button>
     </div>
 </form>

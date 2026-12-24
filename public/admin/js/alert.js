@@ -20,7 +20,7 @@ function showConfirmAlert(title, subtitle) {
     });
 }
 
-function showAlert(icon, title, message) {
+function showAlert(icon, title, message, options = {}) {
     return Swal.fire({
         icon: icon,
         title: title,
@@ -29,6 +29,8 @@ function showAlert(icon, title, message) {
         buttonsStyling: false,
         allowOutsideClick: false,
         width: '380px',
+        timer: options.timer ?? (icon === 'success' ? 500 : undefined),
+        focusConfirm: false,
         customClass: {
             popup: 'admin-notification',
             confirmButton: 'btn geo-primary swal-okay-button',
@@ -38,7 +40,7 @@ function showAlert(icon, title, message) {
     });
 }
 
-function showSuccessAlert(title, message) { return showAlert('success', title, message); }
+function showSuccessAlert(title, message, options) { return showAlert('success', title, message, options); }
 function showErrorAlert(title, message) { return showAlert('error', title, message); }
 function showInfoAlert(title, message) { return showAlert('info', title, message); }
 function showWarningAlert(title, message) { return showAlert('warning', title, message); }

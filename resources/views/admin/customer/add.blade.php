@@ -23,7 +23,6 @@
         </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     <button type="submit" id="addSubmit" class="cash-in-primary">Save Customer</button>
                 </div>
             </form>

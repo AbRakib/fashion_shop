@@ -1331,3 +1331,16 @@ body[data-sidebar-size="small"] .admin-footer { left: 180px; }
 @keyframes dashboard-shimmer { from { background-position: 180% 0; } to { background-position: -40% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-block { animation: none; } }
 @media (max-width:575.98px) { .dashboard-skeleton-stat { padding: 14px 10px; gap: 10px; }.skeleton-icon { width: 36px; height: 36px; }.skeleton-value { width: 85px; }.skeleton-table-row { gap: 8px; } }
+.modal-header .btn-close {
+    border: 1px solid red;
+    border-radius: 50%;
+    font-size: 10px;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.modal-header .btn-close:hover {
+    color: white;
+    background-color: red;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23fff' d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 0 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+    opacity: 1;
+}

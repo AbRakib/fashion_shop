@@ -7,6 +7,6 @@
         <div class="category-field"><label for="subcategoryCategory"><i class="fa fa-list" aria-hidden="true"></i>Category <span class="text-danger">*</span></label><select id="subcategoryCategory" name="category_id" class="form-control" required><option value="">Select category</option>@foreach ($categories as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach</select></div>
         <div class="category-image-picker"><span class="category-image-label">Subcategory image</span><label class="category-image-circle" for="subcategoryImage"><img id="subcategoryPreview" class="category-image-preview" alt="Subcategory image" hidden><span class="category-image-placeholder" ><i class="fa-solid fa-camera"></i><small>Add photo</small></span></label><input type="file" id="subcategoryImage" class="category-image-input cropper-input" data-preview="#subcategoryPreview" data-hidden="#subcategoryCropped" accept="image/*" aria-label="Choose subcategory image"><input type="hidden" name="image" id="subcategoryCropped"><small class="category-image-help">Choose an image to crop</small></div>
     </div>
-    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="submit" class="cash-in-primary">Save Subcategory</button></div>
+    <div class="modal-footer"><button type="submit" class="cash-in-primary">Save Subcategory</button></div>
 </form>
 </div></div></div>

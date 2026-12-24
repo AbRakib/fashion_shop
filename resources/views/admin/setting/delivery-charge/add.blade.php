@@ -18,7 +18,6 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="delivery-charge-close" data-bs-dismiss="modal">Close</button>
                     <button type="submit" class="cash-in-primary">Add Delivery Charge</button>
                 </div>
             </form>

@@ -23,7 +23,6 @@
         <textarea id="order_due_payment_note" class="form-control" name="note" placeholder="Add a description" rows="3"></textarea>
     </div>
     <div class="modal-footer px-0 pb-0 mt-4">
-        <button type="button" class="payment-close" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="cash-in-primary">Save Payment</button>
     </div>
 </form>

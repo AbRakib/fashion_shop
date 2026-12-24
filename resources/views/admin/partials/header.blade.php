@@ -225,7 +225,6 @@
             </div>
             <div class="modal-footer border-0 pt-0">
                 <a href="{{ route('backend.setting.index') }}" class="btn btn-light">Settings</a>
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

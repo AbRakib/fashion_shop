@@ -3,7 +3,6 @@
         <div class="shop-section-heading">
             <div>
                 <h2 id="customer-reviews-heading">Customer Reviews</h2>
-                <p>Hear what our customers have to say.</p>
             </div>
         </div>
         <div class="customer-reviews-grid owl-carousel">

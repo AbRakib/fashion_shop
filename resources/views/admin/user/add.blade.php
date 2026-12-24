@@ -16,7 +16,6 @@
                     <div class="user-form-field"><label for="image"><i class="fa fa-image" aria-hidden="true"></i>Image</label><input type="file" id="image" class="form-control" name="image" accept=".jpg,.jpeg,.png"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="user-modal-close" data-bs-dismiss="modal">Close</button>
                     <button type="submit" id="addSubmit" class="cash-in-primary">Create User</button>
                 </div>
             </form>
